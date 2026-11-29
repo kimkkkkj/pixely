@@ -14,7 +14,7 @@ export default function LoginModal() {
       <div className="auth-divider"><span>또는 이메일로</span></div>
       <AuthForm mode="login" onSuccess={close} />
       <p className="auth-switch">
-        아직 계정이 없나요? <Link to="/signup" onClick={close}>Sign up</Link>
+        아직 계정이 없나요? <Link to="/signup" onClick={close}>회원가입</Link>
       </p>
     </Modal>
   );

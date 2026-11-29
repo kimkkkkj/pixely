@@ -29,16 +29,16 @@ function NaverMark() {
 }
 
 const PROVIDERS = [
-  { key: 'kakao', label: 'Continue with Kakao', Mark: KakaoMark },
-  { key: 'naver', label: 'Continue with Naver', Mark: NaverMark },
-  { key: 'google', label: 'Continue with Google', Mark: GoogleMark },
+  { key: 'kakao', name: '카카오로', Mark: KakaoMark },
+  { key: 'naver', name: '네이버로', Mark: NaverMark },
+  { key: 'google', name: 'Google로', Mark: GoogleMark },
 ];
 
 /**
  * 소셜 로그인 버튼. 서버에 키가 설정된 제공자만 보인다.
  * 개발 모드에서는 키가 없는 버튼도 비활성으로 보여 준다 (디자인 확인용).
  */
-export default function SocialLogin({ from }) {
+export default function SocialLogin({ from, mode = 'login' }) {
   const location = useLocation();
   const [enabled, setEnabled] = useState(null);
 
@@ -57,7 +57,8 @@ export default function SocialLogin({ from }) {
   const target = from || location.state?.from || '/studio';
   return (
     <div className="social">
-      {visible.map(({ key, label, Mark }) => {
+      {visible.map(({ key, name, Mark }) => {
+        const label = `${name} ${mode === 'signup' ? '시작하기' : '로그인'}`;
         const on = enabled.includes(key);
         return (
           <a

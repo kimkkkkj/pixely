@@ -74,15 +74,15 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
 
   return (
     <form onSubmit={submit} noValidate className="auth-form">
-      {field('email', 'Email', 'email', { autoComplete: 'email', placeholder: 'seller@example.com', 'data-autofocus': true })}
-      {mode === 'signup' && field('nickname', 'Nickname', 'text', { autoComplete: 'nickname', placeholder: '스토어 이름 또는 닉네임' })}
-      {field('password', 'Password', 'password', {
+      {field('email', '이메일', 'email', { autoComplete: 'email', placeholder: 'seller@example.com', 'data-autofocus': true })}
+      {mode === 'signup' && field('nickname', '닉네임', 'text', { autoComplete: 'nickname', placeholder: '스토어 이름 또는 닉네임' })}
+      {field('password', '비밀번호', 'password', {
         autoComplete: mode === 'signup' ? 'new-password' : 'current-password',
         placeholder: mode === 'signup' ? '8자 이상' : '',
       })}
       {serverError && <p className="field-error" role="alert">{serverError}</p>}
       <Button type="submit" variant="primary" size="lg" block loading={submitting} className="auth-form__submit">
-        {mode === 'signup' ? 'Sign up' : 'Login'}
+        {mode === 'signup' ? '회원가입' : '로그인'}
       </Button>
     </form>
   );
