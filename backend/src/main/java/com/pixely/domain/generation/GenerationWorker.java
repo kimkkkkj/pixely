@@ -24,7 +24,6 @@ import java.util.concurrent.TimeoutException;
 public class GenerationWorker {
 
     private final GenerationRepository generationRepository;
-    private final GenerationVariantRepository variantRepository;
     private final LibraryImageRepository libraryRepository;
     private final StorageService storage;
     private final ImageGenerationProvider provider;
@@ -32,14 +31,12 @@ public class GenerationWorker {
     private final int timeoutSeconds;
 
     public GenerationWorker(GenerationRepository generationRepository,
-                            GenerationVariantRepository variantRepository,
                             LibraryImageRepository libraryRepository,
                             StorageService storage,
                             ImageGenerationProvider provider,
                             @Qualifier("aiCallExecutor") ThreadPoolTaskExecutor aiExecutor,
                             PixelyProperties properties) {
         this.generationRepository = generationRepository;
-        this.variantRepository = variantRepository;
         this.libraryRepository = libraryRepository;
         this.storage = storage;
         this.provider = provider;
@@ -64,8 +61,6 @@ public class GenerationWorker {
             String url = storage.toUrl(storage.store("results", png, "png"));
             generation.complete(url);
             generationRepository.save(generation);
-            variantRepository.save(GenerationVariant.builder()
-                    .generationId(generationId).filterType(FilterType.ORIGINAL).imageUrl(url).build());
             log.info("Generation {} done by {} in {}ms", generationId, provider.name(),
                     System.currentTimeMillis() - started);
         } catch (Exception e) {

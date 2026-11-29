@@ -3,8 +3,6 @@ package com.pixely.domain.share;
 import com.pixely.domain.generation.Generation;
 import com.pixely.domain.generation.GenerationRepository;
 import com.pixely.domain.generation.GenerationStatus;
-import com.pixely.domain.generation.GenerationVariantRepository;
-import com.pixely.domain.generation.dto.GenerationDtos.VariantResponse;
 import com.pixely.domain.share.dto.ShareDtos.ShareLinkResponse;
 import com.pixely.domain.share.dto.ShareDtos.SharedGenerationResponse;
 import com.pixely.domain.user.User;
@@ -27,7 +25,6 @@ public class ShareService {
 
     private final ShareLinkRepository shareLinkRepository;
     private final GenerationRepository generationRepository;
-    private final GenerationVariantRepository variantRepository;
     private final UserRepository userRepository;
     private final PixelyProperties properties;
 
@@ -54,7 +51,6 @@ public class ShareService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "공유된 이미지가 삭제되었습니다."));
         String nickname = userRepository.findById(g.getUserId()).map(User::getNickname).orElse("Pixely 사용자");
         return new SharedGenerationResponse(link.getToken(), g.getId(), g.getPrompt(), g.getResultUrl(),
-                variantRepository.findByGenerationIdOrderByIdAsc(g.getId()).stream().map(VariantResponse::of).toList(),
                 nickname, g.getCreatedAt(), link.getExpiresAt());
     }
 
