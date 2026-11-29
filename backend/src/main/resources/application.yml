@@ -49,6 +49,21 @@ pixely:
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:5174}
   storage:
     upload-dir: ${UPLOAD_DIR:./uploads}
+  # 소셜 로그인 (키가 비어 있으면 그 버튼은 숨겨진다)
+  # Redirect URI 로 각 개발자 콘솔에 등록: {PUBLIC_BASE_URL}/api/auth/oauth/{google|kakao|naver}/callback
+  oauth:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+      scope: openid email profile
+    kakao:
+      client-id: ${KAKAO_CLIENT_ID:}
+      client-secret: ${KAKAO_CLIENT_SECRET:}
+      scope: ${KAKAO_SCOPE:profile_nickname}
+    naver:
+      client-id: ${NAVER_CLIENT_ID:}
+      client-secret: ${NAVER_CLIENT_SECRET:}
+      scope: ""
   ai:
     provider: ${AI_PROVIDER:mock}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:60}

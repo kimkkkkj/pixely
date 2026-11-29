@@ -12,7 +12,8 @@ public record PixelyProperties(
         Cors cors,
         String publicBaseUrl,
         Storage storage,
-        Ai ai
+        Ai ai,
+        OAuth oauth
 ) {
     public record Jwt(String secret, long expirationMinutes) {}
 
@@ -26,6 +27,14 @@ public record PixelyProperties(
     }
 
     public record Storage(String uploadDir) {}
+
+    /** 소셜 로그인. client-id 가 비어 있는 제공자는 꺼진다 */
+    public record OAuth(Client google, Client kakao, Client naver) {
+        public record Client(String clientId, String clientSecret, String scope) {
+            public boolean hasId() { return clientId != null && !clientId.isBlank(); }
+            public boolean hasSecret() { return clientSecret != null && !clientSecret.isBlank(); }
+        }
+    }
 
     public record Ai(String provider, int timeoutSeconds, int rateLimitPerMinute,
                      Mock mock, OpenAi openai, FastApi fastapi) {

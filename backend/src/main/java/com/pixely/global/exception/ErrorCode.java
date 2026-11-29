@@ -13,6 +13,8 @@ public enum ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "접근 권한이 없습니다."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 리소스를 찾을 수 없습니다."),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 가입된 이메일입니다."),
+    OAUTH_EMAIL_IN_USE(HttpStatus.CONFLICT, "이미 이메일로 가입된 계정이에요. 이메일과 비밀번호로 로그인해 주세요."),
+    OAUTH_FAILED(HttpStatus.BAD_GATEWAY, "소셜 로그인에 실패했어요. 잠시 후 다시 시도해 주세요."),
     INVALID_FILE(HttpStatus.BAD_REQUEST, "jpg, png, webp 이미지 파일만 업로드할 수 있습니다."),
     FILE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "파일은 10MB 이하만 업로드할 수 있습니다."),
     GENERATION_NOT_READY(HttpStatus.CONFLICT, "이미지 생성이 완료된 후에 이용할 수 있습니다."),
