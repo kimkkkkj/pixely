@@ -1,0 +1,116 @@
+/* =====================================================================
+   App shell — 상단 내비 + 콘텐츠
+   ===================================================================== */
+/* 와이드 프레임: 가운데 흰 판, 바깥은 연한 블루 그레이 */
+/* 위아래 여백은 부모 padding 으로 → 프레임 높이 = 모니터 높이 - 48px (모든 페이지 동일) */
+#root { padding: var(--frame-gap) 0; }
+#root:has(> .app--bare) { padding: 0; }
+.app {
+  display: flex; flex-direction: column;
+  width: calc(100% - var(--frame-gap) * 2); max-width: var(--frame-max); height: 100%;
+  margin: 0 auto; overflow: hidden;
+  background: var(--color-app-bg); border-radius: var(--radius-xl); box-shadow: var(--shadow-card);
+}
+/* 본문: 넘치면 여기서만 스크롤. 스크롤바 자리는 항상 확보해 폭이 바뀌지 않게 */
+.app__main {
+  position: relative;   /* 절대 위치 요소(sr-only 등)가 스크롤 영역 밖으로 새지 않도록 */
+  flex: 1; display: flex; flex-direction: column; min-height: 0;
+  overflow-y: auto; scrollbar-gutter: stable;
+}
+/* 로그인 · 가입은 프레임 없이 전체 화면 */
+.app--bare { width: 100%; max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
+
+/* 스튜디오: 본문은 고정, 에셋 그리드 · 만들기 카드가 각자 스크롤 */
+.app--workspace .app__main { overflow: hidden; scrollbar-gutter: auto; }
+
+@media (max-width: 767px) {
+  :root { --frame-gap: 0px; }
+  .app { border-radius: 0; box-shadow: none; }
+}
+
+.page-fallback { flex: 1; display: grid; place-items: center; min-height: 240px; }
+
+/* ---------- Top nav ---------- */
+/* 3단: [로고] [메뉴 — 가운데] [아이콘 · 프로필] */
+.topnav {
+  position: sticky; top: 0; z-index: var(--z-shell); flex-shrink: 0;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-4);
+  height: var(--header-h); padding: 0 var(--space-6);
+  background: var(--color-shell); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+.topnav__left { display: flex; align-items: center; }
+.topnav__right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.topnav__logo { display: flex; align-items: center; height: 40px; text-decoration: none; }
+
+/* 메뉴: 영문 + 아이콘, 활성은 블루 글자 */
+.topnav__nav { display: flex; align-items: center; gap: var(--space-2); }
+.topnav__link {
+  display: inline-flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text-secondary); text-decoration: none; white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.topnav__link:hover { background: var(--color-inset); color: var(--color-text); }
+.topnav__link.active { color: var(--color-brand); background: var(--color-brand-subtle); }
+
+.topnav__slot { display: flex; align-items: center; gap: var(--space-2); }
+.topnav__slot:empty { display: none; }
+.topnav__icons { display: flex; align-items: center; gap: var(--space-1); }
+.topnav__icon {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  color: var(--color-text-label); text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.topnav__icon:hover { background: var(--color-inset); color: var(--color-text); }
+.topnav__icon.active { color: var(--color-brand); }
+.topnav__auth { display: flex; align-items: center; gap: var(--space-2); }
+
+/* 프로필: 둥근 사각 아바타 + 화살표 */
+.topnav__account {
+  display: flex; align-items: center; gap: var(--space-2); height: 44px; padding: 2px var(--space-1) 2px 2px; margin-left: var(--space-3);
+  background: transparent; border: 0; border-radius: 14px; color: var(--color-text-label);
+}
+.topnav__account:hover, .topnav__account[aria-expanded='true'] { background: var(--color-inset); color: var(--color-text); }
+.topnav__avatar {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+  background: var(--color-brand-subtle); color: var(--color-brand); font-size: var(--fs-sm); font-weight: var(--fw-bold);
+}
+
+.account-info { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.account-info__text { display: grid; min-width: 0; }
+.account-info__nick { font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.account-info__email { font-size: var(--fs-xs); color: var(--color-text-secondary); max-width: 170px; }
+
+@media (max-width: 1023px) {
+  .topnav { grid-template-columns: auto 1fr auto; }
+  .topnav__nav { justify-content: center; }
+}
+@media (max-width: 767px) {
+  .topnav { padding: 0 var(--space-4); gap: var(--space-2); border-radius: 0; }
+  .topnav__left { display: none; }
+  .topnav { grid-template-columns: 1fr auto; }
+  .topnav__nav { justify-content: flex-start; }
+  .topnav__icons { display: none; }
+  .topnav__link { padding: 0 var(--space-3); }
+  .topnav__link svg { display: none; }        /* 모바일: 글자만 */
+  .topnav__account { margin-left: 0; }
+  .topnav__account > svg { display: none; }
+  .topnav__auth .btn--secondary { display: none; }
+}
+
+/* ---------- 일반 페이지 ---------- */
+/* 모든 페이지: 왼쪽 시작선 24px (스튜디오 · 상단 내비와 같음) */
+/* 오른쪽은 스크롤바 자리(12px)만큼 덜 띄워서, 내용 끝선이 상단 내비 끝선(24px)과 맞도록 */
+.page { width: 100%; padding: var(--space-2) calc(var(--space-6) - var(--scrollbar-w)) var(--space-16) var(--space-6); }
+.page--doc > * { max-width: var(--doc-max); }
+.page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
+.page-title { font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: var(--ls-tight); }
+.page-subtitle { margin-top: var(--space-1); font-size: var(--fs-sm); color: var(--color-text-secondary); }
+@media (max-width: 767px) { .page { padding: var(--space-4) var(--space-4) var(--space-12); } .page-title { font-size: var(--fs-lg); } }
+
+/* 섹션 */
+.panel { background: var(--color-panel); }
+.panel + .panel { margin-top: var(--space-12); }
+.panel__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.panel__title { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.panel__body { padding: 0; }
+.panel__toolbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-5); }

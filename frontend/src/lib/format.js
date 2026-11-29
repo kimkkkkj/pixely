@@ -1,8 +1,8 @@
 export const STATUS_LABEL = {
-  PENDING: '대기 중',
-  PROCESSING: '생성 중',
-  DONE: '완료',
-  FAILED: '실패',
+  PENDING: 'Pending',
+  PROCESSING: 'Generating',
+  DONE: 'Done',
+  FAILED: 'Failed',
 };
 
 export function formatDateTime(value) {
