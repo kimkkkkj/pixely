@@ -21,7 +21,6 @@ export const generationApi = {
   create: (body) => unwrap(http.post('/api/generations', body)),
   get: (id) => unwrap(http.get(`/api/generations/${id}`)),
   list: ({ page = 0, size = 12 } = {}) => unwrap(http.get('/api/generations', { params: { page, size } })),
-  saveVariant: (id, body) => unwrap(http.post(`/api/generations/${id}/variants`, body, { timeout: 60000 })),
   share: (id) => unwrap(http.post(`/api/generations/${id}/share`)),
 };
 
