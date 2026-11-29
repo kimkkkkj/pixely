@@ -10,13 +10,11 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "aos": "^2.3.4",
     "axios": "^1.7.9",
-    "bootstrap": "^5.3.3",
+    "lucide-react": "^1.82.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0",
-    "swiper": "^11.1.15",
     "zustand": "^5.0.2"
   },
   "devDependencies": {

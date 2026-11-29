@@ -1,18 +1,17 @@
 <!doctype html>
-<html lang="ko" data-bs-theme="dark">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="상품 이미지 1장과 모델 이미지 1장으로 몇 초 만에 광고 컷을 만드는 AI 이미지 합성 서비스, Pixely" />
-    <meta name="theme-color" content="#05060B" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-icon-180x180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <!-- 기본 폰트를 미리 받아 첫 화면에서 글꼴이 바뀌는 깜빡임을 줄인다 (애플 기기는 시스템 폰트라 사용하지 않음) -->
+    <link rel="preload" href="/fonts/suit/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <title>Pixely — 상품 + 모델 = 광고 컷</title>
   </head>
   <body>
