@@ -9,8 +9,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** 개발 모드 전용 테스트 계정 (루트 .env 의 VITE_DEV_*). 빌드(production)에서는 빈 배열 → 버튼 미표시 */
 const DEV_ACCOUNTS = import.meta.env.DEV
   ? [
-      { label: '테스트 셀러', email: import.meta.env.VITE_DEV_SELLER_EMAIL, password: import.meta.env.VITE_DEV_SELLER_PASSWORD },
-      { label: '관리자', email: import.meta.env.VITE_DEV_ADMIN_EMAIL, password: import.meta.env.VITE_DEV_ADMIN_PASSWORD },
+      { label: 'Seller', email: import.meta.env.VITE_DEV_SELLER_EMAIL, password: import.meta.env.VITE_DEV_SELLER_PASSWORD },
+      { label: 'Admin', email: import.meta.env.VITE_DEV_ADMIN_EMAIL, password: import.meta.env.VITE_DEV_ADMIN_PASSWORD },
     ].filter((a) => a.email && a.password)
   : [];
 
@@ -70,11 +70,11 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
   };
 
   const field = (key, label, type, extra = {}) => (
-    <div className="px-field">
-      <label className="px-label" htmlFor={`${id}-${key}`}>{label}</label>
+    <div className="field">
+      <label className="field-label" htmlFor={`${id}-${key}`}>{label}</label>
       <input
         id={`${id}-${key}`}
-        className="px-input"
+        className="input"
         type={type}
         value={form[key]}
         onChange={update(key)}
@@ -82,32 +82,32 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
         aria-describedby={errors[key] ? `${id}-${key}-err` : undefined}
         {...extra}
       />
-      {errors[key] && <span id={`${id}-${key}-err`} className="px-field-error">{errors[key]}</span>}
+      {errors[key] && <span id={`${id}-${key}-err`} className="field-error">{errors[key]}</span>}
     </div>
   );
 
   return (
-    <form onSubmit={submit} noValidate className="d-grid gap-3">
+    <form onSubmit={submit} noValidate className="auth-form">
+      {field('email', 'Email', 'email', { autoComplete: 'email', placeholder: 'seller@example.com', 'data-autofocus': true })}
+      {mode === 'signup' && field('nickname', 'Nickname', 'text', { autoComplete: 'nickname', placeholder: '스토어 이름 또는 닉네임' })}
+      {field('password', 'Password', 'password', {
+        autoComplete: mode === 'signup' ? 'new-password' : 'current-password',
+        placeholder: mode === 'signup' ? '8자 이상' : '',
+      })}
+      {serverError && <p className="field-error" role="alert">{serverError}</p>}
+      <Button type="submit" variant="primary" size="lg" block loading={submitting} className="auth-form__submit" iconRight="arrowRight">
+        {mode === 'signup' ? 'Sign up' : 'Log in'}
+      </Button>
       {mode === 'login' && DEV_ACCOUNTS.length > 0 && (
-        <div className="d-flex flex-wrap align-items-center gap-2" aria-label="개발용 빠른 입력">
-          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--color-text-muted)' }}>DEV 빠른 입력</span>
+        <div className="auth-form__dev" aria-label="개발용 빠른 입력">
+          <span>DEV</span>
           {DEV_ACCOUNTS.map((a) => (
-            <button key={a.label} type="button" className="px-chip" onClick={() => fillDevAccount(a)}>
+            <button key={a.label} type="button" className="chip" onClick={() => fillDevAccount(a)}>
               {a.label}
             </button>
           ))}
         </div>
       )}
-      {field('email', '이메일', 'email', { autoComplete: 'email', placeholder: 'seller@example.com', 'data-autofocus': true })}
-      {mode === 'signup' && field('nickname', '닉네임', 'text', { autoComplete: 'nickname', placeholder: '스토어 이름 또는 닉네임' })}
-      {field('password', '비밀번호', 'password', {
-        autoComplete: mode === 'signup' ? 'new-password' : 'current-password',
-        placeholder: mode === 'signup' ? '8자 이상' : '',
-      })}
-      {serverError && <p className="px-field-error" role="alert">{serverError}</p>}
-      <Button type="submit" variant="primary" size="lg" block loading={submitting}>
-        {mode === 'signup' ? '가입하고 시작하기' : '로그인'}
-      </Button>
     </form>
   );
 }

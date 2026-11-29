@@ -2,11 +2,13 @@ import { create } from 'zustand';
 
 let toastSeq = 0;
 
-/** 토스트 · 확인 모달 · 로그인 모달 (alert/confirm 대체) */
+/** 토스트 · 확인 모달 · 로그인 모달 (alert/confirm 대체) + 상단 바 액션 슬롯 */
 export const useUiStore = create((set, get) => ({
   toasts: [],
   confirmState: null,
   loginModal: { open: false, reason: null },
+  /** 상단 바 오른쪽 액션 영역 DOM 노드 — 페이지가 portal 로 버튼을 넣는다 (스튜디오: 공유/다운로드) */
+  topbarSlot: null,
 
   toast: (message, type = 'info', duration = 3200) => {
     const id = ++toastSeq;
@@ -28,6 +30,8 @@ export const useUiStore = create((set, get) => ({
 
   openLogin: (reason = null) => set({ loginModal: { open: true, reason } }),
   closeLogin: () => set({ loginModal: { open: false, reason: null } }),
+
+  setTopbarSlot: (node) => set({ topbarSlot: node }),
 }));
 
 export const toast = {
