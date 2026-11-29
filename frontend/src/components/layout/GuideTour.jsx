@@ -8,8 +8,8 @@ const STEPS = [
   { target: 'tabs', title: 'Product · Model', text: '상품 이미지와 모델 이미지를 탭으로 바꿔 가며 볼 수 있어요.' },
   { target: 'grid', title: '이미지 고르기', text: '상품 하나, 모델 하나를 눌러서 고르세요. 같은 이미지를 다시 누르면 선택이 풀려요.' },
   { target: 'upload', title: '내 사진 올리기', text: '내 상품 사진은 여기서 올려요. 배경이 투명한 PNG면 합성이 더 자연스러워요.' },
-  { target: 'images', title: '① Images', text: '고른 상품과 모델이 여기에 표시돼요. X 로 빼고 다시 고를 수 있어요.' },
-  { target: 'prompt', title: '② Prompt', text: '원하는 연출을 한국어로 적어 주세요. 아래 예시를 눌러도 돼요. 비워 둬도 괜찮아요.' },
+  { target: 'images', title: '① 상품 + ② 모델', text: '고른 상품은 왼쪽, 모델은 오른쪽 카드에 들어가요. X 로 빼고 다시 고를 수 있어요.' },
+  { target: 'prompt', title: '③ Prompt', text: '원하는 연출을 한국어로 적어 주세요. 아래 예시를 눌러도 돼요. 비워 둬도 괜찮아요.' },
   { target: 'generate', title: 'Generate', text: '두 이미지를 고르면 눌러서 만들어요. Prompt 칸에서 Ctrl + Enter 로도 돼요.' },
   { target: 'result', title: '결과 · Download', text: '결과가 여기에 나타나요. PNG로 내려받거나 공유 링크를 만들 수 있어요.' },
 ];

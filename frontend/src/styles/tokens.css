@@ -51,6 +51,7 @@
   --bg-primary: linear-gradient(180deg, #2B2B2E 0%, #111111 100%);       /* 윗면이 살짝 밝은 블랙 */
   --bg-primary-hover: linear-gradient(180deg, #3A3A3E 0%, #1E1E20 100%);
   --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.22);
+  --shadow-generate: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px rgba(0, 0, 0, 0.24);
   --color-brand: var(--color-primary);
   --color-brand-subtle: var(--color-primary-subtle);
 

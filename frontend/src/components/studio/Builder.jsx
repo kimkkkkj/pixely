@@ -17,8 +17,8 @@ const PROMPT_CHIPS = [
 const TYPE_LABEL = { [IMAGE_TYPES.PRODUCT]: 'Product', [IMAGE_TYPES.MODEL]: 'Model' };
 const TYPE_KO = { [IMAGE_TYPES.PRODUCT]: '상품', [IMAGE_TYPES.MODEL]: '모델' };
 
-/** 선택 슬롯: 한 줄 (썸네일 · 종류/이름 · 해제). 비었으면 점선 줄 — 높이는 항상 같다 */
-function Slot({ type, image, onEmptyClick }) {
+/** 선택 카드: 정사각 이미지 + 번호 + 이름. 비었으면 점선 카드 — 크기는 항상 같다 */
+function Slot({ type, num, image, onEmptyClick }) {
   const clearSlot = useStudioStore((s) => s.clearSlot);
   const label = TYPE_LABEL[type];
   const ko = TYPE_KO[type];
@@ -26,9 +26,14 @@ function Slot({ type, image, onEmptyClick }) {
   if (!image) {
     return (
       <button type="button" className="slot slot--empty" onClick={() => onEmptyClick(type)} aria-label={`${ko} 이미지 선택하러 가기`}>
-        <span className="slot__media"><Icon name="plus" size={20} /></span>
-        <span className="slot__label">{label}</span>
-        <span className="slot__name">{ko} 이미지를 선택하세요</span>
+        <span className="slot__media">
+          <span className="slot__num" aria-hidden="true">{num}</span>
+          <span className="slot__pick"><Icon name="plus" size={14} />{ko} 선택</span>
+        </span>
+        <span className="slot__cap">
+          <span className="slot__label">{label}</span>
+          <span className="slot__name">왼쪽 목록에서 고르세요</span>
+        </span>
       </button>
     );
   }
@@ -46,12 +51,15 @@ function Slot({ type, image, onEmptyClick }) {
     <div className="slot">
       <span className={`slot__media ${type === IMAGE_TYPES.PRODUCT ? 'slot__media--product product-shot' : ''}`}>
         <img src={image.imageUrl} alt="" />
+        <span className="slot__num" aria-hidden="true">{num}</span>
       </span>
       <button type="button" className="slot__remove" onClick={remove} aria-label={`${ko} 이미지 ${image.title} 선택 해제`}>
-        <Icon name="x" size={16} strokeWidth={2} />
+        <Icon name="x" size={13} />
       </button>
-      <span className="slot__label">{label}</span>
-      <span className="slot__name u-truncate" title={image.title}>{image.title}</span>
+      <span className="slot__cap">
+        <span className="slot__label">{label}</span>
+        <span className="slot__name u-truncate" title={image.title}>{image.title}</span>
+      </span>
     </div>
   );
 }
@@ -128,16 +136,17 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
       <div className="builder__scroll">
         <h2 id="builder-title" className="sr-only">광고 이미지 만들기</h2>
 
-        <div className="builder__section">
-          <p className="builder__label"><span className="step" aria-hidden="true">1</span>Images</p>
-          <div className="slots" data-tour="images">
-            <Slot type={IMAGE_TYPES.PRODUCT} image={product} onEmptyClick={onEmptyClick} />
-            <Slot type={IMAGE_TYPES.MODEL} image={model} onEmptyClick={onEmptyClick} />
+        {/* ① 상품 + ② 모델 (가운데 '+') */}
+        <div className="builder__section builder__section--first">
+          <div className="slots" data-tour="images" role="group" aria-label="선택한 이미지">
+            <Slot type={IMAGE_TYPES.PRODUCT} num={1} image={product} onEmptyClick={onEmptyClick} />
+            <Slot type={IMAGE_TYPES.MODEL} num={2} image={model} onEmptyClick={onEmptyClick} />
+            <span className="slots__plus" aria-hidden="true"><span>+</span></span>
           </div>
         </div>
 
         <div className="builder__section">
-          <label className="builder__label" htmlFor={`${id}-prompt`}><span className="step" aria-hidden="true">2</span>Prompt</label>
+          <label className="builder__label" htmlFor={`${id}-prompt`}><span className="step" aria-hidden="true">3</span>Prompt</label>
           <div className="prompt" data-tour="prompt">
             <textarea
               id={`${id}-prompt`}
@@ -172,6 +181,7 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
             variant="primary"
             size="lg"
             block
+            className="builder__generate"
             icon="sparkles"
             onClick={onGenerate}
             loading={generating}

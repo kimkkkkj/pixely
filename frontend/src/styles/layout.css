@@ -42,28 +42,36 @@
 .topnav__right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .topnav__logo { display: flex; align-items: center; height: 40px; text-decoration: none; }
 
-/* 메뉴: 영문 + 아이콘, 활성은 블루 글자 */
-.topnav__nav { display: flex; align-items: center; gap: var(--space-2); }
+/* 메뉴: 회색 트랙 안의 알약, 활성은 흰 칩 (Product · Model 탭과 같은 모양) */
+.topnav__nav { display: flex; align-items: center; }
+.topnav__nav:not(:empty) { gap: 2px; padding: 4px; border-radius: var(--radius-pill); background: var(--color-fill); }
 .topnav__link {
-  display: inline-flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
   font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text-secondary); text-decoration: none; white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
-.topnav__link:hover { background: var(--color-inset); color: var(--color-text); }
-.topnav__link.active { color: var(--color-text-on-primary); background: var(--color-ink); }
+.topnav__link:hover { color: var(--color-text); text-decoration: none; }
+.topnav__link.active { color: var(--color-text); background: var(--color-panel); box-shadow: var(--shadow-chip); }
 
 .topnav__slot { display: flex; align-items: center; gap: var(--space-2); }
 .topnav__slot:empty { display: none; }
-.topnav__icons { display: flex; align-items: center; gap: var(--space-1); }
+/* Guide · FAQ: 작은 글자 버튼 */
+.topnav__icons { display: flex; align-items: center; gap: 2px; }
 .topnav__icon {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  color: var(--color-text-label); text-decoration: none; background: transparent; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 var(--space-3); border-radius: var(--radius-pill);
+  font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text-secondary); background: transparent; border: 0; cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-.topnav__icon.active { background: var(--color-primary-subtle); color: var(--color-primary); }
-.topnav__icon:hover { background: var(--color-inset); color: var(--color-text); }
-.topnav__icon.active { color: var(--color-brand); }
-.topnav__auth { display: flex; align-items: center; gap: var(--space-2); }
+.topnav__icon:hover { background: var(--color-fill); color: var(--color-text); }
+.topnav__icon.active { background: var(--color-ink); color: var(--color-text-on-primary); }
+/* 로그아웃 상태: Log in (글자) · Sign up (검정 알약) */
+.topnav__auth { display: flex; align-items: center; gap: var(--space-1); margin-left: var(--space-2); padding-left: var(--space-3); border-left: 1px solid var(--color-border); }
+.topnav__login {
+  height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent;
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text); cursor: pointer;
+}
+.topnav__login:hover { background: var(--color-fill); }
+.topnav__signup.btn { height: 36px; padding: 0 var(--space-4); font-size: var(--fs-sm); }
 
 /* 프로필: 둥근 사각 아바타 + 화살표 */
 .topnav__account {
@@ -93,9 +101,10 @@
   .topnav__icons { display: none; }
   .topnav__link { padding: 0 var(--space-3); }
   .topnav__link svg { display: none; }        /* 모바일: 글자만 */
+  .topnav__auth { border-left: 0; padding-left: 0; margin-left: 0; }
   .topnav__account { margin-left: 0; }
   .topnav__account > svg { display: none; }
-  .topnav__auth .btn--secondary { display: none; }
+  .topnav__login { display: none; }
 }
 
 /* ---------- 일반 페이지 ---------- */

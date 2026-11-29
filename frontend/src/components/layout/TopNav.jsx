@@ -4,7 +4,7 @@ import { toast, useUiStore } from '../../store/uiStore';
 import Button from '../common/Button';
 import Dropdown from '../common/Dropdown';
 import Icon from '../common/Icon';
-import { Logo, Tooltip } from '../common/Display';
+import { Logo } from '../common/Display';
 import { initials } from './navItems';
 
 /** 상단 내비게이션: 로고 · 알약 메뉴 · [페이지 액션] · 도움말 · 계정 */
@@ -48,9 +48,9 @@ export default function TopNav() {
       </div>
 
       <nav className="topnav__nav" aria-label="주 메뉴">
-        {links.map((l) => (
+        {links.length > 1 && links.map((l) => (
           <NavLink key={l.to} to={l.to} className="topnav__link" aria-label={l.ko}>
-            <Icon name={l.icon} size={18} />
+            <Icon name={l.icon} size={14} />
             <span>{l.label}</span>
           </NavLink>
         ))}
@@ -60,16 +60,12 @@ export default function TopNav() {
       <div className="topnav__slot" ref={setTopbarSlot} />
 
       <div className="topnav__icons">
-        <Tooltip text={tourOpen ? 'Guide 닫기' : 'Guide · 사용법 둘러보기'} placement="bottom">
-          <button type="button" className={`topnav__icon ${tourOpen ? 'active' : ''}`} aria-label="사용법 둘러보기" aria-pressed={tourOpen} onClick={startGuide} data-tour-toggle>
-            <Icon name="book" size={20} />
-          </button>
-        </Tooltip>
-        <Tooltip text={faqOpen ? 'FAQ 닫기' : 'FAQ · 자주 묻는 질문'} placement="bottom">
-          <button type="button" className={`topnav__icon ${faqOpen ? 'active' : ''}`} aria-label="자주 묻는 질문" aria-pressed={faqOpen} aria-expanded={faqOpen} onClick={toggleFaq} data-faq-toggle>
-            <Icon name="help" size={20} />
-          </button>
-        </Tooltip>
+        <button type="button" className={`topnav__icon ${tourOpen ? 'active' : ''}`} aria-label="사용법 둘러보기" aria-pressed={tourOpen} onClick={startGuide} data-tour-toggle>
+          <Icon name="compass" size={14} /><span>Guide</span>
+        </button>
+        <button type="button" className={`topnav__icon ${faqOpen ? 'active' : ''}`} aria-label="자주 묻는 질문" aria-pressed={faqOpen} aria-expanded={faqOpen} onClick={toggleFaq} data-faq-toggle>
+          <Icon name="help" size={14} /><span>FAQ</span>
+        </button>
       </div>
 
       {user ? (
@@ -96,7 +92,7 @@ export default function TopNav() {
             { divider: true },
             { label: 'History', icon: 'history', onSelect: () => navigate('/history') },
             ...(isAdmin ? [{ label: 'Admin', icon: 'shield', onSelect: () => navigate('/admin') }] : []),
-            { label: 'Guide', icon: 'book', onSelect: startGuide },
+            { label: 'Guide', icon: 'compass', onSelect: startGuide },
             { label: 'FAQ', icon: 'help', onSelect: toggleFaq },
             { divider: true },
             { label: 'Log out', icon: 'logout', onSelect: handleLogout },
@@ -104,8 +100,8 @@ export default function TopNav() {
         />
       ) : (
         <div className="topnav__auth">
-          <Button variant="primary" size="sm" icon="user" onClick={() => navigate('/login', { state: { from: location.pathname } })}>Log in</Button>
-          <Button variant="secondary" size="sm" icon="plus" onClick={() => navigate('/signup', { state: { from: location.pathname } })}>Sign up</Button>
+          <button type="button" className="topnav__login" onClick={() => navigate('/login', { state: { from: location.pathname } })}>Log in</button>
+          <Button variant="dark" size="sm" className="topnav__signup" onClick={() => navigate('/signup', { state: { from: location.pathname } })}>Sign up</Button>
         </div>
       )}
       </div>
