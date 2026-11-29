@@ -1,4 +1,4 @@
-import logoDark from '../../assets/brand/logo-dark.png';
+import logoFull from '../../assets/brand/logo.gif';
 import Button, { Spinner } from './Button';
 import Icon from './Icon';
 
@@ -169,13 +169,13 @@ export function Logo({ height = 20, variant = 'full', className = '' }) {
   if (variant === 'mark') {
     return (
       <span className={`logo ${className}`}>
-        <img src="/brand/favicon-96x96.png" alt="Pixely" width={height} height={height} />
+        <img src="/icons/icon-512.png" alt="Pixely" width={height} height={height} style={{ borderRadius: '22%' }} />
       </span>
     );
   }
   return (
     <span className={`logo ${className}`}>
-      <img src={logoDark} alt="Pixely" height={height} style={{ height, width: 'auto' }} />
+      <img src={logoFull} alt="Pixely" height={height} style={{ height, width: 'auto' }} />
     </span>
   );
 }
