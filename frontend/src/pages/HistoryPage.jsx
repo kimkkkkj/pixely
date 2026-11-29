@@ -75,7 +75,7 @@ function Closeup({ item, onClose }) {
           <div className="closeup__actions">
             <Button variant="secondary" iconOnly icon="external" aria-label="원본 새 탭에서 보기" disabled={!done} onClick={() => window.open(item.resultUrl, '_blank', 'noopener')} />
             <div className="u-spacer" />
-            <Button variant="primary" icon="download" disabled={!done} loading={downloading} onClick={download}>Download</Button>
+            <Button variant="dark" icon="download" disabled={!done} loading={downloading} onClick={download}>Download</Button>
           </div>
           <h2 className="closeup__title">{item.prompt || '요청사항 없이 만든 컷'}</h2>
           <p className="closeup__date num">{formatDateTime(item.createdAt)} · #{item.id}</p>
@@ -156,21 +156,23 @@ export default function HistoryPage() {
   const opened = items.find((g) => g.id === openId) ?? null;
 
   return (
-    <div className="page page--wide">
+    <div className="page page--wide page--fill">
       <div className="history-head">
         <h1 className="page-title">History</h1>
         <p className="page-subtitle num">지금까지 만든 광고 이미지 {total.toLocaleString('ko-KR')}개</p>
       </div>
 
       {error && items.length === 0 ? (
-        <ErrorState description={error} onRetry={() => load(0)} />
+        <div className="page-center"><ErrorState description={error} onRetry={() => load(0)} /></div>
       ) : !loading && items.length === 0 ? (
-        <EmptyState
-          icon="history"
-          title="아직 만든 이미지가 없어요"
-          description="스튜디오에서 첫 광고 이미지를 만들어 보세요."
-          action={<Button variant="primary" icon="grid" onClick={() => navigate('/studio')}>Go to Studio</Button>}
-        />
+        <div className="page-center">
+          <EmptyState
+            icon="history"
+            title="아직 만든 이미지가 없어요"
+            description="스튜디오에서 첫 광고 이미지를 만들어 보세요."
+            action={<Button variant="primary" icon="grid" onClick={() => navigate('/studio')}>Go to Studio</Button>}
+          />
+        </div>
       ) : (
         <>
           <div className="history-bar">

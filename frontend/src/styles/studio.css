@@ -4,14 +4,16 @@
    ===================================================================== */
 .studio {
   flex: 1; min-height: 0;
-  /* 에셋 50 : 만들기 50 */
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  /* 에셋 42 : 만들기 58 — 생성 영역을 크게 */
+  display: grid; grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); grid-template-rows: minmax(0, 1fr);
   gap: var(--space-6); padding: 0 var(--space-6) var(--space-6);
 }
 
 /* ---------- Feed ---------- */
 .feed { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-/* 툴바 윗선 = 만들기 카드 윗선 */
+/* 페이지 제목 (Studio + 한 줄 설명) */
+.feed__head { flex-shrink: 0; margin-bottom: var(--space-5); }
+/* 툴바 */
 .feed__bar { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; height: 44px; margin-bottom: var(--space-3); }
 /* 탭은 회색 트랙 안에 — 왼쪽 끝선이 그리드 이미지와 맞도록 */
 .feed__bar .tabs { flex-shrink: 0; padding: 4px; }
@@ -26,15 +28,16 @@
 .feed__sentinel { height: 1px; }
 
 /* 균일 그리드: 3:4 타일로 행과 열을 맞춘다 */
-.masonry { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--pin-w), 1fr)); gap: var(--space-5) var(--space-4); align-items: start; }
+/* 한 줄 3장 고정 → 이미지를 크게 */
+.masonry { display: grid; grid-template-columns: repeat(var(--grid-cols, 3), minmax(0, 1fr)); gap: var(--space-5) var(--space-3); align-items: start; }
 .pin { position: relative; min-width: 0; }
 .pin--skeleton .skeleton { aspect-ratio: 3 / 4; height: auto !important; border-radius: var(--radius-md); }
 .pin__btn { display: block; width: 100%; padding: 0; background: transparent; border: 0; text-align: left; cursor: pointer; }
 .pin__btn:focus-visible { box-shadow: none; }
 .pin__btn:focus-visible .pin__media { box-shadow: var(--focus-ring); }
-.pin__media { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-md); background: var(--color-fill); }
+.pin__media { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-md); background: var(--bg-tile); }
 .pin__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
-.pin__media--product img { padding: var(--space-5); }
+.pin__media--product img { padding: var(--space-2); }   /* 상품이 타일을 거의 채우도록 */
 .pin__overlay { position: absolute; inset: 0; background: var(--color-image-overlay); opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
 .pin__btn:hover .pin__overlay { opacity: 1; }
 /* 선택 버튼: 위치 고정, 나타나기만 한다 */
@@ -46,7 +49,10 @@
   opacity: 0; transition: opacity var(--dur-fast) var(--ease);
 }
 .pin__btn:hover .pin__cta { opacity: 1; }
-.pin.is-selected .pin__media { box-shadow: 0 0 0 3px var(--color-panel), 0 0 0 6px var(--color-primary); }
+.pin__cta, .pin__mine { z-index: 2; }   /* 선택 테두리(::after) 위에 */
+/* 선택 테두리는 이미지 '안쪽'에 그린다 → 스크롤 영역 가장자리(첫 줄 · 왼쪽 줄)에서 잘리지 않음 */
+.pin__media::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; box-shadow: var(--ring-hairline); transition: box-shadow var(--dur-fast) var(--ease); }
+.pin.is-selected .pin__media::after { box-shadow: inset 0 0 0 3px var(--color-primary), inset 0 0 0 5px var(--color-panel); }
 .pin.is-selected .pin__overlay { opacity: 1; }
 .pin.is-selected .pin__cta { opacity: 1; background: var(--color-primary); color: var(--color-text-on-primary); }
 /* 제목: 항상 한 줄 → 모든 행 높이가 같다 */
@@ -68,19 +74,18 @@
 /* ---------- Builder card ---------- */
 .builder {
   display: flex; flex-direction: column; min-height: 0; overflow: hidden;
-  /* 프레임 안 오른쪽 영역: 연회색 바탕, 그림자 없음 (안쪽 요소는 흰색) */
-  background: var(--color-inset); border-radius: var(--radius-xl);
+  /* 프레임 안 오른쪽 영역: 아주 옅은 그라데이션 + 머리카락 테두리 (안쪽 요소는 흰색) */
+  background: var(--bg-card); border-radius: var(--radius-xl); box-shadow: var(--ring-hairline);
 }
-.builder .preview { background: var(--color-panel); }
+.builder .preview { background: var(--color-panel); box-shadow: var(--ring-hairline); }
+.builder .preview--done { box-shadow: var(--shadow-image); }
 .builder .preview--busy { background: var(--color-fill); }
-.builder .slot { background: var(--color-panel); }
+.builder .slot { background: var(--color-panel); box-shadow: var(--shadow-card); }
+.builder .slot--empty { box-shadow: none; }
+.slot:not(.slot--empty) .slot__label { color: var(--color-primary); }
 .builder .slot--empty { background: transparent; }
 .builder .slot--empty:hover { background: var(--color-panel); }
-.builder .chip { background: var(--color-panel); }
-.builder .chip:hover { background: var(--color-fill); }
-.builder .btn--secondary { background: var(--color-panel); }
-.builder .btn--secondary:hover:not(:disabled) { background: var(--color-fill); }
-.builder .badge--pill { background: var(--color-panel); }
+
 .builder__top { flex-shrink: 0; padding: var(--space-6) var(--space-6) var(--space-4); border-bottom: 1px solid var(--color-fill); }
 /* 카드 안 스크롤: 스크롤바 자리만큼 오른쪽 여백을 줄여 좌우 24px 유지 */
 .builder__scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 0 calc(var(--space-6) - var(--scrollbar-w)) var(--space-6) var(--space-6); }
@@ -88,7 +93,9 @@
 .builder__hint { height: 18px; font-size: var(--fs-2xs); line-height: 18px; color: var(--color-text-label); text-align: center; }
 .builder__result-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); height: 44px; margin-top: var(--space-4); }
 .builder__section { margin-top: var(--space-4); }
-.builder__label { display: block; margin-bottom: var(--space-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.builder__label { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--color-text); }
+/* 단계 번호 ① ② */
+.step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--color-primary); color: var(--color-text-on-primary); font-size: var(--fs-2xs); font-weight: var(--fw-bold); }
 
 /* 미리보기: 어떤 상태든 같은 높이 */
 .preview {
@@ -135,6 +142,7 @@
 
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 1279px) { :root { --pin-w: 150px; } }
+@media (max-width: 599px) { :root { --grid-cols: 2; } }
 @media (max-width: 1023px) {
   .studio { display: flex; flex-direction: column; overflow-y: auto; padding: 0 var(--space-4) var(--space-6); gap: var(--space-6); }
   .builder { order: -1; flex-shrink: 0; overflow: visible; }
@@ -147,7 +155,7 @@
    왼쪽: 미리보기(남는 높이를 모두 사용) + 결과 버튼 / 오른쪽: 사용할 이미지 · 요청사항 · 생성 버튼
    → 모니터 높이와 상관없이 같은 배치, 1366×768 노트북(보이는 높이 약 650px)에서도 한 화면에 */
 @media (min-width: 1024px) {
-  .builder { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .builder { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .builder__top {
     grid-column: 1; grid-row: 1 / 3; display: flex; flex-direction: column; min-height: 0;
     padding: var(--space-5); border-bottom: 0; border-right: 1px solid var(--color-fill);

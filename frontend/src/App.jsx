@@ -4,6 +4,8 @@ import { authApi } from './api';
 import { useAuthStore } from './store/authStore';
 import TopNav from './components/layout/TopNav';
 import LoginModal from './components/layout/LoginModal';
+import GuideTour from './components/layout/GuideTour';
+import FaqPanel from './components/layout/FaqPanel';
 import { RequireAdmin, RequireAuth, RootRedirect } from './components/layout/Guards';
 import { ConfirmHost, ToastViewport } from './components/common/Feedback';
 import { Loader } from './components/common/Display';
@@ -13,11 +15,10 @@ const HistoryPage = lazy(() => import('./pages/HistoryPage'));
 const SharePage = lazy(() => import('./pages/SharePage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
-const GuidePage = lazy(() => import('./pages/GuidePage'));
-const FaqPage = lazy(() => import('./pages/FaqPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const OAuthCallbackPage = lazy(() => import('./pages/OAuthCallbackPage'));
 
-const AUTH_PATHS = ['/login', '/signup'];
+const AUTH_PATHS = ['/login', '/signup', '/oauth/callback'];
 
 function PageFallback() {
   return (
@@ -56,14 +57,15 @@ export default function App() {
             <Route path="/share/:token" element={<SharePage />} />
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/signup" element={<AuthPage mode="signup" />} />
+            <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
             <Route path="/admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
-            <Route path="/guide" element={<GuidePage />} />
-            <Route path="/faq" element={<FaqPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </main>
       <LoginModal />
+      {!isAuth && <GuideTour />}
+      {!isAuth && <FaqPanel />}
       <ConfirmHost />
       <ToastViewport />
     </div>

@@ -9,7 +9,7 @@
   display: flex; flex-direction: column;
   width: calc(100% - var(--frame-gap) * 2); max-width: var(--frame-max); height: 100%;
   margin: 0 auto; overflow: hidden;
-  background: var(--color-app-bg); border-radius: var(--radius-xl); box-shadow: var(--shadow-card);
+  background: var(--color-app-bg); border-radius: var(--radius-frame); box-shadow: var(--shadow-frame);
 }
 /* 본문: 넘치면 여기서만 스크롤. 스크롤바 자리는 항상 확보해 폭이 바뀌지 않게 */
 .app__main {
@@ -36,7 +36,7 @@
   position: sticky; top: 0; z-index: var(--z-shell); flex-shrink: 0;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-4);
   height: var(--header-h); padding: 0 var(--space-6);
-  background: var(--color-shell); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-shell); border-radius: var(--radius-frame) var(--radius-frame) 0 0;
 }
 .topnav__left { display: flex; align-items: center; }
 .topnav__right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
@@ -50,29 +50,30 @@
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .topnav__link:hover { background: var(--color-inset); color: var(--color-text); }
-.topnav__link.active { color: var(--color-brand); background: var(--color-brand-subtle); }
+.topnav__link.active { color: var(--color-text-on-primary); background: var(--color-ink); }
 
 .topnav__slot { display: flex; align-items: center; gap: var(--space-2); }
 .topnav__slot:empty { display: none; }
 .topnav__icons { display: flex; align-items: center; gap: var(--space-1); }
 .topnav__icon {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  color: var(--color-text-label); text-decoration: none;
+  color: var(--color-text-label); text-decoration: none; background: transparent; border: 0; cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
+.topnav__icon.active { background: var(--color-primary-subtle); color: var(--color-primary); }
 .topnav__icon:hover { background: var(--color-inset); color: var(--color-text); }
 .topnav__icon.active { color: var(--color-brand); }
 .topnav__auth { display: flex; align-items: center; gap: var(--space-2); }
 
 /* 프로필: 둥근 사각 아바타 + 화살표 */
 .topnav__account {
-  display: flex; align-items: center; gap: var(--space-2); height: 44px; padding: 2px var(--space-1) 2px 2px; margin-left: var(--space-3);
-  background: transparent; border: 0; border-radius: 14px; color: var(--color-text-label);
+  display: flex; align-items: center; gap: 6px; height: 40px; padding: 4px var(--space-2) 4px 4px; margin-left: var(--space-3);
+  background: transparent; border: 0; border-radius: var(--radius-pill); color: var(--color-text-label);
 }
 .topnav__account:hover, .topnav__account[aria-expanded='true'] { background: var(--color-inset); color: var(--color-text); }
 .topnav__avatar {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
-  background: var(--color-brand-subtle); color: var(--color-brand); font-size: var(--fs-sm); font-weight: var(--fw-bold);
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-avatar); color: var(--color-avatar-text); font-size: var(--fs-sm); font-weight: var(--fw-bold);
 }
 
 .account-info { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
@@ -102,6 +103,9 @@
 /* 오른쪽은 스크롤바 자리(12px)만큼 덜 띄워서, 내용 끝선이 상단 내비 끝선(24px)과 맞도록 */
 .page { width: 100%; padding: var(--space-2) calc(var(--space-6) - var(--scrollbar-w)) var(--space-16) var(--space-6); }
 .page--doc > * { max-width: var(--doc-max); }
+/* 본문 높이를 다 채우는 페이지 (빈 상태를 세로 가운데에) */
+.page--fill { flex: 1; display: flex; flex-direction: column; }
+.page-center { flex: 1; display: grid; place-items: center; padding-bottom: var(--header-h); }
 .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
 .page-title { font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: var(--ls-tight); }
 .page-subtitle { margin-top: var(--space-1); font-size: var(--fs-sm); color: var(--color-text-secondary); }

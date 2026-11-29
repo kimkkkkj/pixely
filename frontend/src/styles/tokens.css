@@ -1,77 +1,108 @@
 /* =====================================================================
-   Pixely Design Tokens — Light 단일 테마 · 이미지 피드 톤
+   Pixely Design Tokens — Refined Light (시안 C)
    - 색상 리터럴(#hex, rgb())은 이 파일에만 둔다. 컴포넌트는 var(--*) 만 참조.
-   - 이미지가 주인공: 흰 바탕, 둥근 이미지(16px), 회색 채움 입력, 검정 알약 CTA.
+   - 슬레이트 글자색 · 블루 액센트 · 네이비 잉크, 겹 그림자와 아주 옅은 그라데이션으로 깊이감.
    ===================================================================== */
 :root {
   color-scheme: light;
 
-  /* ---------- Neutral ---------- */
-  --color-outer: #E4E9F0;           /* 와이드 프레임 바깥 (연한 블루 그레이) */
+  /* ---------- Surfaces ---------- */
+  /* 와이드 프레임 바깥: 연회색 + 모서리에서 옅게 번지는 블루 · 라벤더 빛 (정지 — 작업 집중을 위해 움직이지 않음) */
+  --bg-outer:
+    radial-gradient(1100px 680px at 0% 0%, rgba(122, 160, 255, 0.30), transparent 62%),
+    radial-gradient(900px 620px at 100% 6%, rgba(173, 146, 255, 0.24), transparent 62%),
+    radial-gradient(1200px 720px at 55% 112%, rgba(132, 196, 255, 0.22), transparent 64%),
+    linear-gradient(180deg, #E9EEF7 0%, #E3E8F2 100%);
+  --color-outer: #E6EBF4;
   --color-app-bg: #FFFFFF;
   --color-shell: #FFFFFF;
   --color-panel: #FFFFFF;
-  --color-fill: #EFEFEF;            /* 회색 채움: 입력 · 칩 · 아이콘 버튼 */
-  --color-fill-hover: #E2E2E2;
-  --color-fill-active: #D6D6D6;
-  --color-inset: #F5F5F5;           /* 미리보기 바탕 */
-  --color-product-bg: #F3F3F1;      /* 상품 사진 바탕 (흰 배경이 곱하기 합성으로 녹아드는 스튜디오 톤) */
-  --color-canvas: #F1F1F1;
-  --color-subtle: #F5F5F5;
-  --color-hover: #F1F1F1;
-  --color-pressed: #E6E6E6;
-  --color-border: #E6E6E6;
-  --color-border-strong: #CDCDCD;
-  --color-border-dashed: #C8C8C8;
+  --color-fill: #F1F4F9;            /* 채움: 입력 · 칩 트랙 · 아이콘 버튼 */
+  --color-fill-hover: #E7ECF3;
+  --color-fill-active: #DDE3EC;
+  --color-inset: #F6F8FB;
+  --color-canvas: #F1F4F9;
+  --color-subtle: #F6F8FB;
+  --color-hover: #F1F4F9;
+  --color-pressed: #E7ECF3;
+  --color-border: #E5E9F0;
+  --color-border-strong: #CBD5E1;
+  --color-border-dashed: #CBD5E1;
+  --bg-tile: linear-gradient(180deg, #F6F7FA 0%, #EEF1F6 100%);     /* 이미지 타일 */
+  --bg-card: linear-gradient(180deg, #F8FAFD 0%, #F2F5FA 100%);     /* 만들기 카드 */
+  --ring-hairline: inset 0 0 0 1px rgba(15, 23, 42, 0.05);         /* 머리카락 굵기 테두리 */
 
-  /* ---------- Text ---------- */
-  --color-text: #111111;
-  --color-text-secondary: #5F5F5F;
-  --color-text-label: #8A8A8A;
-  --color-text-disabled: #B5B5B5;
+  /* ---------- Text (slate) ---------- */
+  --color-text: #0F172A;
+  --color-text-secondary: #64748B;
+  --color-text-label: #94A3B8;
+  --color-text-disabled: #CBD5E1;
   --color-text-on-primary: #FFFFFF;
   --color-text-on-image: #FFFFFF;
 
-  /* ---------- Accent: 로고 블루 하나만 ----------
-     주요 버튼 · 선택 상태 · 활성 메뉴 · 포커스 · 진행 표시에만 쓴다 */
-  --color-primary: #1F6FE5;
-  --color-primary-hover: #1A62CC;
-  --color-primary-active: #1553B0;
-  --color-primary-subtle: #E8F0FD;
-  --color-primary-border: #BBD2F6;
-  --color-primary-disabled: #D3D9E2;   /* 비활성: 파란 기 도는 회색 (누를 수 없음이 분명하게) */
+  /* ---------- Accent: 블랙 ----------
+     Generate · 선택 상태 · 포커스 · 단계 번호 · 진행 표시 */
+  --color-primary: #111111;
+  --color-primary-hover: #2A2A2A;
+  --color-primary-active: #000000;
+  --color-primary-subtle: #F0F0F2;
+  --color-primary-border: #D4D4D8;
+  --color-primary-disabled: #D4D4D8;
+  --bg-primary: linear-gradient(180deg, #2B2B2E 0%, #111111 100%);       /* 윗면이 살짝 밝은 블랙 */
+  --bg-primary-hover: linear-gradient(180deg, #3A3A3E 0%, #1E1E20 100%);
+  --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.22);
   --color-brand: var(--color-primary);
   --color-brand-subtle: var(--color-primary-subtle);
 
-  /* ---------- Ink (중립 진한 색: 토스트 · 툴팁) ---------- */
-  --color-ink: #17191E;
-  --color-ink-hover: #2C2F36;
+  /* ---------- Ink (네이비): 활성 메뉴 · Download · 토스트 · 툴팁 ---------- */
+  --color-ink: #111111;
+  --color-ink-hover: #2A2A2A;
+
+  /* ---------- 소셜 로그인 (각 사 버튼 가이드 색상) ---------- */
+  --kakao-bg: #FEE500;
+  --kakao-text: rgba(0, 0, 0, 0.85);
+  --naver-bg: #03C75A;
+  --naver-text: #FFFFFF;
+  --google-red: #EA4335;
+  --google-blue: #4285F4;
+  --google-yellow: #FBBC05;
+  --google-green: #34A853;
+
+  /* 로그인 비주얼 아래쪽 어둡게 + 위 글자 */
+  --bg-visual-fade: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.55) 55%, rgba(15, 23, 42, 0.82) 100%);
+  --color-text-on-image-muted: rgba(255, 255, 255, 0.78);
+
+  /* ---------- Avatar ---------- */
+  --bg-avatar: #EDEDEF;
+  --color-avatar-text: #111111;
 
   /* ---------- Status ---------- */
-  --color-success: #0F8A4C;
-  --color-success-subtle: #E6F4EC;
-  --color-warning: #B86E00;
-  --color-warning-subtle: #FBF0DF;
-  --color-danger: #CC1F2D;
-  --color-danger-hover: #B01A26;
-  --color-danger-subtle: #FCE9EA;
+  --color-success: #059669;
+  --color-success-subtle: #E7F6EF;
+  --color-warning: #B45309;
+  --color-warning-subtle: #FDF1E2;
+  --color-danger: #DC2626;
+  --color-danger-hover: #B91C1C;
+  --color-danger-subtle: #FDECEC;
 
   /* ---------- Overlay ---------- */
-  --color-backdrop: rgba(0, 0, 0, 0.6);
-  --color-image-overlay: rgba(0, 0, 0, 0.32);
-  --color-image-overlay-strong: rgba(0, 0, 0, 0.5);
+  --color-backdrop: rgba(15, 23, 42, 0.55);
+  --color-image-overlay: rgba(15, 23, 42, 0.28);
+  --color-image-overlay-strong: rgba(15, 23, 42, 0.5);
   --color-scrim: rgba(255, 255, 255, 0.85);
-  --color-auth-veil: rgba(255, 255, 255, 0.55);
+  --color-tour-dim: rgba(15, 23, 42, 0.62);   /* 사용법 투어: 비추는 영역 바깥 */
+  --color-glass: rgba(255, 255, 255, 0.9);
+  --color-auth-veil: rgba(241, 244, 249, 0.6);
   --color-tooltip-bg: var(--color-ink);
   --color-tooltip-text: #FFFFFF;
-  --color-skeleton: #EFEFEF;
-  --color-skeleton-shine: #F7F7F7;
+  --color-skeleton: #EEF1F6;
+  --color-skeleton-shine: #F7F9FC;
   --mask-solid: #000;                /* mask-image 용 불투명 값 (색이 아니라 마스크) */
 
   /* ---------- Scrollbar ---------- */
-  --color-scrollbar: #C6CDD8;
-  --color-scrollbar-hover: #9DA7B5;
-  --color-scrollbar-active: #7D8898;
+  --color-scrollbar: #CBD5E1;
+  --color-scrollbar-hover: #94A3B8;
+  --color-scrollbar-active: #64748B;
 
   /* ---------- Spacing ---------- */
   --space-0: 0;
@@ -89,22 +120,27 @@
   /* ---------- Radius ---------- */
   --radius-sm: 8px;
   --radius-md: 16px;     /* 이미지 · 입력 */
-  --radius-lg: 24px;     /* 미리보기 */
+  --radius-lg: 18px;     /* 미리보기 */
   --radius-xl: 24px;     /* 카드 · 모달 */
+  --radius-frame: 28px;  /* 와이드 프레임 */
   --radius-pill: 999px;
 
-  /* ---------- Shadow ---------- */
-  --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 2px 12px rgba(0, 0, 0, 0.08);
-  --shadow-float: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.14);
-  --shadow-modal: 0 12px 48px rgba(0, 0, 0, 0.24);
-  --shadow-chip: 0 1px 3px rgba(20, 25, 35, 0.12), 0 0 0 1px rgba(20, 25, 35, 0.04);   /* 트랙 위 선택 칩 */
-  --focus-ring: 0 0 0 4px rgba(31, 111, 229, 0.22);
+  /* ---------- Shadow (겹 그림자) ---------- */
+  --shadow-frame: 0 1px 2px rgba(15, 23, 42, 0.05), 0 24px 60px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+  --shadow-raised: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-image: 0 2px 6px rgba(15, 23, 42, 0.08), 0 20px 40px rgba(15, 23, 42, 0.14);
+  --shadow-float: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 12px 32px rgba(15, 23, 42, 0.14);
+  --shadow-modal: 0 24px 64px rgba(15, 23, 42, 0.22);
+  --shadow-chip: 0 1px 3px rgba(15, 23, 42, 0.12);
+  --focus-ring: 0 0 0 4px rgba(17, 17, 17, 0.12);
 
   /* ---------- Typography ---------- */
-  /* 맥·아이폰: SF Pro(영문) + Apple SD Gothic Neo(한글) / 윈도우·안드로이드: SUIT
-     -apple-system(사파리) · BlinkMacSystemFont(맥 크롬)은 애플 기기에서만 인식되고, 다른 기기에서는 건너뛴다 */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'SUIT Variable', 'Malgun Gothic', sans-serif;
-  --ls-body: -0.01em;   /* 애플 UI 처럼 살짝 좁은 본문 자간 */
+  /* 맥·아이폰: 시스템 폰트(SF Pro · Apple SD Gothic Neo — OS 가 자동 선택) / 그 외: Pretendard
+     -apple-system · BlinkMacSystemFont 는 애플 기기에서만 인식된다.
+     'Apple SD Gothic Neo' 를 이름으로 적지 않는 이유: 윈도우에 복사 설치된 맥 폰트는 굵게 뭉개져 보여서 */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+  --ls-body: -0.01em;
   --fs-2xs: 12px;
   --fs-xs: 13px;
   --fs-sm: 14px;   /* 기본 */
@@ -119,19 +155,19 @@
   --lh-tight: 1.25;
   --lh-body: 1.5;
   --lh-doc: 1.7;
-  --ls-tight: -0.02em;
+  --ls-tight: -0.03em;
 
   /* ---------- Control sizes ---------- */
   --control-h: 44px;
   --control-h-sm: 36px;
-  --control-h-lg: 52px;
+  --control-h-lg: 54px;
 
   /* ---------- Layout ---------- */
   --header-h: 72px;
-  --pin-w: 190px;
+  --pin-w: 150px;
   --doc-max: 720px;
   --page-max: 1280px;
-  --frame-max: 1440px;   /* 와이드 프레임 최대 폭 */
+  --frame-max: 1680px;   /* 와이드 프레임 최대 폭 */
   --frame-gap: 24px;     /* 프레임 바깥 여백 */
   --scrollbar-w: 12px;   /* 스크롤바 폭 (막대는 테두리 3px 빼고 6px) */
 

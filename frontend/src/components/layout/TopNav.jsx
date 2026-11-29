@@ -13,6 +13,16 @@ export default function TopNav() {
   const isAdmin = useAuthStore(selectIsAdmin);
   const logout = useAuthStore((s) => s.logout);
   const setTopbarSlot = useUiStore((s) => s.setTopbarSlot);
+  const tourOpen = useUiStore((s) => s.tourOpen);
+  const faqOpen = useUiStore((s) => s.faqOpen);
+  const toggleTour = useUiStore((s) => s.toggleTour);
+  const toggleFaq = useUiStore((s) => s.toggleFaq);
+
+  // 사용법 투어는 스튜디오 화면을 비춘다: 다른 페이지면 먼저 스튜디오로 이동
+  const startGuide = () => {
+    if (!tourOpen && !location.pathname.startsWith('/studio')) navigate('/studio');
+    toggleTour();
+  };
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -33,7 +43,7 @@ export default function TopNav() {
     <header className="topnav">
       <div className="topnav__left">
         <Link to="/studio" className="topnav__logo" aria-label="Pixely 스튜디오">
-          <Logo height={20} />
+          <Logo height={30} />
         </Link>
       </div>
 
@@ -50,11 +60,15 @@ export default function TopNav() {
       <div className="topnav__slot" ref={setTopbarSlot} />
 
       <div className="topnav__icons">
-        <Tooltip text="Guide · 사용법" placement="bottom">
-          <NavLink to="/guide" className="topnav__icon" aria-label="사용법"><Icon name="book" size={22} /></NavLink>
+        <Tooltip text={tourOpen ? 'Guide 닫기' : 'Guide · 사용법 둘러보기'} placement="bottom">
+          <button type="button" className={`topnav__icon ${tourOpen ? 'active' : ''}`} aria-label="사용법 둘러보기" aria-pressed={tourOpen} onClick={startGuide} data-tour-toggle>
+            <Icon name="book" size={20} />
+          </button>
         </Tooltip>
-        <Tooltip text="FAQ · 자주 묻는 질문" placement="bottom">
-          <NavLink to="/faq" className="topnav__icon" aria-label="FAQ"><Icon name="help" size={22} /></NavLink>
+        <Tooltip text={faqOpen ? 'FAQ 닫기' : 'FAQ · 자주 묻는 질문'} placement="bottom">
+          <button type="button" className={`topnav__icon ${faqOpen ? 'active' : ''}`} aria-label="자주 묻는 질문" aria-pressed={faqOpen} aria-expanded={faqOpen} onClick={toggleFaq} data-faq-toggle>
+            <Icon name="help" size={20} />
+          </button>
         </Tooltip>
       </div>
 
@@ -64,7 +78,7 @@ export default function TopNav() {
           trigger={(props) => (
             <button type="button" className="topnav__account" aria-label={`${user.nickname} 계정 메뉴`} {...props}>
               <span className="topnav__avatar" aria-hidden="true">{initials(user.nickname)}</span>
-              <Icon name="chevronDown" size={18} />
+              <Icon name="chevronDown" size={12} />
             </button>
           )}
           items={[
@@ -82,8 +96,8 @@ export default function TopNav() {
             { divider: true },
             { label: 'History', icon: 'history', onSelect: () => navigate('/history') },
             ...(isAdmin ? [{ label: 'Admin', icon: 'shield', onSelect: () => navigate('/admin') }] : []),
-            { label: 'Guide', icon: 'book', onSelect: () => navigate('/guide') },
-            { label: 'FAQ', icon: 'help', onSelect: () => navigate('/faq') },
+            { label: 'Guide', icon: 'book', onSelect: startGuide },
+            { label: 'FAQ', icon: 'help', onSelect: toggleFaq },
             { divider: true },
             { label: 'Log out', icon: 'logout', onSelect: handleLogout },
           ]}

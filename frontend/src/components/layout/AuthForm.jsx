@@ -6,14 +6,6 @@ import Button from '../common/Button';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** 개발 모드 전용 테스트 계정 (루트 .env 의 VITE_DEV_*). 빌드(production)에서는 빈 배열 → 버튼 미표시 */
-const DEV_ACCOUNTS = import.meta.env.DEV
-  ? [
-      { label: 'Seller', email: import.meta.env.VITE_DEV_SELLER_EMAIL, password: import.meta.env.VITE_DEV_SELLER_PASSWORD },
-      { label: 'Admin', email: import.meta.env.VITE_DEV_ADMIN_EMAIL, password: import.meta.env.VITE_DEV_ADMIN_PASSWORD },
-    ].filter((a) => a.email && a.password)
-  : [];
-
 function validate(mode, form) {
   const errors = {};
   if (!form.email.trim()) errors.email = '이메일을 입력해 주세요.';
@@ -63,12 +55,6 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
     }
   };
 
-  const fillDevAccount = (account) => {
-    setForm((f) => ({ ...f, email: account.email, password: account.password }));
-    setErrors({});
-    setServerError(null);
-  };
-
   const field = (key, label, type, extra = {}) => (
     <div className="field">
       <label className="field-label" htmlFor={`${id}-${key}`}>{label}</label>
@@ -95,19 +81,9 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
         placeholder: mode === 'signup' ? '8자 이상' : '',
       })}
       {serverError && <p className="field-error" role="alert">{serverError}</p>}
-      <Button type="submit" variant="primary" size="lg" block loading={submitting} className="auth-form__submit" iconRight="arrowRight">
-        {mode === 'signup' ? 'Sign up' : 'Log in'}
+      <Button type="submit" variant="primary" size="lg" block loading={submitting} className="auth-form__submit">
+        {mode === 'signup' ? 'Sign up' : 'Login'}
       </Button>
-      {mode === 'login' && DEV_ACCOUNTS.length > 0 && (
-        <div className="auth-form__dev" aria-label="개발용 빠른 입력">
-          <span>DEV</span>
-          {DEV_ACCOUNTS.map((a) => (
-            <button key={a.label} type="button" className="chip" onClick={() => fillDevAccount(a)}>
-              {a.label}
-            </button>
-          ))}
-        </div>
-      )}
     </form>
   );
 }

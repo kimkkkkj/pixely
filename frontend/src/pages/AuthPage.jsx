@@ -1,14 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { libraryApi } from '../api';
 import { useAuthStore } from '../store/authStore';
 import AuthForm from '../components/layout/AuthForm';
+import SocialLogin from '../components/layout/SocialLogin';
+import Icon from '../components/common/Icon';
 import { Logo } from '../components/common/Display';
 import '../styles/pages.css';
 
 const AUTH_PATHS = ['/login', '/signup', '/'];
 
-/** 배경 콜라주: 공용 샘플(가상 모델 · 상품)을 섞어서 메이슨리로 */
+/** 왼쪽 비주얼: 세로 3줄, 줄마다 다른 속도로 천천히 흐른다 */
+const COLUMN_COUNT = 3;
+const COLUMN_SECONDS = [58, 72, 64];
+
+function collageColumns(images) {
+  if (!images.length) return [];
+  const perColumn = Math.max(5, Math.ceil(images.length / COLUMN_COUNT));
+  return Array.from({ length: COLUMN_COUNT }, (_, c) =>
+    Array.from({ length: perColumn }, (_, k) => images[(c + k * COLUMN_COUNT) % images.length]),
+  );
+}
+
+/** 공용 샘플(가상 모델 · 상품)을 섞어서 가져온다 */
 function useCollage() {
   const [images, setImages] = useState([]);
   useEffect(() => {
@@ -35,10 +49,12 @@ function useCollage() {
 export default function AuthPage({ mode }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const [params] = useSearchParams();
   const token = useAuthStore((s) => s.token);
   const requested = location.state?.from;
   const from = requested && !AUTH_PATHS.includes(requested) ? requested : '/studio';
   const collage = useCollage();
+  const oauthError = params.get('oauthError');
 
   useEffect(() => {
     if (token) navigate(from, { replace: true });
@@ -46,35 +62,49 @@ export default function AuthPage({ mode }) {
 
   const isSignup = mode === 'signup';
   return (
-    <div className="auth-page">
-      <div className="auth-collage" aria-hidden="true">
-        {collage.map((img) => (
-          <div key={img.id} className={`auth-collage__item ${img.type === 'PRODUCT' ? 'is-product product-shot' : ''}`}>
-            <img src={img.imageUrl} alt="" width={img.width || undefined} height={img.height || undefined} />
-          </div>
-        ))}
-      </div>
-      <div className="auth-veil" aria-hidden="true" />
-
-      <div className="auth-card">
-        <div className="auth-card__head">
-          <Logo variant="mark" height={40} />
-          <h1 className="auth-card__title">{isSignup ? 'Pixely 시작하기' : 'Pixely에 오신 걸 환영해요'}</h1>
-          <p className="auth-card__tagline">상품 사진 한 장과 모델 한 명으로 광고 컷을 만들어 보세요</p>
+    <div className="auth">
+      {/* 왼쪽: 선명한 이미지가 흐르는 비주얼 (흐림 · 덮개 없음) */}
+      <aside className="auth-visual" aria-hidden="true">
+        <div className="auth-collage">
+          {collageColumns(collage).map((col, c) => (
+            <div key={c} className="auth-collage__col" style={{ '--collage-dur': `${COLUMN_SECONDS[c]}s`, animationDelay: `-${c * 9}s` }}>
+              {[...col, ...col].map((img, i) => (
+                <div key={`${img.id}-${i}`} className={`auth-collage__item ${img.type === 'PRODUCT' ? 'is-product product-shot' : ''}`}>
+                  <img src={img.imageUrl} alt="" width={img.width || undefined} height={img.height || undefined} />
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
-        <AuthForm mode={mode} onSuccess={() => navigate(from, { replace: true })} />
-        <p className="auth-switch">
-          {isSignup ? '이미 계정이 있나요? ' : '아직 계정이 없나요? '}
-          <Link to={isSignup ? '/login' : '/signup'} state={location.state}>
-            {isSignup ? 'Log in' : 'Sign up'}
-          </Link>
-        </p>
-        <p className="auth-page__foot">
-          <Link to="/guide">Guide</Link>
-          <span aria-hidden="true">·</span>
-          <Link to="/faq">FAQ</Link>
-        </p>
-      </div>
+        <div className="auth-visual__copy">
+          <p className="auth-visual__title">상품 한 장으로,<br />광고 컷까지.</p>
+          <p className="auth-visual__sub">상품 사진과 모델을 고르면 AI가 광고 이미지를 만들어 드려요.</p>
+        </div>
+      </aside>
+
+      {/* 오른쪽: 폼 */}
+      <main className="auth-panel">
+        <div className="auth-panel__inner">
+          <Logo height={34} />
+          <h1 className="auth-panel__title">{isSignup ? 'Sign up' : 'Login'}</h1>
+          <p className="auth-panel__sub">{isSignup ? '계정을 만들고 바로 광고 컷을 만들어 보세요.' : '다시 오신 걸 환영해요.'}</p>
+
+          {oauthError && (
+            <p className="auth-alert" role="alert"><Icon name="alert" size={14} />{oauthError}</p>
+          )}
+
+          <SocialLogin from={from} />
+          <div className="auth-divider"><span>또는 이메일로</span></div>
+          <AuthForm mode={mode} onSuccess={() => navigate(from, { replace: true })} />
+
+          <p className="auth-switch">
+            {isSignup ? '이미 계정이 있나요? ' : '아직 계정이 없나요? '}
+            <Link to={isSignup ? '/login' : '/signup'} state={location.state}>
+              {isSignup ? 'Login' : 'Sign up'}
+            </Link>
+          </p>
+        </div>
+      </main>
     </div>
   );
 }

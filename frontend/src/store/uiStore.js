@@ -32,6 +32,14 @@ export const useUiStore = create((set, get) => ({
   closeLogin: () => set({ loginModal: { open: false, reason: null } }),
 
   setTopbarSlot: (node) => set({ topbarSlot: node }),
+
+  /** 사용법 투어 · FAQ 패널: 같은 버튼을 다시 누르면 닫힌다. 둘은 동시에 열리지 않는다 */
+  tourOpen: false,
+  faqOpen: false,
+  toggleTour: () => set((s) => ({ tourOpen: !s.tourOpen, faqOpen: false })),
+  closeTour: () => set({ tourOpen: false }),
+  toggleFaq: () => set((s) => ({ faqOpen: !s.faqOpen, tourOpen: false })),
+  closeFaq: () => set({ faqOpen: false }),
 }));
 
 export const toast = {

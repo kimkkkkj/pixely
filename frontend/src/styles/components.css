@@ -20,12 +20,17 @@
 .btn--block { width: 100%; }
 .btn--icon { width: var(--btn-h); padding: 0; border-radius: 50%; }
 
-.btn--primary { background: var(--color-primary); color: var(--color-text-on-primary); }
-.btn--primary:hover:not(:disabled) { background: var(--color-primary-hover); }
-.btn--primary:disabled { background: var(--color-primary-disabled); }
+.btn--primary { background: var(--bg-primary); color: var(--color-text-on-primary); box-shadow: var(--shadow-primary); }
+.btn--primary:hover:not(:disabled) { background: var(--bg-primary-hover); }
+.btn--primary:disabled { background: var(--color-primary-disabled); box-shadow: none; }
+/* dark: 네이비 (Download 등 결과물 액션) */
+.btn--dark { background: var(--color-ink); color: var(--color-text-on-primary); }
+.btn--dark:hover:not(:disabled) { background: var(--color-ink-hover); }
+.btn--dark:disabled { background: var(--color-primary-disabled); }
 
-.btn--secondary, .btn--soft { background: var(--color-fill); color: var(--color-text); }
-.btn--secondary:hover:not(:disabled), .btn--soft:hover:not(:disabled) { background: var(--color-fill-hover); }
+.btn--secondary, .btn--soft { background: var(--color-panel); color: var(--color-text); box-shadow: var(--shadow-card); }
+.btn--secondary:hover:not(:disabled), .btn--soft:hover:not(:disabled) { background: var(--color-fill); }
+.btn--secondary:disabled, .btn--soft:disabled { box-shadow: var(--ring-hairline); }
 .btn--secondary:disabled, .btn--soft:disabled { color: var(--color-text-disabled); }
 .btn--soft[aria-pressed='true'] { background: var(--color-primary-subtle); color: var(--color-primary); }
 
@@ -56,12 +61,12 @@
 .input, .select, .textarea {
   width: 100%; height: var(--control-h); padding: 0 var(--space-4);
   background: var(--color-panel); color: var(--color-text);
-  border: 2px solid var(--color-border-strong); border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border); border-radius: var(--radius-md);
   font-size: var(--fs-md);
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 .input::placeholder, .textarea::placeholder { color: var(--color-text-label); }
-.input:hover, .select:hover, .textarea:hover { border-color: var(--color-text-label); }
+.input:hover, .select:hover, .textarea:hover { border-color: var(--color-border-strong); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible { border-color: var(--color-primary); box-shadow: var(--focus-ring); }
 .input[aria-invalid='true'] { border-color: var(--color-danger); }
 .input[readonly] { background: var(--color-fill); border-color: transparent; }
@@ -87,12 +92,12 @@
 .chip {
   display: inline-flex; align-items: center; max-width: 100%;
   min-height: 36px; padding: 6px var(--space-4);
-  background: var(--color-fill); color: var(--color-text); border: 0; border-radius: var(--radius-pill);
+  background: var(--color-panel); color: var(--color-text-secondary); border: 0; border-radius: var(--radius-pill); box-shadow: var(--shadow-card);
   font-size: var(--fs-xs); font-weight: var(--fw-semibold); text-align: left;
   transition: background-color var(--dur-fast) var(--ease);
 }
 .chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-button.chip:hover { background: var(--color-fill-hover); }
+button.chip:hover { background: var(--color-fill); color: var(--color-text); }
 
 /* ---------- Tabs (텍스트 탭 · 활성 = 검정 알약) ---------- */
 .tabs { display: inline-flex; gap: 2px; padding: 4px; border-radius: var(--radius-pill); background: var(--color-fill); }
@@ -173,7 +178,7 @@ button.chip:hover { background: var(--color-fill-hover); }
 .badge--failed .badge__dot { background: var(--color-danger); }
 .badge--processing .badge__dot { background: var(--color-brand); animation: pulse 1.2s ease-in-out infinite; }
 .badge--pending .badge__dot { background: var(--color-warning); }
-.badge--pill { height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--color-fill); color: var(--color-text); }
+.badge--pill { height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--color-glass); color: var(--color-text); box-shadow: var(--shadow-card); }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
 .layer__type { font-size: var(--fs-xs); color: var(--color-text-secondary); }
@@ -192,7 +197,7 @@ button.chip:hover { background: var(--color-fill-hover); }
 .avatar {
   display: grid; place-items: center; flex-shrink: 0;
   width: 32px; height: 32px; border-radius: 50%;
-  background: var(--color-fill); color: var(--color-text);
+  background: var(--bg-avatar); color: var(--color-avatar-text);
   font-size: var(--fs-xs); font-weight: var(--fw-bold);
 }
 .avatar--lg { width: 48px; height: 48px; font-size: var(--fs-md); }
@@ -282,5 +287,5 @@ button.chip:hover { background: var(--color-fill-hover); }
 /* 상품 사진은 대부분 흰 배경 JPG → 곱하기 합성으로 흰색을 타일 바탕에 녹여 "박스 안 박스"를 없앤다.
    원본 파일은 그대로, 화면 표시만 바꾼다. isolation 으로 합성 범위를 타일 안으로 제한. */
 /* 클래스를 두 번 써서 각 타일의 기본 배경 규칙보다 우선 */
-.product-shot.product-shot { background-color: var(--color-product-bg); isolation: isolate; }
+.product-shot.product-shot { background: var(--bg-tile); isolation: isolate; }
 .product-shot.product-shot img { object-fit: contain; mix-blend-mode: multiply; }

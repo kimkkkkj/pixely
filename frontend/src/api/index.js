@@ -4,6 +4,7 @@ export const authApi = {
   signup: (body) => unwrap(http.post('/api/auth/signup', body)),
   login: (body) => unwrap(http.post('/api/auth/login', body)),
   me: () => unwrap(http.get('/api/auth/me')),
+  oauthProviders: () => unwrap(http.get('/api/auth/oauth/providers')),
 };
 
 export const libraryApi = {

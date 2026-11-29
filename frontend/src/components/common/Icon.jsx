@@ -1,69 +1,73 @@
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  ArrowRight, ArrowUpDown, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleAlert, CircleCheck, CircleHelp,
-  Copy, Download, ExternalLink, History, Image, ImagePlus, Info, Layers, LayoutGrid, LoaderCircle, Lock, LogOut, Maximize,
-  Menu, Package, PanelRight, Pencil, Plus, RefreshCw, Search, Share2, Shield, SlidersHorizontal, Sparkles, Trash2, Upload,
-  User, WandSparkles, X, ZoomIn, ZoomOut,
-} from 'lucide-react';
+  faArrowDownWideShort, faArrowRight, faArrowRightFromBracket, faArrowUpFromBracket, faArrowUpRightFromSquare, faBars,
+  faBookOpen, faBoxOpen, faCheck, faChevronDown, faChevronLeft, faChevronRight, faChevronUp, faCircleCheck,
+  faCircleExclamation, faCircleInfo, faDownload, faExpand, faLayerGroup, faLock, faMagnifyingGlass,
+  faMagnifyingGlassMinus, faMagnifyingGlassPlus, faPen, faPlus, faRotateRight, faShareNodes, faShieldHalved,
+  faSliders, faSpinner, faTableCellsLarge, faTableColumns, faWandMagicSparkles, faXmark,
+} from '@fortawesome/free-solid-svg-icons';
+import {
+  faClock, faCopy, faImage, faCircleQuestion, faTrashCan, faUser,
+} from '@fortawesome/free-regular-svg-icons';
 
-/** 아이콘 이름 → lucide 컴포넌트 (1.5px 라인, 16px 기준) */
+/** 아이콘 이름 → Font Awesome (solid 기본, 가벼워 보여야 하는 곳은 regular) */
 const ICONS = {
-  upload: Upload,
-  download: Download,
-  share: Share2,
-  sparkles: Sparkles,
-  check: Check,
-  checkCircle: CircleCheck,
-  x: X,
-  search: Search,
-  image: Image,
-  imagePlus: ImagePlus,
-  box: Package,
-  user: User,
-  trash: Trash2,
-  refresh: RefreshCw,
-  menu: Menu,
-  chevronLeft: ChevronLeft,
-  chevronRight: ChevronRight,
-  chevronDown: ChevronDown,
-  chevronUp: ChevronUp,
-  arrowRight: ArrowRight,
-  sort: ArrowUpDown,
-  history: History,
-  shield: Shield,
-  logout: LogOut,
-  copy: Copy,
-  alert: CircleAlert,
-  info: Info,
-  help: CircleHelp,
-  book: BookOpen,
-  plus: Plus,
-  wand: WandSparkles,
-  edit: Pencil,
-  external: ExternalLink,
-  filter: SlidersHorizontal,
-  lock: Lock,
-  zoomIn: ZoomIn,
-  zoomOut: ZoomOut,
-  fit: Maximize,
-  panelRight: PanelRight,
-  layers: Layers,
-  grid: LayoutGrid,
-  loader: LoaderCircle,
+  upload: faArrowUpFromBracket,
+  download: faDownload,
+  share: faShareNodes,
+  sparkles: faWandMagicSparkles,
+  check: faCheck,
+  checkCircle: faCircleCheck,
+  x: faXmark,
+  search: faMagnifyingGlass,
+  image: faImage,
+  imagePlus: faImage,
+  box: faBoxOpen,
+  user: faUser,
+  trash: faTrashCan,
+  refresh: faRotateRight,
+  menu: faBars,
+  chevronLeft: faChevronLeft,
+  chevronRight: faChevronRight,
+  chevronDown: faChevronDown,
+  chevronUp: faChevronUp,
+  arrowRight: faArrowRight,
+  sort: faArrowDownWideShort,
+  history: faClock,
+  shield: faShieldHalved,
+  logout: faArrowRightFromBracket,
+  copy: faCopy,
+  alert: faCircleExclamation,
+  info: faCircleInfo,
+  help: faCircleQuestion,
+  book: faBookOpen,
+  plus: faPlus,
+  wand: faWandMagicSparkles,
+  edit: faPen,
+  external: faArrowUpRightFromSquare,
+  filter: faSliders,
+  lock: faLock,
+  zoomIn: faMagnifyingGlassPlus,
+  zoomOut: faMagnifyingGlassMinus,
+  fit: faExpand,
+  panelRight: faTableColumns,
+  layers: faLayerGroup,
+  grid: faTableCellsLarge,
+  loader: faSpinner,
 };
 
-export default function Icon({ name, size = 16, strokeWidth = 1.5, className, title }) {
-  const Cmp = ICONS[name];
-  if (!Cmp) return null;
+/** size 는 px. strokeWidth 는 이전(선 아이콘) API 호환용으로 받기만 한다 */
+// eslint-disable-next-line no-unused-vars
+export default function Icon({ name, size = 16, strokeWidth, className, title }) {
+  const icon = ICONS[name];
+  if (!icon) return null;
   return (
-    <Cmp
+    <FontAwesomeIcon
+      icon={icon}
       className={className}
-      size={size}
-      strokeWidth={strokeWidth}
-      absoluteStrokeWidth
+      style={{ fontSize: size, width: size, height: size }}
+      title={title}
       aria-hidden={title ? undefined : true}
-      aria-label={title}
-      role={title ? 'img' : undefined}
-      focusable="false"
     />
   );
 }

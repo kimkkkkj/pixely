@@ -8,7 +8,7 @@ import { useInfiniteLibrary } from '../../hooks/useInfiniteLibrary';
 import { useIntersection } from '../../hooks/useIntersection';
 import Button from '../common/Button';
 import Icon from '../common/Icon';
-import { EmptyState, ErrorState, Skeleton, Tabs } from '../common/Display';
+import { EmptyState, ErrorState, Skeleton, Tabs, Tooltip } from '../common/Display';
 import UploadModal from './UploadModal';
 
 const TABS = [
@@ -112,9 +112,13 @@ export default function AssetFeed() {
 
   return (
     <section className="feed" aria-labelledby="feed-title" id="studio-assets">
+      <div className="feed__head">
+        <h1 className="page-title">Studio</h1>
+        <p className="page-subtitle">상품과 모델을 고르고, 원하는 연출을 적으면 광고 컷을 만들어 드려요.</p>
+      </div>
       <h2 id="feed-title" className="sr-only">에셋</h2>
       <div className="feed__bar">
-        <Tabs options={TABS} value={tab} onChange={setTab} label="이미지 종류" idPrefix="lib-tab" />
+        <div data-tour="tabs"><Tabs options={TABS} value={tab} onChange={setTab} label="이미지 종류" idPrefix="lib-tab" /></div>
         <div className="search feed__search">
           <Icon name="search" size={18} />
           <input
@@ -122,11 +126,14 @@ export default function AssetFeed() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={tab === IMAGE_TYPES.PRODUCT ? '상품 이름, 태그로 검색' : '모델 이름, 스타일로 검색'}
+            placeholder={tab === IMAGE_TYPES.PRODUCT ? '이름 · 태그 검색' : '이름 · 스타일 검색'}
             aria-label={tab === IMAGE_TYPES.PRODUCT ? '상품 이미지 검색 (이름, 태그)' : '모델 이미지 검색 (이름, 스타일)'}
           />
         </div>
-        <Button variant="secondary" icon="upload" onClick={openUpload}>Upload</Button>
+        {/* 눈에 덜 띄게: 작은 원형 아이콘 버튼 */}
+        <Tooltip text="Upload · 내 이미지 올리기" placement="bottom">
+          <Button variant="secondary" iconOnly icon="upload" onClick={openUpload} aria-label="내 이미지 업로드" data-tour="upload" />
+        </Tooltip>
       </div>
       <p className="feed__meta num" aria-live="polite">
         {lib.total != null ? `${lib.total.toLocaleString('ko-KR')}개` : ' '}
@@ -144,7 +151,7 @@ export default function AssetFeed() {
             action={!q && <Button variant="primary" icon="upload" onClick={openUpload}>Upload</Button>}
           />
         ) : (
-          <div className="masonry">
+          <div className="masonry" data-tour="grid">
             {lib.items.map((image) => (
               <Pin key={image.id} image={image} selected={selectedId === image.id} onSelect={handleSelect} onDelete={handleDelete} />
             ))}

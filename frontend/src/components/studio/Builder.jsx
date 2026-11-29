@@ -102,7 +102,7 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
   return (
     <aside className="builder" aria-labelledby="builder-title" id="studio-builder">
       {/* 미리보기 + 결과 버튼은 고정 (아래 입력 영역만 스크롤) */}
-      <div className="builder__top">
+      <div className="builder__top" data-tour="result">
         <Preview generation={generation} onRetry={onRetry} />
 
         <div className="builder__result-bar">
@@ -119,7 +119,7 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
               <Button variant="secondary" iconOnly icon="share" aria-label="공유하기" disabled={!done} loading={actions.sharing} onClick={actions.onShare} />
             </Tooltip>
             <Tooltip text={done ? null : '이미지를 생성하면 다운로드할 수 있어요'}>
-              <Button variant="primary" icon="download" aria-label="다운로드" disabled={!done} loading={actions.downloading} onClick={actions.onDownload}>Download</Button>
+              <Button variant="dark" icon="download" aria-label="다운로드" disabled={!done} loading={actions.downloading} onClick={actions.onDownload}>Download</Button>
             </Tooltip>
           </div>
         </div>
@@ -129,16 +129,16 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
         <h2 id="builder-title" className="sr-only">광고 이미지 만들기</h2>
 
         <div className="builder__section">
-          <p className="builder__label">Images</p>
-          <div className="slots">
+          <p className="builder__label"><span className="step" aria-hidden="true">1</span>Images</p>
+          <div className="slots" data-tour="images">
             <Slot type={IMAGE_TYPES.PRODUCT} image={product} onEmptyClick={onEmptyClick} />
             <Slot type={IMAGE_TYPES.MODEL} image={model} onEmptyClick={onEmptyClick} />
           </div>
         </div>
 
         <div className="builder__section">
-          <label className="builder__label" htmlFor={`${id}-prompt`}>Prompt</label>
-          <div className="prompt">
+          <label className="builder__label" htmlFor={`${id}-prompt`}><span className="step" aria-hidden="true">2</span>Prompt</label>
+          <div className="prompt" data-tour="prompt">
             <textarea
               id={`${id}-prompt`}
               className="textarea prompt__input"
@@ -166,7 +166,7 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
         </div>
       </div>
 
-      <div className="builder__foot">
+      <div className="builder__foot" data-tour="generate">
         <Tooltip text={generating ? null : reason} block>
           <Button
             variant="primary"
