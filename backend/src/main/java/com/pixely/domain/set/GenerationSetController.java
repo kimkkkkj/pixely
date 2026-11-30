@@ -1,8 +1,11 @@
 package com.pixely.domain.set;
 
+import com.pixely.domain.set.GenerationSetService.CreateResult;
 import com.pixely.domain.set.dto.SetDtos.CreateSetRequest;
 import com.pixely.domain.set.dto.SetDtos.SetResponse;
+import com.pixely.domain.set.dto.SetDtos.SetSummary;
 import com.pixely.global.common.ApiResponse;
+import com.pixely.global.common.PageResponse;
 import com.pixely.global.security.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +26,26 @@ public class GenerationSetController {
     public ResponseEntity<ApiResponse<SetResponse>> create(@Valid @RequestBody CreateSetRequest request,
                                                            @RequestHeader(value = "Idempotency-Key", required = false) String key,
                                                            @AuthenticationPrincipal UserPrincipal principal) {
-        SetResponse set = setService.create(request, key, principal);
-        return ResponseEntity.status(set.created() ? HttpStatus.ACCEPTED : HttpStatus.OK).body(ApiResponse.ok(set));
+        CreateResult result = setService.create(request, key, principal);
+        return ResponseEntity.status(result.created() ? HttpStatus.ACCEPTED : HttpStatus.OK).body(ApiResponse.ok(result.set()));
+    }
+
+    @GetMapping("/{id}")
+    public ApiResponse<SetResponse> get(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        return ApiResponse.ok(setService.get(id, principal));
+    }
+
+    @GetMapping
+    public ApiResponse<PageResponse<SetSummary>> list(@RequestParam(defaultValue = "0") int page,
+                                                      @RequestParam(defaultValue = "12") int size,
+                                                      @AuthenticationPrincipal UserPrincipal principal) {
+        return ApiResponse.ok(setService.listMine(principal, page, size));
+    }
+
+    /** 실패한 컷만 다시 만든다 (202). 다시 만들 컷이 없거나 횟수를 다 썼으면 409 */
+    @PostMapping("/{id}/retry")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ApiResponse<SetResponse> retry(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        return ApiResponse.ok(setService.retryFailed(id, principal));
     }
 }

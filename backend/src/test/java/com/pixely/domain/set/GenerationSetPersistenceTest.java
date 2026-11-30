@@ -49,13 +49,30 @@ class GenerationSetPersistenceTest {
         shot(a, ShotType.TEXTURE, GenerationStatus.FAILED);
         shot(b, ShotType.MODEL_CUT, GenerationStatus.PROCESSING);
 
-        var progress = SetProgress.bySet(generations.countStatusBySetIds(List.of(a, b)));
-        assertThat(progress.get(a).status()).isEqualTo(SetStatus.PARTIAL);
-        assertThat(progress.get(b).status()).isEqualTo(SetStatus.PROCESSING);
+        List<Generation> page = generations.findBySetIdInOrderByIdAsc(List.of(a, b));
+        assertThat(page).hasSize(3);
+        assertThat(progressOf(page, a).status()).isEqualTo(SetStatus.PARTIAL);
+        assertThat(progressOf(page, b).status()).isEqualTo(SetStatus.PROCESSING);
 
         List<Generation> shotsOfA = generations.findBySetIdOrderByIdAsc(a);
         assertThat(shotsOfA).extracting(Generation::getShotType).containsExactly(ShotType.THUMBNAIL, ShotType.TEXTURE);
         assertThat(shotsOfA).allSatisfy(g -> assertThat(g.getAttempt()).isEqualTo(1));
+    }
+
+    private static SetProgress progressOf(List<Generation> shots, Long setId) {
+        return SetProgress.of(shots.stream().filter(g -> g.getSetId().equals(setId)).map(Generation::getStatus).toList());
+    }
+
+    @Test
+    void retryResetWorksOnlyOnceAndOnlyOnFailedShots() {
+        Long setId = set(7L, "key-r").getId();
+        Long failed = shot(setId, ShotType.TEXTURE, GenerationStatus.FAILED).getId();
+        Long done = shot(setId, ShotType.THUMBNAIL, GenerationStatus.DONE).getId();
+
+        assertThat(generations.resetForRetry(failed, Generation.MAX_ATTEMPTS)).isEqualTo(1);
+        assertThat(generations.resetForRetry(failed, Generation.MAX_ATTEMPTS)).isZero();   // 이미 PENDING
+        assertThat(generations.resetForRetry(done, Generation.MAX_ATTEMPTS)).isZero();     // 완료된 컷은 그대로
+        assertThat(generations.resetForRetry(failed, 1)).isZero();                          // 횟수 다 쓴 경우
     }
 
     @Test

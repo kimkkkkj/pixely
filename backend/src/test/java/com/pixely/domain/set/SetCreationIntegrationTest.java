@@ -88,7 +88,6 @@ class SetCreationIntegrationTest {
         User u = signup();
         JsonNode body = json(mvc.perform(createSet(u, ALL, true, null))
                 .andExpect(status().isAccepted())
-                .andExpect(jsonPath("$.data.created").value(true))
                 .andExpect(jsonPath("$.data.progress.total").value(4))
                 .andExpect(jsonPath("$.data.shots[0].shotType").value("THUMBNAIL"))
                 .andExpect(jsonPath("$.data.shots[0].width").value(1000))
@@ -108,7 +107,7 @@ class SetCreationIntegrationTest {
         User u = signup();
         mvc.perform(createSet(u, List.of("THUMBNAIL", "TEXTURE"), false, null))
                 .andExpect(status().isAccepted())
-                .andExpect(jsonPath("$.data.modelImageId").doesNotExist());
+                .andExpect(jsonPath("$.data.modelImage").isEmpty());
     }
 
     @Test
@@ -140,7 +139,6 @@ class SetCreationIntegrationTest {
         mvc.perform(createSet(u, ALL, true, "order-1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.id").value(first))
-                .andExpect(jsonPath("$.data.created").value(false))
                 .andExpect(jsonPath("$.data.shots.length()").value(4));
         assertThat(setCount(u)).isEqualTo(1);
         mvc.perform(createSet(u, List.of("THUMBNAIL"), false, null)).andExpect(status().isAccepted()); // 4장만 쓴 상태

@@ -18,6 +18,7 @@ public enum ErrorCode {
     INVALID_FILE(HttpStatus.BAD_REQUEST, "jpg, png, webp 이미지 파일만 업로드할 수 있습니다."),
     FILE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "파일은 10MB 이하만 업로드할 수 있습니다."),
     GENERATION_NOT_READY(HttpStatus.CONFLICT, "이미지 생성이 완료된 후에 이용할 수 있습니다."),
+    RETRY_NOT_ALLOWED(HttpStatus.CONFLICT, "다시 만들 수 있는 컷이 없어요."),
     SHARE_EXPIRED(HttpStatus.GONE, "만료된 공유 링크입니다."),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."),
     STORAGE_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "파일 처리 중 오류가 발생했습니다."),

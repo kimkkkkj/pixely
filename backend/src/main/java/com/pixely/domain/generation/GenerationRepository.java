@@ -22,12 +22,22 @@ public interface GenerationRepository extends JpaRepository<Generation, Long> {
     /** 세트의 컷들 (만든 순서) */
     List<Generation> findBySetIdOrderByIdAsc(Long setId);
 
-    /** 여러 세트의 진행 상황을 한 번에: (세트 id, 상태, 개수) — 목록 화면에서 세트마다 따로 조회하지 않도록 */
+    /** 세트 목록 한 페이지의 컷을 한 번에 (세트마다 따로 조회하지 않도록) */
+    List<Generation> findBySetIdInOrderByIdAsc(Collection<Long> setIds);
+
+    /**
+     * 실패한 컷을 다시 시도할 수 있게 되돌린다. '아직 실패 상태이고 횟수가 남았는지' 확인과 변경을 한 문장으로 해서,
+     * 같은 컷에 재시도 요청이 동시에 들어와도 한 요청만 1을 받는다 (서버가 여러 대여도 마찬가지).
+     */
+    @Modifying
     @Query("""
-            select new com.pixely.domain.generation.SetStatusCount(g.setId, g.status, count(g))
-            from Generation g where g.setId in :setIds group by g.setId, g.status
+            update Generation g set g.status = com.pixely.domain.generation.GenerationStatus.PENDING,
+                   g.attempt = g.attempt + 1, g.resultUrl = null, g.errorMessage = null,
+                   g.finishedAt = null, g.provider = null
+            where g.id = :id and g.status = com.pixely.domain.generation.GenerationStatus.FAILED
+                  and g.attempt < :maxAttempts
             """)
-    List<SetStatusCount> countStatusBySetIds(@Param("setIds") Collection<Long> setIds);
+    int resetForRetry(@Param("id") Long id, @Param("maxAttempts") int maxAttempts);
 
     Page<Generation> findByStatus(GenerationStatus status, Pageable pageable);
 
