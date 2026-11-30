@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { libraryApi } from '../../api';
 import { IMAGE_TYPES, useStudioStore } from '../../store/studioStore';
 import { confirmDialog } from '../../store/uiStore';
 import { STATUS_LABEL } from '../../lib/format';
@@ -55,7 +56,46 @@ function Slot({ type, image, onEmptyClick }) {
   );
 }
 
+/** 빈 미리보기에 보여 줄 예시 사진 (공용 샘플 상품 · 모델 하나씩, 한 번만 불러옴) */
+let sampleCache = null;
+function useSamplePair() {
+  const [pair, setPair] = useState(sampleCache);
+  useEffect(() => {
+    if (sampleCache) return undefined;
+    let cancelled = false;
+    Promise.all([libraryApi.list({ type: 'PRODUCT', size: 8 }), libraryApi.list({ type: 'MODEL', size: 8 })])
+      .then(([p, m]) => {
+        const pick = (list) => list.content.filter((x) => x.sample)[0] || list.content[0] || null;
+        sampleCache = { product: pick(p), model: pick(m) };
+        if (!cancelled) setPair(sampleCache);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return pair;
+}
+
+/** 제미나이식 반짝이 (네 갈래 별, 무지개 그라데이션) */
+function SparkMark({ size = 20 }) {
+  return (
+    <svg className="spark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <linearGradient id="spark-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" className="spark__c1" />
+          <stop offset="0.5" className="spark__c2" />
+          <stop offset="1" className="spark__c3" />
+        </linearGradient>
+      </defs>
+      <path d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z" />
+      <path className="spark__mini" d="M19.5 2.2c.2 1.5 1.3 2.6 2.8 2.8-1.5.2-2.6 1.3-2.8 2.8-.2-1.5-1.3-2.6-2.8-2.8 1.5-.2 2.6-1.3 2.8-2.8Z" />
+    </svg>
+  );
+}
+
 function Preview({ generation, onRetry, product, model }) {
+  const sample = useSamplePair();
   const status = generation?.status;
   if (status === 'PENDING' || status === 'PROCESSING') {
     return (
@@ -90,12 +130,20 @@ function Preview({ generation, onRetry, product, model }) {
     <div className="preview preview--empty">
       <div className="stage">
         <div className="stage__pair" aria-hidden="true">
-          <span className={`stage__card stage__card--product ${product ? 'is-filled product-shot' : ''}`}>
-            {product ? <img src={product.imageUrl} alt="" /> : <Icon name="box" size={20} />}
-          </span>
-          <span className={`stage__card stage__card--model ${model ? 'is-filled' : ''}`}>
-            {model ? <img src={model.imageUrl} alt="" /> : <Icon name="user" size={20} />}
-          </span>
+          {/* 고르기 전에는 예시 사진(흐리게 + '예시'), 고르면 실제 사진으로 바뀐다 */}
+          {[
+            { key: 'product', chosen: product, example: sample?.product, cls: 'stage__card--product product-shot' },
+            { key: 'model', chosen: model, example: sample?.model, cls: 'stage__card--model' },
+          ].map(({ key, chosen, example, cls }) => {
+            const img = chosen || example;
+            return (
+              <span key={key} className={`stage__card ${cls} ${chosen ? 'is-filled' : 'is-example'}`}>
+                {img && <img src={img.imageUrl} alt="" />}
+                {!chosen && <span className="stage__tag">예시</span>}
+              </span>
+            );
+          })}
+          <span className="stage__spark"><SparkMark size={22} /></span>
         </div>
         <p className="stage__title">{ready ? '준비됐어요' : '여기에 광고 컷이 나타나요'}</p>
         <p className="stage__desc">{ready ? '오른쪽 아래 생성하기를 눌러 주세요' : '왼쪽에서 상품과 모델을 하나씩 골라 주세요'}</p>
@@ -195,18 +243,20 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
       </div>
 
       <div className="builder__foot" data-tour="generate">
+        {/* 버튼 뒤로 번지는 무지개 빛 (버튼 밖의 별도 층이라 버튼 속은 검정 그대로) */}
+        {(ready || generating) && <span className={`gen-glow ${generating ? 'is-busy' : ''}`} aria-hidden="true" />}
         <Tooltip text={generating ? null : reason} block>
           <Button
             variant="primary"
             size="lg"
             block
-            className={`builder__generate ${ready ? 'is-ready' : ''}`}
+            className={`builder__generate ${ready ? 'is-ready' : ''} ${generating ? 'is-busy' : ''}`}
             onClick={onGenerate}
-            loading={generating}
+            aria-busy={generating || undefined}
             disabled={generating || !ready}
             aria-describedby={`${id}-hint`}
           >
-            {!generating && <span className="gen__icon" aria-hidden="true"><Icon name="sparkles" size={15} /></span>}
+            <span className="gen__icon" aria-hidden="true"><SparkMark size={20} /></span>
             <span className="gen__label">{generating ? '생성 중…' : '생성하기'}</span>
             {!generating && <span className="gen__kbd" aria-hidden="true">Ctrl ↵</span>}
           </Button>

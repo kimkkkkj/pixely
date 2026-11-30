@@ -52,6 +52,11 @@
   --bg-primary-hover: linear-gradient(180deg, #3A3A3E 0%, #1E1E20 100%);
   --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.22);
   --shadow-generate: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px rgba(0, 0, 0, 0.24);
+  /* 생성하기 무지개 (블루 → 보라 → 핑크 → 오렌지 → 민트) */
+  --rainbow-1: #4F8BFF;
+  --rainbow-2: #B36BFF;
+  --rainbow-3: #FF7A9C;
+  --rainbow: conic-gradient(from var(--gen-angle, 0deg), #4F8BFF, #9B6BFF, #FF6FB5, #FFB14E, #4FD1A5, #4F8BFF);
   --color-brand: var(--color-primary);
   --color-brand-subtle: var(--color-primary-subtle);
 
