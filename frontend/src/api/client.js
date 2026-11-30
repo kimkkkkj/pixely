@@ -12,9 +12,17 @@ http.interceptors.request.use((config) => {
 
 http.interceptors.response.use(
   (res) => res,
-  (error) => {
+  async (error) => {
     const status = error.response?.status;
-    const body = error.response?.data;
+    let body = error.response?.data;
+    // zip 처럼 파일로 받는 요청은 오류 응답도 Blob 으로 온다 → JSON 이면 풀어서 서버 메시지를 쓴다
+    if (body instanceof Blob && body.type.includes('json')) {
+      try {
+        body = JSON.parse(await body.text());
+      } catch {
+        body = null;
+      }
+    }
     if (status === 401 && useAuthStore.getState().token) {
       useAuthStore.getState().logout();
     }

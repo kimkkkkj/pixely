@@ -8,6 +8,7 @@ import Button from '../components/common/Button';
 import Icon from '../components/common/Icon';
 import Modal from '../components/common/Modal';
 import { EmptyState, ErrorState, SegmentedControl, Skeleton, StatusBadge } from '../components/common/Display';
+import SetHistory from '../components/history/SetHistory';
 import '../styles/studio.css';
 import '../styles/pages.css';
 
@@ -109,7 +110,8 @@ function Closeup({ item, onClose }) {
   );
 }
 
-export default function HistoryPage() {
+/** 내 기록 · 한 장 탭 (세트 기능 전에 스튜디오에서 만든 한 장짜리) */
+function SingleHistory() {
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(0);
@@ -156,13 +158,7 @@ export default function HistoryPage() {
   const opened = items.find((g) => g.id === openId) ?? null;
 
   return (
-    <div className="page page--wide page--fill">
-      <div className="history-head">
-        <p className="page-eyebrow" aria-hidden="true">HISTORY</p>
-        <h1 className="page-title">내 기록</h1>
-        <p className="page-subtitle num">지금까지 만든 광고 이미지 {total.toLocaleString('ko-KR')}개</p>
-      </div>
-
+    <>
       {error && items.length === 0 ? (
         <div className="page-center"><ErrorState description={error} onRetry={() => load(0)} /></div>
       ) : !loading && items.length === 0 ? (
@@ -170,12 +166,13 @@ export default function HistoryPage() {
           <EmptyState
             icon="history"
             title="아직 만든 이미지가 없어요"
-            description="스튜디오에서 첫 광고 이미지를 만들어 보세요."
+            description="세트 기능이 생기기 전에 한 장씩 만든 이미지가 여기에 보여요."
             action={<Button variant="primary" icon="grid" onClick={() => navigate('/studio')}>스튜디오로 가기</Button>}
           />
         </div>
       ) : (
         <>
+          <p className="history-count num">한 장 {total.toLocaleString('ko-KR')}개</p>
           <div className="history-bar">
             <div className="search history-bar__search">
               <Icon name="search" size={18} />
@@ -203,6 +200,27 @@ export default function HistoryPage() {
         </>
       )}
       <Closeup item={opened} onClose={() => setOpenId(null)} />
+    </>
+  );
+}
+
+const TABS = [
+  { value: 'sets', label: '세트' },
+  { value: 'single', label: '한 장' },
+];
+
+export default function HistoryPage() {
+  const [tab, setTab] = useState('sets');
+  return (
+    <div className="page page--wide page--fill">
+      <div className="history-head">
+        <p className="page-eyebrow" aria-hidden="true">HISTORY</p>
+        <h1 className="page-title">내 기록</h1>
+        <SegmentedControl options={TABS} value={tab} onChange={setTab} label="기록 종류" idPrefix="history-tab" block={false} />
+      </div>
+      <div role="tabpanel" id="history-tab-panel" aria-labelledby={`history-tab-${tab}`}>
+        {tab === 'sets' ? <SetHistory /> : <SingleHistory />}
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { http, unwrap } from './client';
+import { filenameFrom } from '../lib/download';
 
 export const authApi = {
   signup: (body) => unwrap(http.post('/api/auth/signup', body)),
@@ -23,6 +24,19 @@ export const generationApi = {
   get: (id) => unwrap(http.get(`/api/generations/${id}`)),
   list: ({ page = 0, size = 12 } = {}) => unwrap(http.get('/api/generations', { params: { page, size } })),
   share: (id) => unwrap(http.post(`/api/generations/${id}/share`)),
+};
+
+export const setApi = {
+  /** key: 같은 요청을 다시 보낼 때 세트가 두 번 생기지 않게 하는 Idempotency-Key */
+  create: (body, key) => unwrap(http.post('/api/sets', body, { headers: { 'Idempotency-Key': key } })),
+  get: (id) => unwrap(http.get(`/api/sets/${id}`)),
+  list: ({ page = 0, size = 12 } = {}) => unwrap(http.get('/api/sets', { params: { page, size } })),
+  retry: (id) => unwrap(http.post(`/api/sets/${id}/retry`)),
+  /** 완성된 컷 zip — { blob, filename } */
+  download: async (id) => {
+    const res = await http.get(`/api/sets/${id}/download`, { responseType: 'blob' });
+    return { blob: res.data, filename: filenameFrom(res.headers['content-disposition'], `pixely-set-${id}.zip`) };
+  },
 };
 
 export const shareApi = {

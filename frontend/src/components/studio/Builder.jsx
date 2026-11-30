@@ -1,117 +1,17 @@
-import { useEffect, useId, useState } from 'react';
+import { useId } from 'react';
 import { IMAGE_TYPES, useStudioStore } from '../../store/studioStore';
+import { IMAGES_PER_MINUTE, SHOTS, SHOT_BY_KEY, sizeText } from '../../lib/shots';
 import Button from '../common/Button';
 import Icon from '../common/Icon';
-import { ErrorState, Tooltip } from '../common/Display';
+import { Tooltip } from '../common/Display';
+import ShotBoard from '../set/ShotBoard';
 
 const MAX_PROMPT = 1000;
 const TYPE_ICON = { [IMAGE_TYPES.PRODUCT]: 'box', [IMAGE_TYPES.MODEL]: 'user' };
 const TYPE_KO = { [IMAGE_TYPES.PRODUCT]: '상품', [IMAGE_TYPES.MODEL]: '모델' };
 
-/** 생성 중: 지나간 시간(초) */
-function useElapsed() {
-  const [sec, setSec] = useState(0);
-  useEffect(() => {
-    const start = Date.now();
-    const t = setInterval(() => setSec(Math.floor((Date.now() - start) / 1000)), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return sec;
-}
-
-function BusyCanvas({ status }) {
-  const sec = useElapsed();
-  return (
-    <div className="canvas is-busy" aria-busy="true" role="status" aria-live="polite">
-      <div className="canvas__msg">
-        <p className="canvas__title">광고 컷을 만들고 있어요<span className="canvas__dots" aria-hidden="true" /></p>
-        <p className="canvas__sub">
-          {status === 'PENDING' ? '순서를 기다리고 있어요' : '두 사진을 자연스럽게 합성하는 중이에요'} · <span className="num">{sec}초</span>
-        </p>
-        <span className="canvas__progress" aria-hidden="true"><i /></span>
-      </div>
-    </div>
-  );
-}
-
-/** 왼쪽 캔버스: 결과만 보여 준다 (비었을 때 · 생성 중 · 실패 · 완료) */
-function Canvas({ generation, busy, ready, onRetry, onSize }) {
-  const status = generation?.status;
-  if (busy) return <BusyCanvas status={status} />;
-  if (status === 'FAILED') {
-    return (
-      <div className="canvas">
-        <ErrorState compact title="만들지 못했어요" description={generation.errorMessage || '잠시 후 다시 시도해 주세요.'} onRetry={onRetry} />
-      </div>
-    );
-  }
-  if (status === 'DONE' && generation.resultUrl) {
-    return (
-      <div className="canvas is-done">
-        <img
-          className="canvas__img"
-          src={generation.resultUrl}
-          alt="생성된 광고 이미지"
-          onLoad={(e) => onSize({ url: generation.resultUrl, w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
-        />
-      </div>
-    );
-  }
-  return (
-    <div className="canvas">
-      <div className="canvas__msg">
-        <span className="canvas__icon" aria-hidden="true"><Icon name="image" size={24} /></span>
-        <p className="canvas__title">만든 광고 컷이 여기에 보여요</p>
-        <p className="canvas__sub">{ready ? '요청사항을 적거나, 바로 만들어 보세요' : '오른쪽에서 상품과 모델을 골라 주세요'}</p>
-      </div>
-    </div>
-  );
-}
-
-/** 캔버스 아래 한 줄: 왼쪽 정보 · 오른쪽 원본 보기 / 링크 복사 / 다운로드 */
-function ResultBar({ generation, busy, size, actions }) {
-  const done = !busy && generation?.status === 'DONE' && !!generation.resultUrl;
-  const dims = done && size?.url === generation.resultUrl ? `${size.w} × ${size.h}` : null;
-  return (
-    <div className={`resultbar ${done ? '' : 'is-off'}`}>
-      <div className="resultbar__info">
-        <b>{done ? '광고 컷 1장' : busy ? '만드는 중이에요' : '아직 만든 컷이 없어요'}</b>
-        <span>{done ? (dims ? `${dims} · 방금 만들었어요` : '방금 만들었어요') : busy ? '조금만 기다려 주세요' : '만들면 여기서 내려받을 수 있어요'}</span>
-      </div>
-      <div className="resultbar__actions">
-        <Tooltip text={done ? '원본 새 탭에서 보기' : null}>
-          <Button
-            variant="secondary"
-            iconOnly
-            icon="external"
-            className="resultbar__icon"
-            aria-label="원본 새 탭에서 보기"
-            disabled={!done}
-            onClick={() => window.open(generation.resultUrl, '_blank', 'noopener')}
-          />
-        </Tooltip>
-        <Tooltip text={done ? '공유 링크 복사' : null}>
-          <Button
-            variant="secondary"
-            iconOnly
-            icon="share"
-            className="resultbar__icon"
-            aria-label="공유 링크 복사"
-            disabled={!done}
-            loading={actions.sharing}
-            onClick={actions.onShare}
-          />
-        </Tooltip>
-        <Button variant="dark" icon="download" className="resultbar__download" disabled={!done} loading={actions.downloading} onClick={actions.onDownload}>
-          다운로드
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 /** 상품 · 모델 한 줄: 썸네일 · 이름 · [선택]/[변경] — 누르면 왼쪽 목록에서 고른다 */
-function PickRow({ type, image, onPick }) {
+function PickRow({ type, image, onPick, note, warn }) {
   const ko = TYPE_KO[type];
   return (
     <button type="button" className="pick" onClick={() => onPick(type)} aria-label={image ? `${ko}: ${image.title} — 변경하기` : `${ko} 고르기`}>
@@ -119,7 +19,10 @@ function PickRow({ type, image, onPick }) {
         {image ? <img src={image.imageUrl} alt="" /> : <Icon name={TYPE_ICON[type]} size={20} />}
       </span>
       <span className="pick__meta">
-        <span className="pick__label">{ko}</span>
+        <span className="pick__label">
+          {ko}
+          {note && <span className={`pick__note ${warn ? 'is-warn' : ''}`}> · {note}</span>}
+        </span>
         <span className={`pick__value ${image ? '' : 'is-empty'}`}>{image ? image.title : `${ko}을 골라 주세요`}</span>
       </span>
       <span className={`pick__btn ${image ? '' : 'is-primary'}`} aria-hidden="true">{image ? '변경' : '선택'}</span>
@@ -127,35 +30,152 @@ function PickRow({ type, image, onPick }) {
   );
 }
 
-/** 만들기 카드: 왼쪽 결과 | 오른쪽 입력 (제목 · 상품/모델 · 요청사항 · 만들기 버튼) */
-export default function Builder({ generation, onEmptyClick, onGenerate, generating, onRetry, actions }) {
+/** 만들 컷 고르기: 2 × 2 카드 (비율 모양 · 이름 · 크기) */
+function ShotPicker({ selected, onToggle, missingModel }) {
+  return (
+    <div className="shot-picker" role="group" aria-label="만들 컷">
+      {SHOTS.map((s) => {
+        const on = selected.includes(s.key);
+        const warn = on && s.needsModel && missingModel;
+        const scale = 0.018;
+        return (
+          <button
+            key={s.key}
+            type="button"
+            className={`shot-option ${on ? 'is-on' : ''} ${warn ? 'is-warn' : ''}`}
+            aria-pressed={on}
+            onClick={() => onToggle(s.key)}
+          >
+            <span className="shot-option__frame" style={{ width: s.width * scale, height: s.height * scale }} aria-hidden="true" />
+            <span className="shot-option__text">
+              <b>{s.label}</b>
+              <span className="num">{sizeText(s)}</span>
+            </span>
+            {s.needsModel && <span className="shot-option__need">모델 필요</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 결과 아래 한 줄: 왼쪽 진행 상황 · 오른쪽 [실패한 컷 다시 만들기] [zip 다운로드] */
+function ResultBar({ set, busy, onRetry, retrying, onDownload, downloading }) {
+  const p = set?.progress;
+  const canRetry = !!set?.shots.some((s) => s.canRetry);
+  const done = p?.done ?? 0;
+  let title;
+  let sub;
+  if (busy && !set) {
+    title = '만들기 시작했어요';
+    sub = '조금만 기다려 주세요';
+  } else if (!set) {
+    title = '아직 만든 세트가 없어요';
+    sub = '만들면 여기서 한 번에 내려받을 수 있어요';
+  } else if (set.status === 'PROCESSING') {
+    title = `${done}/${p.total}장 완성`;
+    sub = `나머지 ${p.running}장을 만들고 있어요`;
+  } else if (set.status === 'DONE') {
+    title = `세트 완성 · ${p.total}장`;
+    sub = 'zip 하나로 내려받을 수 있어요';
+  } else if (set.status === 'PARTIAL') {
+    title = `${done}/${p.total}장 완성 · ${p.failed}장 실패`;
+    sub = canRetry ? '실패한 컷만 다시 만들 수 있어요' : '실패한 컷은 더 시도할 수 없어요';
+  } else {
+    title = '만들지 못했어요';
+    sub = canRetry ? '다시 만들어 볼 수 있어요' : '잠시 후 새 세트로 다시 시도해 주세요';
+  }
+
+  return (
+    <div className={`resultbar ${set ? '' : 'is-off'}`}>
+      <div className="resultbar__info">
+        <b>{title}</b>
+        <span>{sub}</span>
+        {set?.status === 'PROCESSING' && (
+          <span className="resultbar__progress" aria-hidden="true"><i style={{ width: `${(done / p.total) * 100}%` }} /></span>
+        )}
+      </div>
+      <div className="resultbar__actions">
+        {canRetry && set.status !== 'PROCESSING' && (
+          <Button variant="secondary" icon="refresh" className="resultbar__retry" loading={retrying} onClick={onRetry} aria-label="실패한 컷 다시 만들기">
+            다시 만들기
+          </Button>
+        )}
+        <Button variant="dark" icon="download" className="resultbar__download" disabled={!done} loading={downloading} onClick={onDownload}>
+          {done && done < p.total ? `${done}장 ` : ''}zip 다운로드
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** 만들기 카드: 왼쪽 컷 타일 | 오른쪽 입력 (제목 · 상품/모델 · 만들 컷 · 요청사항 · 만들기 버튼) */
+export default function Builder({ set, submitting, onPick, onGenerate, onRetry, retrying, onDownload, downloading, onShare, sharingId }) {
   const id = useId();
   const product = useStudioStore((s) => s.product);
   const model = useStudioStore((s) => s.model);
+  const shots = useStudioStore((s) => s.shots);
+  const toggleShot = useStudioStore((s) => s.toggleShot);
   const prompt = useStudioStore((s) => s.prompt);
   const setPrompt = useStudioStore((s) => s.setPrompt);
-  const [size, setSize] = useState(null);
 
-  const status = generation?.status;
-  const busy = generating || status === 'PENDING' || status === 'PROCESSING';
-  const done = !busy && status === 'DONE' && !!generation.resultUrl;
-  const ready = !!product && !!model;
-  const reason = ready ? null : !product && !model ? '상품과 모델을 먼저 골라 주세요' : !product ? '상품을 골라 주세요' : '모델을 골라 주세요';
+  const busy = submitting || set?.status === 'PROCESSING';
+  const modelShots = shots.filter((k) => SHOT_BY_KEY[k].needsModel);
+  const missingModel = modelShots.length > 0 && !model;
+  const reason = !product
+    ? '상품을 먼저 골라 주세요'
+    : shots.length === 0
+      ? '만들 컷을 하나 이상 골라 주세요'
+      : missingModel
+        ? `${modelShots.map((k) => SHOT_BY_KEY[k].label).join(' · ')}에는 모델이 필요해요. 모델을 고르거나 빼 주세요`
+        : null;
+  const ready = !reason;
+
+  // 왼쪽: 세트가 있으면 그 세트의 컷, 없으면 고른 컷 자리
+  const boardKeys = set ? set.shots.map((s) => s.shotType) : shots;
 
   return (
     <aside className="builder" aria-labelledby="builder-title" id="studio-builder">
       <section className="builder__result" data-tour="result" aria-label="결과">
-        <Canvas generation={generation} busy={busy} ready={ready} onRetry={onRetry} onSize={setSize} />
-        <ResultBar generation={generation} busy={busy} size={size} actions={actions} />
+        {boardKeys.length ? (
+          <ShotBoard
+            shotKeys={boardKeys}
+            items={set?.shots}
+            onRetry={onRetry}
+            retrying={retrying}
+            onShare={onShare}
+            sharingId={sharingId}
+            className="builder__board"
+          />
+        ) : (
+          <div className="canvas">
+            <div className="canvas__msg">
+              <span className="canvas__icon" aria-hidden="true"><Icon name="image" size={24} /></span>
+              <p className="canvas__title">만든 광고 컷이 여기에 보여요</p>
+              <p className="canvas__sub">오른쪽에서 만들 컷을 골라 주세요</p>
+            </div>
+          </div>
+        )}
+        <ResultBar set={set} busy={busy} onRetry={onRetry} retrying={retrying} onDownload={onDownload} downloading={downloading} />
       </section>
 
       <section className="builder__form" data-tour="create">
-        <h2 id="builder-title" className="form__title">어떤 광고 컷을<br />만들어 볼까요?</h2>
-        <p className="form__sub">상품과 모델을 고르면 한 장으로 합성해 드려요</p>
+        <h2 id="builder-title" className="form__title">상세페이지 이미지를<br />한 번에 만들어 볼까요?</h2>
 
         <div className="picks" role="group" aria-label="고른 상품 · 모델">
-          <PickRow type={IMAGE_TYPES.PRODUCT} image={product} onPick={onEmptyClick} />
-          <PickRow type={IMAGE_TYPES.MODEL} image={model} onPick={onEmptyClick} />
+          <PickRow type={IMAGE_TYPES.PRODUCT} image={product} onPick={onPick} />
+          <PickRow
+            type={IMAGE_TYPES.MODEL}
+            image={model}
+            onPick={onPick}
+            note={missingModel ? '연출컷 · 사용법에 필요' : '연출컷 · 사용법에만 필요'}
+            warn={missingModel}
+          />
+        </div>
+
+        <div className="field">
+          <p className="field__label">만들 컷 <span>{shots.length}개 선택</span></p>
+          <ShotPicker selected={shots} onToggle={toggleShot} missingModel={missingModel} />
         </div>
 
         <div className="field">
@@ -163,7 +183,7 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
           <div className="field__box">
             <textarea
               id={`${id}-prompt`}
-              className="field__input"
+              className="field__input field__input--short"
               value={prompt}
               maxLength={MAX_PROMPT}
               onChange={(e) => setPrompt(e.target.value)}
@@ -173,7 +193,7 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
                   onGenerate();
                 }
               }}
-              placeholder="예) 따뜻한 햇살이 드는 카페에서 컵을 들고 웃는 모습"
+              placeholder="예) 따뜻한 햇살이 드는 카페 분위기"
               aria-describedby={`${id}-count`}
             />
             <span id={`${id}-count`} className="field__count num" aria-label={`${prompt.length}자 / 최대 ${MAX_PROMPT}자`}>
@@ -184,19 +204,14 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
 
         <div className="form__cta">
           <Tooltip text={busy ? null : reason} block>
-            <button
-              type="button"
-              className="cta"
-              onClick={onGenerate}
-              disabled={busy || !ready}
-              aria-busy={busy || undefined}
-              aria-describedby={`${id}-hint`}
-            >
-              {busy ? '만드는 중…' : done ? '다시 만들기' : '광고 컷 만들기'}
+            <button type="button" className="cta" onClick={onGenerate} disabled={busy || !ready} aria-busy={busy || undefined} aria-describedby={`${id}-hint`}>
+              {busy ? '만드는 중…' : `${set ? '새 세트 만들기' : '광고 컷 만들기'} · ${shots.length}장`}
             </button>
           </Tooltip>
-          <p className="form__hint" id={`${id}-hint`}>
-            {busy ? '잠시만 기다려 주세요' : ready ? 'Ctrl + Enter 로도 만들 수 있어요' : reason}
+          <p className={`form__hint ${reason && product ? 'is-warn' : ''}`} id={`${id}-hint`}>
+            {busy
+              ? '잠시만 기다려 주세요'
+              : reason ?? `1분에 ${IMAGES_PER_MINUTE}장까지 만들 수 있어요 · Ctrl + Enter`}
           </p>
         </div>
       </section>
