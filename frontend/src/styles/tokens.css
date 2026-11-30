@@ -7,13 +7,13 @@
   color-scheme: light;
 
   /* ---------- Surfaces ---------- */
-  /* 와이드 프레임 바깥: 연회색 + 모서리에서 옅게 번지는 블루 · 라벤더 빛 (정지 — 작업 집중을 위해 움직이지 않음) */
+  /* 와이드 프레임 바깥: 연회색 + 모서리에서 옅게 번지는 흰 빛 · 아래 회색 그림자 (정지 — 작업 집중을 위해 움직이지 않음) */
   --bg-outer:
-    radial-gradient(1100px 680px at 0% 0%, rgba(122, 160, 255, 0.30), transparent 62%),
-    radial-gradient(900px 620px at 100% 6%, rgba(173, 146, 255, 0.24), transparent 62%),
-    radial-gradient(1200px 720px at 55% 112%, rgba(132, 196, 255, 0.22), transparent 64%),
-    linear-gradient(180deg, #E9EEF7 0%, #E3E8F2 100%);
-  --color-outer: #E6EBF4;
+    radial-gradient(1100px 680px at 0% 0%, rgba(255, 255, 255, 0.75), transparent 62%),
+    radial-gradient(900px 620px at 100% 6%, rgba(255, 255, 255, 0.55), transparent 62%),
+    radial-gradient(1200px 720px at 55% 112%, rgba(160, 160, 166, 0.22), transparent 64%),
+    linear-gradient(180deg, #EBEBED 0%, #E2E2E5 100%);
+  --color-outer: #E6E6E9;
   --color-app-bg: #FFFFFF;
   --color-shell: #FFFFFF;
   --color-panel: #FFFFFF;
