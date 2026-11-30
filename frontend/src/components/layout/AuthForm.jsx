@@ -3,6 +3,7 @@ import { authApi } from '../../api';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/uiStore';
 import Button from '../common/Button';
+import Icon from '../common/Icon';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -27,6 +28,7 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showPw, setShowPw] = useState(false);
 
   const update = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -55,9 +57,10 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
     }
   };
 
-  const field = (key, label, type, extra = {}) => (
+  const field = (key, label, type, extra = {}, addon = null) => (
     <div className="field">
       <label className="field-label" htmlFor={`${id}-${key}`}>{label}</label>
+      <div className={`field__control ${addon ? 'has-addon' : ''}`}>
       <input
         id={`${id}-${key}`}
         className="input"
@@ -68,6 +71,8 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
         aria-describedby={errors[key] ? `${id}-${key}-err` : undefined}
         {...extra}
       />
+      {addon}
+      </div>
       {errors[key] && <span id={`${id}-${key}-err`} className="field-error">{errors[key]}</span>}
     </div>
   );
@@ -76,10 +81,14 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
     <form onSubmit={submit} noValidate className="auth-form">
       {field('email', '이메일', 'email', { autoComplete: 'email', placeholder: 'seller@example.com', 'data-autofocus': true })}
       {mode === 'signup' && field('nickname', '닉네임', 'text', { autoComplete: 'nickname', placeholder: '스토어 이름 또는 닉네임' })}
-      {field('password', '비밀번호', 'password', {
+      {field('password', '비밀번호', showPw ? 'text' : 'password', {
         autoComplete: mode === 'signup' ? 'new-password' : 'current-password',
-        placeholder: mode === 'signup' ? '8자 이상' : '',
-      })}
+        placeholder: mode === 'signup' ? '8자 이상' : '비밀번호를 입력하세요',
+      }, (
+        <button type="button" className="field__addon" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPw}>
+          <Icon name={showPw ? 'eyeOff' : 'eye'} size={15} />
+        </button>
+      ))}
       {serverError && <p className="field-error" role="alert">{serverError}</p>}
       <Button type="submit" variant="primary" size="lg" block loading={submitting} className="auth-form__submit">
         {mode === 'signup' ? '회원가입' : '로그인'}

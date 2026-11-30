@@ -59,6 +59,7 @@
   --color-ink: #111111;
   --color-ink-hover: #2A2A2A;
   --color-on-ink-fill: rgba(255, 255, 255, 0.12);   /* 검정 위의 아이콘 바탕 */
+  --color-on-ink-line: rgba(255, 255, 255, 0.16);
   --sheen: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.16) 50%, transparent 70%);   /* 버튼 위를 지나가는 빛 */
   --pattern-dots: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1.2px);   /* 빈 미리보기 바탕 점 */
 
@@ -73,7 +74,7 @@
   --google-green: #34A853;
 
   /* 로그인 비주얼 아래쪽 어둡게 + 위 글자 */
-  --bg-visual-fade: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.55) 55%, rgba(15, 23, 42, 0.82) 100%);
+  --bg-visual-fade: linear-gradient(180deg, rgba(17, 17, 17, 0) 0%, rgba(17, 17, 17, 0.72) 45%, rgba(17, 17, 17, 0.96) 100%);
   --color-text-on-image-muted: rgba(255, 255, 255, 0.78);
 
   /* ---------- Avatar ---------- */

@@ -7,7 +7,7 @@ import {
   faSliders, faSpinner, faTableCellsLarge, faTableColumns, faWandMagicSparkles, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import {
-  faClock, faCompass, faCopy, faHand, faImage, faCircleQuestion, faTrashCan, faUser,
+  faClock, faCompass, faCopy, faEye, faEyeSlash, faHand, faImage, faCircleQuestion, faTrashCan, faUser,
 } from '@fortawesome/free-regular-svg-icons';
 
 /** 아이콘 이름 → Font Awesome (solid 기본, 가벼워 보여야 하는 곳은 regular) */
@@ -42,6 +42,8 @@ const ICONS = {
   help: faCircleQuestion,
   book: faBookOpen,
   compass: faCompass,
+  eye: faEye,
+  eyeOff: faEyeSlash,
   contrast: faCircleHalfStroke,
   hand: faHand,
   cloudSun: faCloudSun,

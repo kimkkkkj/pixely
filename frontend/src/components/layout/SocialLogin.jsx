@@ -38,7 +38,7 @@ const PROVIDERS = [
  * 소셜 로그인 버튼. 서버에 키가 설정된 제공자만 보인다.
  * 개발 모드에서는 키가 없는 버튼도 비활성으로 보여 준다 (디자인 확인용).
  */
-export default function SocialLogin({ from, mode = 'login' }) {
+export default function SocialLogin({ from, mode = 'login', compact = false }) {
   const location = useLocation();
   const [enabled, setEnabled] = useState(null);
 
@@ -55,6 +55,29 @@ export default function SocialLogin({ from, mode = 'login' }) {
   if (!visible.length) return null;
 
   const target = from || location.state?.from || '/studio';
+  if (compact) {
+    // 로그인 페이지: 각 사 색의 동그란 버튼 3개 (이름은 마우스를 올리면 보임)
+    return (
+      <div className="social-row">
+        {visible.map(({ key, name, Mark }) => {
+          const label = `${name} ${mode === 'signup' ? '시작하기' : '로그인'}`;
+          const on = enabled.includes(key);
+          return (
+            <a
+              key={key}
+              className={`social-row__btn social__btn--${key} ${on ? '' : 'is-disabled'}`}
+              href={on ? `/api/auth/oauth/${key}/start?from=${encodeURIComponent(target)}` : undefined}
+              aria-label={label}
+              aria-disabled={!on || undefined}
+              title={on ? label : `${label} · 서버에 키를 설정하면 사용할 수 있어요`}
+            >
+              <Mark />
+            </a>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div className="social">
       {visible.map(({ key, name, Mark }) => {

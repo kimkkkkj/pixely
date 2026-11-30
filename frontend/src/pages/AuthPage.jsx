@@ -77,8 +77,14 @@ export default function AuthPage({ mode }) {
           ))}
         </div>
         <div className="auth-visual__copy">
+          <p className="auth-visual__eyebrow">AI AD STUDIO</p>
           <p className="auth-visual__title">상품 한 장으로,<br />광고 컷까지.</p>
           <p className="auth-visual__sub">상품 사진과 모델을 고르면 AI가 광고 이미지를 만들어 드려요.</p>
+          <ul className="auth-visual__points">
+            <li>상품 사진 한 장</li>
+            <li>저작권 걱정 없는 가상 모델</li>
+            <li>몇 초 만에 완성</li>
+          </ul>
         </div>
       </aside>
 
@@ -93,9 +99,9 @@ export default function AuthPage({ mode }) {
             <p className="auth-alert" role="alert"><Icon name="alert" size={14} />{oauthError}</p>
           )}
 
-          <SocialLogin from={from} mode={mode} />
-          <div className="auth-divider"><span>또는 이메일로</span></div>
           <AuthForm mode={mode} onSuccess={() => navigate(from, { replace: true })} />
+          <div className="auth-divider"><span>{isSignup ? 'SNS 계정으로 시작하기' : '간편 로그인'}</span></div>
+          <SocialLogin from={from} mode={mode} compact />
 
           <p className="auth-switch">
             {isSignup ? '이미 계정이 있나요? ' : '아직 계정이 없나요? '}
