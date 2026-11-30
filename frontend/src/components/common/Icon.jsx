@@ -1,82 +1,79 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faArrowDownWideShort, faArrowRight, faCamera, faCircleHalfStroke, faCloudSun, faDesktop, faEraser, faArrowRightFromBracket, faArrowUpFromBracket, faArrowUpRightFromSquare, faBars,
-  faBookOpen, faBoxOpen, faCheck, faChevronDown, faChevronLeft, faChevronRight, faChevronUp, faCircleCheck,
-  faCircleExclamation, faCircleInfo, faDownload, faExpand, faLayerGroup, faLock, faMagnifyingGlass,
-  faMagnifyingGlassMinus, faMagnifyingGlassPlus, faPen, faPlus, faRotateRight, faShareNodes, faShieldHalved,
-  faSliders, faSpinner, faTableCellsLarge, faTableColumns, faWandMagicSparkles, faXmark,
-} from '@fortawesome/free-solid-svg-icons';
-import {
-  faClock, faCompass, faCopy, faEye, faEyeSlash, faHand, faImage, faCircleQuestion, faTrashCan, faUser,
-} from '@fortawesome/free-regular-svg-icons';
+  ArrowDownWideNarrow, ArrowRight, ArrowUpFromLine, BookOpen, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
+  CircleAlert, CircleCheck, CircleHelp, Clock, CloudSun, Compass, Contrast, Copy, Download, Eraser, Expand, ExternalLink, Eye, EyeOff,
+  Hand, Image, ImagePlus, Info, Layers, LayoutGrid, LoaderCircle, Lock, LogOut, Menu, Monitor, Package, PanelRight, Pencil, Plus,
+  RotateCw, Search, Share2, Shield, SlidersHorizontal, Trash2, User, WandSparkles, X, ZoomIn, ZoomOut,
+} from 'lucide-react';
 
-/** 아이콘 이름 → Font Awesome (solid 기본, 가벼워 보여야 하는 곳은 regular) */
+/** 아이콘 이름 → Lucide (모두 같은 두께의 선 아이콘) */
 const ICONS = {
-  upload: faArrowUpFromBracket,
-  download: faDownload,
-  share: faShareNodes,
-  sparkles: faWandMagicSparkles,
-  check: faCheck,
-  checkCircle: faCircleCheck,
-  x: faXmark,
-  search: faMagnifyingGlass,
-  image: faImage,
-  imagePlus: faImage,
-  box: faBoxOpen,
-  user: faUser,
-  trash: faTrashCan,
-  refresh: faRotateRight,
-  menu: faBars,
-  chevronLeft: faChevronLeft,
-  chevronRight: faChevronRight,
-  chevronDown: faChevronDown,
-  chevronUp: faChevronUp,
-  arrowRight: faArrowRight,
-  sort: faArrowDownWideShort,
-  history: faClock,
-  shield: faShieldHalved,
-  logout: faArrowRightFromBracket,
-  copy: faCopy,
-  alert: faCircleExclamation,
-  info: faCircleInfo,
-  help: faCircleQuestion,
-  book: faBookOpen,
-  compass: faCompass,
-  desktop: faDesktop,
-  eye: faEye,
-  eyeOff: faEyeSlash,
-  contrast: faCircleHalfStroke,
-  hand: faHand,
-  cloudSun: faCloudSun,
-  camera: faCamera,
-  eraser: faEraser,
-  plus: faPlus,
-  wand: faWandMagicSparkles,
-  edit: faPen,
-  external: faArrowUpRightFromSquare,
-  filter: faSliders,
-  lock: faLock,
-  zoomIn: faMagnifyingGlassPlus,
-  zoomOut: faMagnifyingGlassMinus,
-  fit: faExpand,
-  panelRight: faTableColumns,
-  layers: faLayerGroup,
-  grid: faTableCellsLarge,
-  loader: faSpinner,
+  upload: ArrowUpFromLine,
+  download: Download,
+  share: Share2,
+  sparkles: WandSparkles,
+  check: Check,
+  checkCircle: CircleCheck,
+  x: X,
+  search: Search,
+  image: Image,
+  imagePlus: ImagePlus,
+  box: Package,
+  user: User,
+  trash: Trash2,
+  refresh: RotateCw,
+  menu: Menu,
+  chevronLeft: ChevronLeft,
+  chevronRight: ChevronRight,
+  chevronDown: ChevronDown,
+  chevronUp: ChevronUp,
+  arrowRight: ArrowRight,
+  sort: ArrowDownWideNarrow,
+  history: Clock,
+  shield: Shield,
+  logout: LogOut,
+  copy: Copy,
+  alert: CircleAlert,
+  info: Info,
+  help: CircleHelp,
+  book: BookOpen,
+  compass: Compass,
+  desktop: Monitor,
+  eye: Eye,
+  eyeOff: EyeOff,
+  contrast: Contrast,
+  hand: Hand,
+  cloudSun: CloudSun,
+  camera: Camera,
+  eraser: Eraser,
+  plus: Plus,
+  wand: WandSparkles,
+  edit: Pencil,
+  external: ExternalLink,
+  filter: SlidersHorizontal,
+  lock: Lock,
+  zoomIn: ZoomIn,
+  zoomOut: ZoomOut,
+  fit: Expand,
+  panelRight: PanelRight,
+  layers: Layers,
+  grid: LayoutGrid,
+  loader: LoaderCircle,
 };
 
-/** size 는 px. strokeWidth 는 이전(선 아이콘) API 호환용으로 받기만 한다 */
-// eslint-disable-next-line no-unused-vars
-export default function Icon({ name, size = 16, strokeWidth, className, title }) {
-  const icon = ICONS[name];
-  if (!icon) return null;
+/** size 는 px. 선 두께는 크기와 상관없이 같은 px(absoluteStrokeWidth)로 그려서
+ *  작은 아이콘 · 큰 아이콘이 한 세트처럼 보인다 */
+export default function Icon({ name, size = 16, strokeWidth = 1.5, className, title }) {
+  const Svg = ICONS[name];
+  if (!Svg) return null;
   return (
-    <FontAwesomeIcon
-      icon={icon}
-      className={className}
-      style={{ fontSize: size, width: size, height: size }}
-      title={title}
+    <Svg
+      size={size}
+      strokeWidth={strokeWidth}
+      absoluteStrokeWidth
+      className={`icon ${className || ''}`}
       aria-hidden={title ? undefined : true}
+      aria-label={title}
+      role={title ? 'img' : undefined}
     />
   );
 }

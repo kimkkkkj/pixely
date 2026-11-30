@@ -50,6 +50,8 @@
 
 /* ---------- Spinner ---------- */
 .spinner { display: inline-flex; animation: spin 900ms linear infinite; }
+/* 아이콘(Lucide 선 아이콘): 좁은 줄에서도 찌그러지지 않게 */
+.icon { flex-shrink: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- Form (회색 채움, 둥근 16px) ---------- */

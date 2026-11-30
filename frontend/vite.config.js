@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: {
             react: ['react', 'react-dom', 'react-router-dom'],
-            vendor: ['axios', 'zustand', '@fortawesome/fontawesome-svg-core', '@fortawesome/react-fontawesome'],
+            vendor: ['axios', 'zustand', 'lucide-react'],
           },
         },
       },
