@@ -2,7 +2,8 @@
 Pixely ai-server (선택 모듈)
 
 백엔드의 AI_PROVIDER=fastapi 일 때 호출되는 이미지 생성 서버.
-- POST /generate  (multipart: product_image, model_image, prompt, system_prompt) -> image/png
+- POST /generate  (multipart: product_image, model_image(선택), shot_type, prompt, system_prompt) -> image/png
+  shot_type: THUMBNAIL | MODEL_CUT | TEXTURE | HOW_TO. 썸네일 · 텍스처는 model_image 없이 온다.
 - GET  /health
 
 엔진은 환경변수 AI_ENGINE 으로 선택:
@@ -51,13 +52,14 @@ async def _read(upload: UploadFile, name: str) -> bytes:
 @app.post("/generate", responses={200: {"content": {"image/png": {}}}})
 async def generate(
     product_image: UploadFile = File(...),
-    model_image: UploadFile = File(...),
+    model_image: UploadFile | None = File(None),
+    shot_type: str = Form("MODEL_CUT"),
     prompt: str = Form(""),
     system_prompt: str = Form(""),
 ) -> Response:
     product = await _read(product_image, "product_image")
-    model = await _read(model_image, "model_image")
-    log.info("generate engine=%s prompt=%r", ENGINE, prompt[:80])
+    model = await _read(model_image, "model_image") if model_image is not None else None
+    log.info("generate engine=%s shot=%s prompt=%r", ENGINE, shot_type, prompt[:80])
     try:
         if ENGINE == "comfyui":
             from comfyui import run_workflow  # 지연 로딩: mock 사용 시 httpx 의존 없음

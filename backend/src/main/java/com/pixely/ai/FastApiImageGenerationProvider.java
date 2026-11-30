@@ -37,12 +37,13 @@ public class FastApiImageGenerationProvider implements ImageGenerationProvider {
     }
 
     @Override
-    public byte[] generate(byte[] productImage, byte[] modelImage, String prompt) {
+    public byte[] generate(GenerationSpec spec) {
         MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
-        form.add("product_image", named(productImage, "product.png"));
-        form.add("model_image", named(modelImage, "model.png"));
-        form.add("prompt", prompt == null ? "" : prompt);
-        form.add("system_prompt", PromptBuilder.advertisingPrompt(prompt));
+        form.add("product_image", named(spec.productImage(), "product.png"));
+        if (spec.hasModel()) form.add("model_image", named(spec.modelImage(), "model.png"));
+        form.add("shot_type", spec.shotType().name());
+        form.add("prompt", spec.prompt() == null ? "" : spec.prompt());
+        form.add("system_prompt", PromptBuilder.forShot(spec.shotType(), spec.prompt()));
         try {
             byte[] result = client.post()
                     .uri("/generate")

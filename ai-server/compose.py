@@ -37,9 +37,13 @@ def _tone(img: Image.Image, prompt: str) -> Image.Image:
     return rgb
 
 
-def compose_mock(product_bytes: bytes, model_bytes: bytes, prompt: str, delay: tuple[float, float] = (1.0, 2.0)) -> bytes:
+def compose_mock(product_bytes: bytes, model_bytes: bytes | None, prompt: str, delay: tuple[float, float] = (1.0, 2.0)) -> bytes:
+    """model_bytes 가 없으면(썸네일 · 텍스처) 밝은 정사각 배경 위에 상품만 놓는다. 최종 크기는 백엔드가 맞춘다."""
     time.sleep(random.uniform(*delay))
-    model = Image.open(io.BytesIO(model_bytes)).convert("RGBA")
+    if model_bytes is None:
+        model = Image.new("RGBA", (TARGET_LONG_SIDE, TARGET_LONG_SIDE), (244, 245, 247, 255))
+    else:
+        model = Image.open(io.BytesIO(model_bytes)).convert("RGBA")
     product = Image.open(io.BytesIO(product_bytes))
     has_alpha = product.mode in ("RGBA", "LA") or "transparency" in product.info
     product = product.convert("RGBA")

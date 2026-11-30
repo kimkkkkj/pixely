@@ -14,7 +14,7 @@ import java.time.Duration;
 import java.util.Base64;
 
 /**
- * OpenAI 이미지 편집 API(POST /v1/images/edits)에 상품·모델 이미지 2장과 광고용 영어 프롬프트를 보낸다.
+ * OpenAI 이미지 편집 API(POST /v1/images/edits)에 상품 이미지(+ 모델 이미지)와 컷별 영어 프롬프트를 보낸다.
  * 모델: OPENAI_IMAGE_MODEL (기본 gpt-image-1), 키: OPENAI_API_KEY
  */
 public class OpenAiImageGenerationProvider implements ImageGenerationProvider {
@@ -41,13 +41,14 @@ public class OpenAiImageGenerationProvider implements ImageGenerationProvider {
     }
 
     @Override
-    public byte[] generate(byte[] productImage, byte[] modelImage, String prompt) {
+    public byte[] generate(GenerationSpec spec) {
         MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
         form.add("model", model);
-        form.add("prompt", PromptBuilder.advertisingPrompt(prompt));
-        form.add("image[]", named(productImage, "product.png"));
-        form.add("image[]", named(modelImage, "model.png"));
-        form.add("size", "auto");
+        form.add("prompt", PromptBuilder.forShot(spec.shotType(), spec.prompt()));
+        form.add("image[]", named(spec.productImage(), "product.png"));
+        if (spec.hasModel()) form.add("image[]", named(spec.modelImage(), "model.png"));
+        // 지원 크기 중 컷 비율에 가장 가까운 것. 최종 규격은 워커가 맞춘다
+        form.add("size", spec.shotType().isSquare() ? "1024x1024" : "1024x1536");
         form.add("n", "1");
         try {
             JsonNode body = client.post()

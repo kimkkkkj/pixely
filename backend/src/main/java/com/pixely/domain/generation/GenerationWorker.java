@@ -1,6 +1,8 @@
 package com.pixely.domain.generation;
 
+import com.pixely.ai.GenerationSpec;
 import com.pixely.ai.ImageGenerationProvider;
+import com.pixely.ai.ShotType;
 import com.pixely.domain.library.LibraryImage;
 import com.pixely.domain.library.LibraryImageRepository;
 import com.pixely.global.config.PixelyProperties;
@@ -52,12 +54,14 @@ public class GenerationWorker {
         generationRepository.save(generation);
         long started = System.currentTimeMillis();
         try {
+            // 세트 기능 전까지 한 장 생성은 모두 연출컷
+            ShotType shot = ShotType.MODEL_CUT;
             byte[] product = loadImage(generation.getProductImageId());
-            byte[] model = loadImage(generation.getModelImageId());
-            byte[] raw = callWithTimeout(product, model, generation.getPrompt());
+            byte[] model = shot.needsModel() ? loadImage(generation.getModelImageId()) : null;
+            byte[] raw = callWithTimeout(new GenerationSpec(product, model, generation.getPrompt(), shot));
 
-            // provider 출력이 무엇이든 PNG 로 정규화해서 저장 (손상 응답 검증 겸)
-            byte[] png = ImageUtils.toPng(ImageUtils.decode(raw));
+            // 엔진 출력이 무엇이든 컷 규격 크기의 PNG 로 맞춰 저장 (손상 응답 검증 겸)
+            byte[] png = ImageUtils.toPng(ImageUtils.cover(ImageUtils.decode(raw), shot.width(), shot.height()));
             String url = storage.toUrl(storage.store("results", png, "png"));
             generation.complete(url);
             generationRepository.save(generation);
@@ -76,8 +80,8 @@ public class GenerationWorker {
         return storage.load(storage.toKey(image.getImageUrl()));
     }
 
-    private byte[] callWithTimeout(byte[] product, byte[] model, String prompt) throws Exception {
-        Future<byte[]> future = aiExecutor.submit(() -> provider.generate(product, model, prompt));
+    private byte[] callWithTimeout(GenerationSpec spec) throws Exception {
+        Future<byte[]> future = aiExecutor.submit(() -> provider.generate(spec));
         try {
             return future.get(timeoutSeconds, TimeUnit.SECONDS);
         } catch (TimeoutException e) {

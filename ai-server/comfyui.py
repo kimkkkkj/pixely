@@ -36,7 +36,7 @@ def _fill(node, mapping: dict[str, str]):
     return node
 
 
-async def run_workflow(product: bytes, model: bytes, prompt: str, system_prompt: str) -> bytes:
+async def run_workflow(product: bytes, model: bytes | None, prompt: str, system_prompt: str) -> bytes:
     base = os.getenv("COMFYUI_URL")
     workflow_path = os.getenv("COMFYUI_WORKFLOW")
     if not base or not workflow_path:
@@ -44,8 +44,10 @@ async def run_workflow(product: bytes, model: bytes, prompt: str, system_prompt:
     workflow = json.loads(Path(workflow_path).read_text(encoding="utf-8"))
 
     async with httpx.AsyncClient(base_url=base, timeout=TIMEOUT) as client:
-        names = {}
+        names = {"model": ""}  # 모델이 없는 컷(썸네일 · 텍스처)은 빈 값으로 치환
         for key, data in (("product", product), ("model", model)):
+            if data is None:
+                continue
             filename = f"pixely_{key}_{uuid.uuid4().hex}.png"
             r = await client.post("/upload/image", files={"image": (filename, data, "image/png")}, data={"overwrite": "true"})
             r.raise_for_status()

@@ -46,6 +46,10 @@ class RemoteProviderTest {
         return ImageUtils.toPng(PlaceholderImages.products().get(0).image());
     }
 
+    private static GenerationSpec spec(ShotType shot, String prompt) {
+        return new GenerationSpec(png(), png(), prompt, shot);
+    }
+
     @Test
     void openAiSendsTwoImagesAndDecodesB64() throws Exception {
         byte[] result = png();
@@ -53,7 +57,7 @@ class RemoteProviderTest {
         String base = start(200, "application/json", json.getBytes(StandardCharsets.UTF_8));
 
         byte[] out = new OpenAiImageGenerationProvider(base + "/v1", "sk-test", "gpt-image-1", 10)
-                .generate(png(), png(), "주근깨를 지워줘");
+                .generate(spec(ShotType.MODEL_CUT, "주근깨를 지워줘"));
 
         assertThat(out).isEqualTo(result);
         assertThat(path.get()).isEqualTo("/v1/images/edits");
@@ -61,13 +65,25 @@ class RemoteProviderTest {
         assertThat(body.get()).contains("name=\"model\"").contains("gpt-image-1")
                 .contains("name=\"image[]\"; filename=\"product.png\"")
                 .contains("name=\"image[]\"; filename=\"model.png\"")
-                .contains("advertising photo");
+                .contains("1024x1536")
+                .contains("Lifestyle");
+    }
+
+    @Test
+    void openAiSendsOnlyProductForThumbnail() throws Exception {
+        String json = "{\"data\":[{\"b64_json\":\"" + Base64.getEncoder().encodeToString(png()) + "\"}]}";
+        String base = start(200, "application/json", json.getBytes(StandardCharsets.UTF_8));
+
+        new OpenAiImageGenerationProvider(base + "/v1", "sk-test", "gpt-image-1", 10).generate(spec(ShotType.THUMBNAIL, ""));
+
+        assertThat(body.get()).contains("filename=\"product.png\"").doesNotContain("filename=\"model.png\"")
+                .contains("1024x1024").contains("thumbnail");
     }
 
     @Test
     void openAiErrorIsWrapped() throws Exception {
         String base = start(401, "application/json", "{\"error\":{\"message\":\"bad key\"}}".getBytes());
-        assertThatThrownBy(() -> new OpenAiImageGenerationProvider(base, "sk-x", null, 10).generate(png(), png(), ""))
+        assertThatThrownBy(() -> new OpenAiImageGenerationProvider(base, "sk-x", null, 10).generate(spec(ShotType.MODEL_CUT, "")))
                 .hasMessageContaining("OpenAI 호출 실패 (401)");
     }
 
@@ -81,9 +97,17 @@ class RemoteProviderTest {
     void fastApiPostsMultipartAndReturnsBytes() throws Exception {
         byte[] result = png();
         String base = start(200, "image/png", result);
-        byte[] out = new FastApiImageGenerationProvider(base, 10).generate(png(), png(), "밝게");
+        byte[] out = new FastApiImageGenerationProvider(base, 10).generate(spec(ShotType.HOW_TO, "밝게"));
         assertThat(out).isEqualTo(result);
         assertThat(path.get()).isEqualTo("/generate");
-        assertThat(body.get()).contains("name=\"product_image\"").contains("name=\"model_image\"").contains("name=\"prompt\"");
+        assertThat(body.get()).contains("name=\"product_image\"").contains("name=\"model_image\"")
+                .contains("name=\"prompt\"").contains("name=\"shot_type\"").contains("HOW_TO");
+    }
+
+    @Test
+    void fastApiOmitsModelForTexture() throws Exception {
+        String base = start(200, "image/png", png());
+        new FastApiImageGenerationProvider(base, 10).generate(spec(ShotType.TEXTURE, ""));
+        assertThat(body.get()).contains("name=\"product_image\"").doesNotContain("name=\"model_image\"").contains("TEXTURE");
     }
 }
