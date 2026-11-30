@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -54,7 +55,7 @@ public class GenerationService {
 
     @Transactional(readOnly = true)
     public PageResponse<GenerationResponse> listMine(UserPrincipal user, int page, int size) {
-        Page<Generation> result = generationRepository.findByUserId(user.id(), pageable(page, size));
+        Page<Generation> result = generationRepository.findByUserIdAndSetIdIsNull(user.id(), pageable(page, size));
         return toPage(result, false);
     }
 
@@ -92,7 +93,9 @@ public class GenerationService {
     }
 
     GenerationResponse toResponse(Generation g, boolean withEmail) {
-        Map<Long, LibraryImage> images = libraryRepository.findAllById(List.of(g.getProductImageId(), g.getModelImageId()))
+        // 모델이 없는 컷(썸네일 · 텍스처)도 있으니 null 은 빼고 조회
+        List<Long> ids = Stream.of(g.getProductImageId(), g.getModelImageId()).filter(Objects::nonNull).toList();
+        Map<Long, LibraryImage> images = libraryRepository.findAllById(ids)
                 .stream().collect(Collectors.toMap(LibraryImage::getId, Function.identity()));
         String email = withEmail ? userRepository.findById(g.getUserId()).map(User::getEmail).orElse(null) : null;
         return GenerationResponse.of(g, images.get(g.getProductImageId()), images.get(g.getModelImageId()), email);
@@ -101,7 +104,10 @@ public class GenerationService {
     private PageResponse<GenerationResponse> toPage(Page<Generation> page, boolean withEmail) {
         List<Generation> items = page.getContent();
         Set<Long> imageIds = new HashSet<>();
-        items.forEach(g -> { imageIds.add(g.getProductImageId()); imageIds.add(g.getModelImageId()); });
+        items.forEach(g -> {
+            imageIds.add(g.getProductImageId());
+            if (g.getModelImageId() != null) imageIds.add(g.getModelImageId());
+        });
         Map<Long, LibraryImage> images = libraryRepository.findAllById(imageIds).stream()
                 .collect(Collectors.toMap(LibraryImage::getId, Function.identity()));
         Map<Long, String> emails = withEmail

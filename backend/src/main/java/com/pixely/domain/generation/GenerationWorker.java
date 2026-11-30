@@ -54,8 +54,7 @@ public class GenerationWorker {
         generationRepository.save(generation);
         long started = System.currentTimeMillis();
         try {
-            // 세트 기능 전까지 한 장 생성은 모두 연출컷
-            ShotType shot = ShotType.MODEL_CUT;
+            ShotType shot = generation.shot();
             byte[] product = loadImage(generation.getProductImageId());
             byte[] model = shot.needsModel() ? loadImage(generation.getModelImageId()) : null;
             byte[] raw = callWithTimeout(new GenerationSpec(product, model, generation.getPrompt(), shot));

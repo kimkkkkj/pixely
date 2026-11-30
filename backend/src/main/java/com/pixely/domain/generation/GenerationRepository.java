@@ -10,10 +10,24 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 
 public interface GenerationRepository extends JpaRepository<Generation, Long> {
 
     Page<Generation> findByUserId(Long userId, Pageable pageable);
+
+    /** 내 기록: 스튜디오에서 만든 한 장짜리만 (세트의 컷은 세트 화면에서) */
+    Page<Generation> findByUserIdAndSetIdIsNull(Long userId, Pageable pageable);
+
+    /** 세트의 컷들 (만든 순서) */
+    List<Generation> findBySetIdOrderByIdAsc(Long setId);
+
+    /** 여러 세트의 진행 상황을 한 번에: (세트 id, 상태, 개수) — 목록 화면에서 세트마다 따로 조회하지 않도록 */
+    @Query("""
+            select new com.pixely.domain.generation.SetStatusCount(g.setId, g.status, count(g))
+            from Generation g where g.setId in :setIds group by g.setId, g.status
+            """)
+    List<SetStatusCount> countStatusBySetIds(@Param("setIds") Collection<Long> setIds);
 
     Page<Generation> findByStatus(GenerationStatus status, Pageable pageable);
 
