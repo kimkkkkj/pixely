@@ -288,3 +288,69 @@
   font-size: var(--fs-sm); line-height: 1.6; color: var(--color-text-secondary); word-break: keep-all;
 }
 
+
+/* ---------- 문구 검수 ---------- */
+.copy-head { margin-bottom: var(--space-5); }
+.copy-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.copy-label { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; font-size: 15px; font-weight: var(--fw-semibold); color: var(--color-text); }
+.copy-label__actions { display: flex; gap: var(--space-1); }
+.copy-link {
+  height: 28px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent;
+  font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text-secondary); cursor: pointer;
+}
+.copy-link:hover:not(:disabled) { background: var(--color-fill); color: var(--color-text); }
+.copy-link:disabled { opacity: 0.4; cursor: default; }
+
+/* 입력칸 + 밑그림: 두 층의 글꼴 · 줄 간격 · 여백이 완전히 같아야 색칠한 자리가 글자와 맞는다 */
+.copy-editor { position: relative; height: 440px; border-radius: var(--radius-lg); background: var(--color-fill); transition: box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+.copy-editor:focus-within { background: var(--color-panel); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.copy-editor__backdrop, .copy-editor__input {
+  position: absolute; inset: 0; margin: 0; padding: 16px 18px 40px; overflow-y: auto; border: 0; border-radius: inherit;
+  font: inherit; font-size: 15.5px; line-height: 1.9; letter-spacing: 0; white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all;
+}
+.copy-editor__backdrop { color: transparent; pointer-events: none; scrollbar-width: none; }
+.copy-editor__backdrop::-webkit-scrollbar { display: none; }
+.copy-editor__input { resize: none; outline: none; background: transparent; color: var(--color-text); caret-color: var(--color-text); }
+.copy-editor__input:focus, .copy-editor__input:focus-visible { outline: none; box-shadow: none; }
+.copy-editor__input::placeholder { color: var(--color-text-label); }
+.copy-editor__backdrop mark { color: transparent; border-radius: 3px; }
+.copy-editor__backdrop mark.is-banned { background: var(--color-danger-subtle); box-shadow: inset 0 -2px 0 var(--color-danger); }
+.copy-editor__backdrop mark.is-evidence { background: var(--color-warning-subtle); box-shadow: inset 0 -2px 0 var(--color-warning); }
+.copy-editor__backdrop mark.is-active { outline: 2px solid var(--color-ink); outline-offset: 1px; }
+.copy-editor__count { position: absolute; right: 16px; bottom: 12px; font-size: var(--fs-2xs); color: var(--color-text-label); pointer-events: none; }
+.copy-note { display: flex; gap: 6px; align-items: flex-start; margin-top: var(--space-3); font-size: var(--fs-xs); line-height: 1.6; color: var(--color-text-secondary); word-break: keep-all; }
+.copy-note .icon { margin-top: 3px; }
+
+/* 결과 */
+.copy-result { min-height: 440px; padding-top: 38px; }
+.copy-intro { padding: var(--space-5) var(--space-6); border-radius: var(--radius-lg); background: var(--color-subtle); }
+.copy-intro__title { font-size: 15px; font-weight: var(--fw-bold); color: var(--color-text); }
+.copy-intro ul { margin: var(--space-3) 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: var(--fs-sm); color: var(--color-text-secondary); }
+.copy-state { display: grid; justify-items: center; gap: 6px; padding: var(--space-10) var(--space-6); border-radius: var(--radius-lg); background: var(--color-subtle); text-align: center; font-size: var(--fs-sm); color: var(--color-text-secondary); }
+.copy-state.is-clean .icon { color: var(--color-success); }
+.copy-state.is-clean b { font-size: 15px; color: var(--color-text); }
+.copy-state.is-error { color: var(--color-danger); }
+.copy-summary { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); }
+.copy-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.copy-chip.is-banned { background: var(--color-danger-subtle); color: var(--color-danger); }
+.copy-chip.is-evidence { background: var(--color-warning-subtle); color: var(--color-warning); }
+.copy-list { display: grid; gap: var(--space-2); max-height: 560px; overflow-y: auto; padding: 2px; }
+.copy-card { border-radius: var(--radius-md); background: var(--color-subtle); box-shadow: inset 0 0 0 1px var(--color-border); transition: box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+.copy-card.is-active { background: var(--color-panel); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.copy-card__main { display: grid; gap: 4px; width: 100%; padding: 14px 16px 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.copy-card__top { display: flex; align-items: center; gap: var(--space-2); }
+.copy-badge { padding: 3px 8px; border-radius: var(--radius-pill); font-size: 11.5px; font-weight: var(--fw-bold); }
+.copy-badge.is-banned { background: var(--color-danger-subtle); color: var(--color-danger); }
+.copy-badge.is-evidence { background: var(--color-warning-subtle); color: var(--color-warning); }
+.copy-card__cat { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text-label); }
+.copy-card__word { margin-top: 4px; font-size: 17px; font-weight: var(--fw-bold); color: var(--color-text); }
+.copy-card__why { font-size: var(--fs-sm); line-height: 1.6; color: var(--color-text-secondary); word-break: keep-all; }
+.copy-card__basis { font-size: var(--fs-2xs); color: var(--color-text-label); word-break: keep-all; }
+.copy-card__fix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px 14px; }
+.copy-card__fix small { margin-right: 2px; font-size: var(--fs-2xs); color: var(--color-text-label); }
+.copy-fix {
+  height: 30px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--color-panel); box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text); cursor: pointer;
+}
+.copy-fix:hover { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.copy-fix.is-remove { color: var(--color-text-secondary); }

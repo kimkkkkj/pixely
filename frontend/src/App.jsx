@@ -14,6 +14,7 @@ import { Loader } from './components/common/Display';
 
 const StudioPage = lazy(() => import('./pages/StudioPage'));
 const HistoryPage = lazy(() => import('./pages/HistoryPage'));
+const CopyCheckPage = lazy(() => import('./pages/CopyCheckPage'));
 const SharePage = lazy(() => import('./pages/SharePage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/" element={<RootRedirect />} />
             <Route path="/studio" element={<StudioPage />} />
             <Route path="/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
+            <Route path="/copy-check" element={<CopyCheckPage />} />
             <Route path="/share/:token" element={<SharePage />} />
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/signup" element={<AuthPage mode="signup" />} />

@@ -35,6 +35,7 @@ export default function TopNav() {
   const links = [
     { to: '/studio', label: '스튜디오', ko: '스튜디오', icon: 'grid' },
     user && { to: '/history', label: '내 기록', ko: '내 기록', icon: 'history' },
+    { to: '/copy-check', label: '문구 검수', ko: '문구 검수', icon: 'spellcheck' },
     isAdmin && { to: '/admin', label: '관리자', ko: '관리자', icon: 'shield' },
   ].filter(Boolean);
 

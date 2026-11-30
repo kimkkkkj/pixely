@@ -1,0 +1,7 @@
+- id: broken
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['치료(']
+  reason: r
+  basis: b
+  examples: { hit: ['치료('] }

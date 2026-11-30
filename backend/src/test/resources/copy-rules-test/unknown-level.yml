@@ -1,0 +1,7 @@
+- id: odd
+  category: MEDICAL_CLAIM
+  level: MAYBE
+  patterns: ['치료']
+  reason: r
+  basis: b
+  examples: { hit: ['치료'] }

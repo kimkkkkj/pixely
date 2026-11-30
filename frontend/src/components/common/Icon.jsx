@@ -2,7 +2,7 @@ import {
   ArrowDownWideNarrow, ArrowRight, ArrowUpFromLine, BookOpen, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
   CircleAlert, CircleCheck, CircleHelp, Clock, CloudSun, Compass, Contrast, Copy, Download, Eraser, Expand, ExternalLink, Eye, EyeOff,
   Hand, Image, ImagePlus, Info, Layers, LayoutGrid, LoaderCircle, Lock, LogOut, Menu, Monitor, Package, PanelRight, Pencil, Plus,
-  RotateCw, Search, Share2, Shield, SlidersHorizontal, Trash2, User, WandSparkles, X, ZoomIn, ZoomOut,
+  RotateCw, Search, Share2, Shield, SlidersHorizontal, SpellCheck, Trash2, User, WandSparkles, X, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
 /** 아이콘 이름 → Lucide (모두 같은 두께의 선 아이콘) */
@@ -58,6 +58,7 @@ const ICONS = {
   layers: Layers,
   grid: LayoutGrid,
   loader: LoaderCircle,
+  spellcheck: SpellCheck,
 };
 
 /** size 는 px. 선 두께는 크기와 상관없이 같은 px(absoluteStrokeWidth)로 그려서

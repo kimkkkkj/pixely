@@ -1,0 +1,14 @@
+- id: same
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['치료']
+  reason: r
+  basis: b
+  examples: { hit: ['치료'] }
+- id: same
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['완치']
+  reason: r
+  basis: b
+  examples: { hit: ['완치'] }

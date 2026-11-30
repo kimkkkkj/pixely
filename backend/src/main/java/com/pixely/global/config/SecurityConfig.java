@@ -52,6 +52,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/library", "/api/library/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/share/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/copy-check").permitAll()   // 문구 검수는 로그인 없이
                         .requestMatchers("/files/**", "/error").permitAll()
                         // 개발용 H2 콘솔: 로그인 없이, 이 PC(localhost)에서 온 요청만 허용
                         .requestMatchers("/h2-console", "/h2-console/**")

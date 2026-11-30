@@ -39,6 +39,11 @@ export const setApi = {
   },
 };
 
+export const copyCheckApi = {
+  /** 상세페이지 문구 검수 — { findings, summary } */
+  check: (text, signal) => unwrap(http.post('/api/copy-check', { text }, { signal })),
+};
+
 export const shareApi = {
   get: (token) => unwrap(http.get(`/api/share/${token}`)),
 };

@@ -1,0 +1,216 @@
+# 화장품 상세페이지 문구 검수 규칙
+#
+# 참고 자료: 화장품법 제13조(부당한 표시·광고 행위 등의 금지), 같은 법 시행규칙 별표5,
+#           식약처 「화장품 표시·광고 관리 지침」(2025 개정), 식약처 의약품 오인 표현 안내
+# 참고용 검수다. 법률 판단을 대신하지 않고, 모든 경우를 다루지도 않는다.
+#
+# level
+#   BANNED          금지 — 지침의 금지 표현 / 의약품 오인
+#   NEEDS_EVIDENCE  입증 필요 — 객관적 자료(인체적용시험 · 인증 · 기능성 심사)가 있어야 쓸 수 있거나,
+#                   공식 금지 예시는 확인하지 못했지만 소비자가 잘못 알 우려가 있는 표현
+#
+# patterns / except: 정규식. 패턴 안의 '공백 한 칸'은 '띄어쓰기 있어도 없어도 됨'(\s*)으로 바뀐다.
+#                    영문은 대소문자를 가리지 않는다.
+# except: 패턴에 걸려도 이 표현 안에 들어 있으면 건너뛴다 (예: 재생 → 재생 플라스틱)
+# examples: hit 은 반드시 걸리고 miss 는 걸리면 안 된다. 서버가 켜질 때와 테스트에서 모두 확인한다.
+
+- id: medical-treatment
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['치료', '치유', '완치']
+  reason: 화장품은 질병을 치료하거나 낫게 한다고 광고할 수 없어요. 의약품으로 오해할 수 있어요.
+  basis: 화장품법 제13조 · 시행규칙 별표5 2.가
+  suggestions: [케어, 관리]
+  examples:
+    hit: ['피부 트러블 치료 크림', '완치될 때까지']
+    miss: ['매일 바르는 수분 크림']
+
+- id: medical-acne
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['여드름 (완화|개선|없애|제거|진정)']
+  reason: 여드름을 줄이거나 없앤다는 표현은 의약품 효능처럼 보여요.
+  basis: 화장품법 제13조 · 화장품 표시·광고 관리 지침 (의약품 오인 예시)
+  suggestions: [피지 · 각질 케어, 트러블 피부용]
+  examples:
+    hit: ['여드름 완화 앰플', '여드름개선']
+    miss: ['여드름 피부도 순하게 쓸 수 있어요']
+
+- id: medical-disease
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['아토피', '피부염', '습진', '건선']
+  reason: 피부 질환 이름을 내세우면 질환에 효과가 있는 의약품으로 오해할 수 있어요.
+  basis: 화장품법 제13조 · 화장품 표시·광고 관리 지침 (의약품 오인 예시)
+  suggestions: [건조한 피부용, 민감한 피부용]
+  examples:
+    hit: ['아토피 피부에 좋은', '피부염 걱정 없이']
+    miss: ['건조하고 민감한 피부']
+
+- id: medical-regeneration
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['재생']
+  except: ['재생 (플라스틱|용지|종이|원료|소재|펄프|유리)', '재생지']
+  reason: 손상된 피부를 되살린다는 표현은 의약품 효능처럼 보여요.
+  basis: 화장품 표시·광고 관리 지침 (의약품 오인 예시 · 피부재생)
+  suggestions: [피부 컨디션 케어, 피부 결 정돈]
+  examples:
+    hit: ['피부 재생을 도와요', '세포재생 크림']
+    miss: ['패키지는 재생 플라스틱으로 만들었어요', '재생지 상자']
+
+- id: medical-inflammation
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['항염', '소염', '염증', '항균', '살균', '소독']
+  except: ['피부염']   # 피부염은 medical-disease 가 잡는다
+  reason: 염증을 줄이거나 균을 없앤다는 표현은 의약품 효능이에요.
+  basis: 화장품 표시·광고 관리 지침 (의약품 오인 예시 · 항염 · 항균 · 살균)
+  suggestions: [피부를 산뜻하게, 청결하게]
+  examples:
+    hit: ['항균 효과', '피부 염증 완화']
+    miss: ['피부를 산뜻하게 가꿔요', '피부염 걱정']
+
+- id: medical-soothing
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['진정']
+  except: ['진정 (한|으로|성|히)']   # '진정한 아름다움' 같은 다른 뜻
+  reason: 식약처 안내의 의약품 오인 표현 예시에 '진정'이 들어 있어요.
+  basis: 식약처 의약품 오인 표현 안내 (아토피 · 여드름 치료 · 진정 · 살균 등)
+  suggestions: [피부를 편안하게, 산뜻하게]
+  examples:
+    hit: ['피부 진정 크림', '진정 효과']
+    miss: ['진정한 아름다움', '진정으로 순한']
+
+- id: medical-pain-scar
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['통증', '상처 (회복|완화|개선)', '흉터 (제거|완화|개선|없애)']
+  reason: 통증이나 상처 · 흉터를 낫게 한다는 표현은 의약품 효능이에요.
+  basis: 화장품 표시·광고 관리 지침 (의약품 오인 예시 · 상처 치료 · 통증 완화)
+  suggestions: [피부 결 케어]
+  examples:
+    hit: ['통증 완화', '흉터 제거 크림']
+    miss: ['피부 결을 매끄럽게']
+
+- id: medical-hair-growth
+  category: MEDICAL_CLAIM
+  level: BANNED
+  patterns: ['발모', '양모', '모발 (재생|성장)']
+  reason: 머리카락이 나거나 자란다는 표현은 의약품 효능이에요.
+  basis: 화장품법 제13조 · 시행규칙 별표5 2.가
+  suggestions: [두피 케어, 모발 윤기]
+  examples:
+    hit: ['발모 효과', '모발 성장을 도와요']
+    miss: ['모발에 윤기를']
+
+- id: functional-body
+  category: FUNCTIONAL_CLAIM
+  level: BANNED
+  patterns: ['체지방', '셀룰라이트', '지방 (분해|감소|연소)', '슬리밍', '다이어트']
+  reason: 체지방을 줄인다는 표현은 화장품으로 낼 수 없는 효과라 기능성 · 의약품으로 오해할 수 있어요.
+  basis: 화장품 표시·광고 관리 지침 (기능성화장품 오인 예시 · 체지방 감소 · 셀룰라이트 분해)
+  suggestions: [바디 보습, 매끈한 바디 케어]
+  examples:
+    hit: ['셀룰라이트 분해', '지방분해 크림']
+    miss: ['바디 보습 크림']
+
+- id: functional-whitening
+  category: FUNCTIONAL_CLAIM
+  level: NEEDS_EVIDENCE
+  patterns: ['미백', '화이트닝', '기미 (개선|완화|제거)']
+  reason: 미백은 기능성화장품으로 심사 · 보고된 제품만 쓸 수 있는 표현이에요.
+  basis: 화장품법 제13조 (기능성화장품 오인) — 기능성 심사 · 보고 필요
+  suggestions: [맑은 피부 톤, 생기 있는 피부]
+  examples:
+    hit: ['미백 크림', '화이트닝 세럼']
+    miss: ['맑은 피부 톤']
+
+- id: functional-wrinkle
+  category: FUNCTIONAL_CLAIM
+  level: NEEDS_EVIDENCE
+  patterns: ['주름 (개선|완화|제거|없애|감소)']
+  reason: 주름 개선은 기능성화장품으로 심사 · 보고된 제품만 쓸 수 있는 표현이에요.
+  basis: 화장품법 제13조 (기능성화장품 오인) — 기능성 심사 · 보고 필요
+  suggestions: [탄력 있는 피부, 촉촉한 피부 결]
+  examples:
+    hit: ['주름 개선 크림', '주름없애는']
+    miss: ['탄력 있는 피부 결']
+
+- id: functional-uv
+  category: FUNCTIONAL_CLAIM
+  level: NEEDS_EVIDENCE
+  patterns: ['자외선 (차단|방어)', 'SPF \d+', 'PA\+']
+  reason: 자외선 차단은 기능성화장품으로 심사 · 보고된 제품만 쓸 수 있는 표현이에요.
+  basis: 화장품법 제13조 (기능성화장품 오인) — 기능성 심사 · 보고 필요
+  suggestions: [햇살 아래 산뜻하게]
+  examples:
+    hit: ['자외선 차단 크림', 'SPF50 PA++++']
+    miss: ['햇살 좋은 날']
+
+- id: authority-expert
+  category: AUTHORITY_CLAIM
+  level: BANNED
+  patterns: ['(의사|전문의|피부과|약사|한의사|병원)(가|이|에서|들이)? (추천|개발|인증|보증|처방|사용|만든)', '병원 전용']
+  reason: 의사 · 병원이 추천하거나 보증한다는 표현은 쓸 수 없어요.
+  basis: 화장품 표시·광고 관리 지침 (2025 개정 금지 예시 · ‘00의사 추천’ · ‘병원 전용’)
+  suggestions: []
+  examples:
+    hit: ['피부과 전문의가 추천한', '병원 전용 앰플', '약사가 개발한']
+    miss: ['피부 전문 브랜드']
+
+- id: safety-no-side-effects
+  category: SAFETY_CLAIM
+  level: NEEDS_EVIDENCE
+  patterns: ['부작용 (없[가-힣]*|zero|제로|0)', '무자극', '자극 (없[가-힣]*|zero|제로|0)', '100% 안전']   # 없이 · 없는 처럼 낱말 끝까지
+  reason: 모든 사람에게 안전하다고 단정하는 표현이에요. 객관적 자료 없이는 쓰기 어려워요.
+  basis: 화장품법 시행규칙 별표5 2.사 (전체적으로 소비자가 잘못 인식할 우려)
+  suggestions: [피부 자극 테스트 완료, 순한 사용감]
+  examples:
+    hit: ['부작용 없이', '무자극 크림', '자극 제로']
+    miss: ['순한 사용감']
+
+- id: absolute-best
+  category: ABSOLUTE_CLAIM
+  level: NEEDS_EVIDENCE
+  patterns: ['최고', '최상', '최초', '유일', '완벽', '100% (효과|만족)', 'No\. 1', '넘버 원', '판매 1위']
+  reason: 가장 좋거나 유일하다고 단정하는 표현이에요. 객관적 근거가 있을 때만 쓸 수 있어요.
+  basis: 화장품법 시행규칙 별표5 2.사 (전체적으로 소비자가 잘못 인식할 우려)
+  suggestions: [만족스러운, 꼼꼼하게 만든]
+  examples:
+    hit: ['최고의 보습감', 'No.1 크림', '판매1위']
+    miss: ['만족스러운 보습감']
+
+- id: certification-natural
+  category: CERTIFICATION_CLAIM
+  level: NEEDS_EVIDENCE
+  patterns: ['(천연|유기농|오가닉) 화장품', '100% (천연|유기농|오가닉)']
+  reason: 천연 · 유기농 화장품이라고 하려면 식약처 인증을 받아야 해요.
+  basis: 화장품법 천연 · 유기농화장품 인증 제도
+  suggestions: [자연 유래 성분을 담은]
+  examples:
+    hit: ['천연 화장품', '100% 유기농']
+    miss: ['자연 유래 성분']
+
+- id: misleading-before-after
+  category: MISLEADING_CLAIM
+  level: NEEDS_EVIDENCE
+  patterns: ['사용 전 [·/와과&]? 후', '비포 애프터', 'before (&|and|/) after', '전후 (비교|사진)']
+  reason: 사용 전 · 후 비교는 효과를 과장해 보이게 할 수 있어 객관적 자료가 있어야 해요.
+  basis: 식약처 안내 (소비자 오인 · 전후 사진 강조)
+  suggestions: [꾸준히 쓰면 느껴지는 촉촉함]
+  examples:
+    hit: ['사용 전후 비교', '비포애프터', 'Before & After']
+    miss: ['사용 전에 흔들어 주세요']
+
+- id: misleading-clinical
+  category: MISLEADING_CLAIM
+  level: NEEDS_EVIDENCE
+  patterns: ['임상 (시험|실험)? (완료|입증|결과|테스트)', '체험단', '인체 적용 시험']
+  reason: 임상 · 인체적용시험 결과는 객관적 자료로 입증할 수 있을 때만 쓸 수 있어요.
+  basis: 화장품 표시·광고 관리 지침 (효능 입증 조건부 표현)
+  suggestions: []
+  examples:
+    hit: ['임상 완료', '체험단 후기', '인체적용시험 결과']
+    miss: ['사용 후기']
