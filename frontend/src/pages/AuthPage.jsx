@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { libraryApi } from '../api';
 import { useAuthStore } from '../store/authStore';
 import AuthForm from '../components/layout/AuthForm';
+import AuthTabs from '../components/layout/AuthTabs';
 import SocialLogin from '../components/layout/SocialLogin';
 import Icon from '../components/common/Icon';
 import { Logo } from '../components/common/Display';
@@ -92,8 +93,9 @@ export default function AuthPage({ mode }) {
       <main className="auth-panel">
         <div className="auth-panel__inner">
           <Logo height={34} />
-          <h1 className="auth-panel__title">{isSignup ? '회원가입' : '로그인'}</h1>
-          <p className="auth-panel__sub">{isSignup ? '계정을 만들고 바로 광고 컷을 만들어 보세요.' : '다시 오신 걸 환영해요.'}</p>
+          <AuthTabs mode={mode} linkState={location.state} />
+          <h1 className="auth-panel__title">{isSignup ? '1분이면 가입이 끝나요' : '다시 오신 걸 환영해요'}</h1>
+          <p className="auth-panel__sub">{isSignup ? '가입하고 바로 광고 컷을 만들어 보세요.' : '이메일이나 SNS 계정으로 로그인해 주세요.'}</p>
 
           {oauthError && (
             <p className="auth-alert" role="alert"><Icon name="alert" size={14} />{oauthError}</p>
@@ -102,13 +104,6 @@ export default function AuthPage({ mode }) {
           <AuthForm mode={mode} onSuccess={() => navigate(from, { replace: true })} />
           <div className="auth-divider"><span>{isSignup ? 'SNS 계정으로 시작하기' : '간편 로그인'}</span></div>
           <SocialLogin from={from} mode={mode} compact />
-
-          <p className="auth-switch">
-            {isSignup ? '이미 계정이 있나요? ' : '아직 계정이 없나요? '}
-            <Link to={isSignup ? '/login' : '/signup'} state={location.state}>
-              {isSignup ? '로그인' : '회원가입'}
-            </Link>
-          </p>
         </div>
       </main>
     </div>

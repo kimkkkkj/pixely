@@ -91,7 +91,7 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
       ))}
       {serverError && <p className="field-error" role="alert">{serverError}</p>}
       <Button type="submit" variant="primary" size="lg" block loading={submitting} className="auth-form__submit">
-        {mode === 'signup' ? '회원가입' : '로그인'}
+        {mode === 'signup' ? '가입하고 시작하기' : '로그인'}
       </Button>
     </form>
   );

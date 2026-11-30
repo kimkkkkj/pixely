@@ -33,7 +33,7 @@ function Pin({ image, selected, onSelect, onDelete }) {
           <img src={image.imageUrl} alt="" loading="lazy" draggable="false" width={image.width || undefined} height={image.height || undefined} />
           <span className="pin__overlay" aria-hidden="true" />
           <span className="pin__cta" aria-hidden="true">
-            {selected ? <><Icon name="check" size={16} strokeWidth={2.5} /> 선택됨</> : <><Icon name="plus" size={16} /> 선택</>}
+            {selected ? <><Icon name="check" size={16} strokeWidth={2} /> 선택됨</> : <><Icon name="plus" size={16} /> 선택</>}
           </span>
           {image.mine && <span className="pin__mine" aria-hidden="true">내 이미지</span>}
         </span>
@@ -111,7 +111,7 @@ export default function AssetFeed() {
   };
 
   return (
-    <section className="feed" aria-labelledby="feed-title" id="studio-assets">
+    <section className="feed" aria-labelledby="feed-title" id="studio-assets" data-tour="assets">
       <div className="feed__head">
         <p className="page-eyebrow" aria-hidden="true">STUDIO</p>
         <h1 className="page-title">광고 컷 만들기</h1>
@@ -119,7 +119,7 @@ export default function AssetFeed() {
       </div>
       <h2 id="feed-title" className="sr-only">에셋</h2>
       <div className="feed__bar">
-        <div data-tour="tabs"><Tabs options={TABS} value={tab} onChange={setTab} label="이미지 종류" idPrefix="lib-tab" /></div>
+        <Tabs options={TABS} value={tab} onChange={setTab} label="이미지 종류" idPrefix="lib-tab" />
         <div className="search feed__search">
           <Icon name="search" size={18} />
           <input
@@ -133,7 +133,7 @@ export default function AssetFeed() {
         </div>
         {/* 눈에 덜 띄게: 작은 원형 아이콘 버튼 */}
         <Tooltip text="Upload · 내 이미지 올리기" placement="bottom">
-          <Button variant="secondary" iconOnly icon="upload" onClick={openUpload} aria-label="내 이미지 업로드" data-tour="upload" />
+          <Button variant="secondary" iconOnly icon="upload" onClick={openUpload} aria-label="내 이미지 업로드" />
         </Tooltip>
       </div>
       <p className="feed__meta num" aria-live="polite">
@@ -152,7 +152,7 @@ export default function AssetFeed() {
             action={!q && <Button variant="primary" icon="upload" onClick={openUpload}>업로드</Button>}
           />
         ) : (
-          <div className="masonry" data-tour="grid">
+          <div className="masonry">
             {lib.items.map((image) => (
               <Pin key={image.id} image={image} selected={selectedId === image.id} onSelect={handleSelect} onDelete={handleDelete} />
             ))}

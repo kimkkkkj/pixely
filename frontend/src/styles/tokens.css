@@ -52,11 +52,6 @@
   --bg-primary-hover: linear-gradient(180deg, #3A3A3E 0%, #1E1E20 100%);
   --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.22);
   --shadow-generate: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px rgba(0, 0, 0, 0.24);
-  /* 생성하기 무지개 (블루 → 보라 → 핑크 → 오렌지 → 민트) */
-  --rainbow-1: #4F8BFF;
-  --rainbow-2: #B36BFF;
-  --rainbow-3: #FF7A9C;
-  --rainbow: conic-gradient(from var(--gen-angle, 0deg), #4F8BFF, #9B6BFF, #FF6FB5, #FFB14E, #4FD1A5, #4F8BFF);
   --color-brand: var(--color-primary);
   --color-brand-subtle: var(--color-primary-subtle);
 
@@ -65,8 +60,7 @@
   --color-ink-hover: #2A2A2A;
   --color-on-ink-fill: rgba(255, 255, 255, 0.12);   /* 검정 위의 아이콘 바탕 */
   --color-on-ink-line: rgba(255, 255, 255, 0.16);
-  --sheen: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.16) 50%, transparent 70%);   /* 버튼 위를 지나가는 빛 */
-  --pattern-dots: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1.2px);   /* 빈 미리보기 바탕 점 */
+  --color-tour-muted: rgba(255, 255, 255, 0.55);   /* 어두운 가이드 카드 위의 흐린 글자 */
 
   /* ---------- 소셜 로그인 (각 사 버튼 가이드 색상) ---------- */
   --kakao-bg: #FEE500;

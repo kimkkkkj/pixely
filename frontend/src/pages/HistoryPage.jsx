@@ -99,7 +99,7 @@ function Closeup({ item, onClose }) {
 
           <div className="closeup__foot">
             <Button variant="secondary" size="lg" block icon="edit" disabled={!canEdit} onClick={() => navigate(`/studio?generation=${item.id}`)}>
-              Open in Studio
+              스튜디오에서 열기
             </Button>
             {!canEdit && <p className="u-small u-muted u-center">사용한 이미지가 삭제되어 열 수 없어요</p>}
           </div>
