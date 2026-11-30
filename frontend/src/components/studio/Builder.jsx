@@ -69,7 +69,7 @@ function Slot({ type, image, onEmptyClick }) {
   );
 }
 
-function Preview({ generation, onRetry }) {
+function Preview({ generation, onRetry, product, model }) {
   const status = generation?.status;
   if (status === 'PENDING' || status === 'PROCESSING') {
     return (
@@ -92,10 +92,36 @@ function Preview({ generation, onRetry }) {
       </div>
     );
   }
+  // 결과가 없을 때: 고른 상품 · 모델 카드 두 장과 진행 단계 (빈 흰 상자 대신)
+  const ready = !!product && !!model;
+  const steps = [
+    { label: '상품 고르기', done: !!product },
+    { label: '모델 고르기', done: !!model },
+    { label: '생성하기', done: false },
+  ];
+  const current = steps.findIndex((s) => !s.done);
   return (
     <div className="preview preview--empty">
-      <Icon name="image" size={28} />
-      <p>상품과 모델을 고르고<br />이미지를 생성해 보세요</p>
+      <div className="stage">
+        <div className="stage__pair" aria-hidden="true">
+          <span className={`stage__card stage__card--product ${product ? 'is-filled product-shot' : ''}`}>
+            {product ? <img src={product.imageUrl} alt="" /> : <Icon name="box" size={20} />}
+          </span>
+          <span className={`stage__card stage__card--model ${model ? 'is-filled' : ''}`}>
+            {model ? <img src={model.imageUrl} alt="" /> : <Icon name="user" size={20} />}
+          </span>
+        </div>
+        <p className="stage__title">{ready ? '준비됐어요' : '여기에 광고 컷이 나타나요'}</p>
+        <p className="stage__desc">{ready ? '오른쪽 아래 생성하기를 눌러 주세요' : '왼쪽에서 상품과 모델을 하나씩 골라 주세요'}</p>
+        <ol className="stage__steps">
+          {steps.map((s, i) => (
+            <li key={s.label} className={s.done ? 'is-done' : i === current ? 'is-now' : ''}>
+              <span className="stage__dot" aria-hidden="true">{s.done ? <Icon name="check" size={9} /> : i + 1}</span>
+              {s.label}
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }
@@ -116,7 +142,7 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
     <aside className="builder" aria-labelledby="builder-title" id="studio-builder">
       {/* 미리보기 + 결과 버튼은 고정 (아래 입력 영역만 스크롤) */}
       <div className="builder__top" data-tour="result">
-        <Preview generation={generation} onRetry={onRetry} />
+        <Preview generation={generation} onRetry={onRetry} product={product} model={model} />
 
         <div className="builder__result-bar">
           {generation?.status ? (
@@ -214,18 +240,19 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
             variant="primary"
             size="lg"
             block
-            className="builder__generate"
-            icon="sparkles"
+            className={`builder__generate ${ready ? 'is-ready' : ''}`}
             onClick={onGenerate}
             loading={generating}
             disabled={generating || !ready}
             aria-describedby={`${id}-hint`}
           >
-            {generating ? '생성 중…' : '생성하기'}
+            {!generating && <span className="gen__icon" aria-hidden="true"><Icon name="sparkles" size={15} /></span>}
+            <span className="gen__label">{generating ? '생성 중…' : '생성하기'}</span>
+            {!generating && <span className="gen__kbd" aria-hidden="true">Ctrl ↵</span>}
           </Button>
         </Tooltip>
         <p className="builder__hint" id={`${id}-hint`}>
-          {ready ? <><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로도 생성할 수 있어요</> : reason}
+          {generating ? '보통 몇 초 걸려요' : ready ? '광고 컷 1장을 만들어요' : reason}
         </p>
       </div>
     </aside>

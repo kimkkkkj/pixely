@@ -99,7 +99,29 @@
   border-radius: var(--radius-md); background: var(--color-inset); overflow: hidden;
 }
 .preview__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.preview--empty { gap: var(--space-2); align-content: center; color: var(--color-text-label); text-align: center; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+/* 결과 없음: 점 무늬 바탕 + 상품 · 모델 카드 두 장 + 진행 단계 */
+.builder .preview--empty { background: var(--pattern-dots), var(--bg-tile); background-size: 16px 16px, auto; box-shadow: var(--ring-hairline); }
+.stage { display: grid; justify-items: center; padding: var(--space-6); text-align: center; }
+.stage__pair { position: relative; width: 168px; height: 128px; margin-bottom: var(--space-5); }
+.stage__card {
+  position: absolute; top: 0; display: grid; place-items: center; width: 92px; height: 122px; overflow: hidden;
+  border-radius: var(--radius-md); background: var(--color-panel); color: var(--color-text-label); box-shadow: var(--shadow-raised);
+  transition: transform var(--dur-base) var(--ease);
+}
+.stage__card--product { left: 0; transform: rotate(-7deg); }
+.stage__card--model { right: 0; top: 6px; transform: rotate(6deg); }
+.stage__card:not(.is-filled) { box-shadow: var(--shadow-card); background: var(--color-glass); }
+.stage__card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage__card.product-shot img { object-fit: contain; padding: var(--space-2); }
+.stage__title { font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--color-text); letter-spacing: var(--ls-tight); }
+.stage__desc { margin-top: 2px; font-size: var(--fs-xs); color: var(--color-text-secondary); }
+.stage__steps { display: flex; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 4px; list-style: none; border-radius: var(--radius-pill); background: var(--color-glass); box-shadow: var(--shadow-card); }
+.stage__steps li { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 var(--space-3) 0 6px; border-radius: var(--radius-pill); font-size: var(--fs-2xs); font-weight: var(--fw-semibold); color: var(--color-text-label); white-space: nowrap; }
+.stage__dot { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--color-fill); font-size: 10px; font-weight: var(--fw-bold); }
+.stage__steps li.is-done { color: var(--color-text-secondary); }
+.stage__steps li.is-done .stage__dot { background: var(--color-success); color: var(--color-text-on-primary); }
+.stage__steps li.is-now { background: var(--color-ink); color: var(--color-text-on-primary); }
+.stage__steps li.is-now .stage__dot { background: var(--color-on-ink-fill); color: var(--color-text-on-primary); }
 .preview--busy { background: var(--color-fill); }
 .badge--idle .badge__dot { background: var(--color-border-strong); }
 
@@ -138,8 +160,29 @@
 .slot--empty:hover .slot__icon { background: var(--color-ink); color: var(--color-text-on-primary); }
 
 /* Generate: 화면에서 가장 눈에 띄는 버튼 */
-.builder__generate.btn { height: 58px; border-radius: var(--radius-lg); font-size: var(--fs-lg); font-weight: var(--fw-bold); box-shadow: var(--shadow-generate); }
-.builder__generate.btn:disabled { box-shadow: none; }
+/* 생성하기: [아이콘 원] 생성하기 ····· [Ctrl ↵]
+   준비 전에는 흰 버튼(차분하게), 준비되면 검정 + 지나가는 빛 */
+.builder__generate.btn {
+  position: relative; overflow: hidden; justify-content: flex-start; gap: var(--space-3);
+  height: 60px; padding: 0 var(--space-3) 0 10px; border-radius: var(--radius-lg);
+  font-size: var(--fs-md); font-weight: var(--fw-bold); letter-spacing: var(--ls-tight);
+}
+.gen__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--color-on-ink-fill); }
+.gen__label { flex: 1; text-align: left; }
+.gen__kbd { padding: 4px 8px; border-radius: 8px; background: var(--color-on-ink-fill); font-size: var(--fs-2xs); font-weight: var(--fw-semibold); color: var(--color-text-on-image-muted); }
+.builder__generate.btn.is-ready { box-shadow: var(--shadow-generate); }
+.builder__generate.btn.is-ready::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%); pointer-events: none;
+  background: var(--sheen); transition: transform 700ms var(--ease);
+}
+.builder__generate.btn.is-ready:hover::after { transform: translateX(100%); }
+.builder__generate.btn:disabled:not([aria-busy]) {
+  background: var(--color-panel); color: var(--color-text-label); box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.builder__generate.btn:disabled:not([aria-busy]) .gen__icon { background: var(--color-fill); color: var(--color-text-label); }
+.builder__generate.btn:disabled:not([aria-busy]) .gen__kbd { background: var(--color-fill); color: var(--color-text-label); }
+.builder__generate.btn[aria-busy] { justify-content: center; background: var(--bg-primary); color: var(--color-text-on-primary); }
+@media (prefers-reduced-motion: reduce) { .builder__generate.btn.is-ready::after { display: none; } }
 
 /* ---------- ③ Prompt: 입력 카드 (제목 · 입력 · 글자 수/지우기) ---------- */
 .composer {

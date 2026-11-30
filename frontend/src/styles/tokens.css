@@ -59,6 +59,8 @@
   --color-ink: #111111;
   --color-ink-hover: #2A2A2A;
   --color-on-ink-fill: rgba(255, 255, 255, 0.12);   /* 검정 위의 아이콘 바탕 */
+  --sheen: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.16) 50%, transparent 70%);   /* 버튼 위를 지나가는 빛 */
+  --pattern-dots: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1.2px);   /* 빈 미리보기 바탕 점 */
 
   /* ---------- 소셜 로그인 (각 사 버튼 가이드 색상) ---------- */
   --kakao-bg: #FEE500;
