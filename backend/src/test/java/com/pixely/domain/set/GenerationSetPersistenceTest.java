@@ -10,15 +10,22 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** 세트 · 컷이 실제 테이블에 저장되고 조회되는지 (test 프로필 H2) */
+/**
+ * 세트 · 컷이 실제 테이블에 저장되고 조회되는지.
+ * 별도 메모리 DB 를 쓴다 — 공용 test DB 를 쓰면 이 테스트가 테이블을 새로 만들면서
+ * 다른 통합 테스트가 넣어 둔 샘플 이미지를 지워 버린다.
+ */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@TestPropertySource(properties = "spring.datasource.url="
+        + "jdbc:h2:mem:set-persistence;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1")
 class GenerationSetPersistenceTest {
 
     @Autowired GenerationSetRepository sets;

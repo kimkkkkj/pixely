@@ -79,7 +79,8 @@ public class GenerationService {
         return g;
     }
 
-    private LibraryImage requireVisible(Long imageId, ImageType type, UserPrincipal user) {
+    /** 이 사용자가 쓸 수 있는(공용 샘플이거나 본인 것) 해당 종류의 이미지인지 확인 — 세트 생성에서도 사용 */
+    public LibraryImage requireVisible(Long imageId, ImageType type, UserPrincipal user) {
         LibraryImage image = libraryRepository.findById(imageId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "선택한 이미지를 찾을 수 없습니다."));
         if (image.getType() != type) {
