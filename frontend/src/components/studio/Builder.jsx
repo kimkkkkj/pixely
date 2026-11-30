@@ -24,39 +24,63 @@ function PickRow({ type, image, onPick, note, warn }) {
           {ko}
           {note && <span className={`pick__note ${warn ? 'is-warn' : ''}`}> · {note}</span>}
         </span>
-        <span className={`pick__value ${image ? '' : 'is-empty'}`}>{image ? image.title : `${ko}을 골라 주세요`}</span>
+        <span className={`pick__value ${image ? '' : 'is-empty'}`}>{image ? image.title : '아직 고르지 않았어요'}</span>
       </span>
-      <span className={`pick__btn ${image ? '' : 'is-primary'}`} aria-hidden="true">{image ? '변경' : '선택'}</span>
+      <span className={`pick__btn ${image ? '' : 'is-primary'}`} aria-hidden="true">{image ? '변경' : '고르기'}</span>
     </button>
   );
 }
 
-/** 만들 컷 고르기: 칩 한 줄 + 아래 회색 안내 두 줄 */
+/** 만들 컷 고르기: 체크박스 2 × 2 (진짜 체크박스는 숨기고 네모 상자를 그린다). 모델이 없는데 고른 모델 컷은 빨강 */
 function ShotPicker({ selected, onToggle, missingModel }) {
   return (
     <>
-      <div className="shot-chips" role="group" aria-label="만들 컷">
+      <div className="shot-checks" role="group" aria-label="만들 컷">
         {SHOTS.map((s) => {
           const on = selected.includes(s.key);
           const warn = on && s.needsModel && missingModel;
           return (
-            <button
-              key={s.key}
-              type="button"
-              className={`shot-chip ${on ? 'is-on' : ''} ${warn ? 'is-warn' : ''}`}
-              aria-pressed={on}
-              title={`${s.label} · ${sizeText(s)}`}
-              onClick={() => onToggle(s.key)}
-            >
-              {on && <Icon name="check" size={14} strokeWidth={2.2} />}
-              {s.label}
-            </button>
+            <label key={s.key} className={`shot-check ${on ? 'is-on' : ''} ${warn ? 'is-warn' : ''}`} title={sizeText(s)}>
+              <input type="checkbox" className="shot-check__input" checked={on} onChange={() => onToggle(s.key)} />
+              <span className="shot-check__box" aria-hidden="true">{on && <Icon name="check" size={13} strokeWidth={2.6} />}</span>
+              <span className="shot-check__name">{s.label}</span>
+              <span className="shot-check__ratio num">{s.ratio}</span>
+            </label>
           );
         })}
       </div>
-      <p className="shot-chips__note">썸네일 · 텍스처는 1:1, 연출컷 · 사용법은 3:4로 만들어요</p>
-      <p className={`shot-chips__note ${missingModel ? 'is-warn' : ''}`}>연출컷 · 사용법은 모델이 필요해요</p>
+      {missingModel && <p className="shot-chips__warn">연출컷 · 사용법은 모델이 필요해요</p>}
     </>
+  );
+}
+
+/**
+ * 만들기 전: 빈 칸 대신 고른 모델 · 상품 사진을 크게 겹쳐 보여 준다.
+ * 상품이 없거나 고른 컷이 없으면 안내 한 줄만.
+ */
+function PreviewStage({ product, model, shots }) {
+  if (!product || !shots.length) {
+    return (
+      <div className="canvas">
+        <div className="canvas__msg">
+          <p className="canvas__title">만든 광고 컷이 여기에 보여요</p>
+          <p className="canvas__sub">{!product ? '왼쪽에서 상품을 골라 주세요' : '오른쪽에서 만들 컷을 골라 주세요'}</p>
+        </div>
+      </div>
+    );
+  }
+  const showModel = !!model && shots.some((k) => SHOT_BY_KEY[k].needsModel);
+  return (
+    <div className="canvas preview-stage">
+      <div className={`preview-stage__photos ${showModel ? 'has-model' : ''}`}>
+        {showModel && <span className="preview-stage__model"><img src={model.imageUrl} alt="" /></span>}
+        <span className="preview-stage__product"><img src={product.imageUrl} alt="" /></span>
+      </div>
+      <div className="preview-stage__cap">
+        <p className="canvas__title">{showModel ? '이 조합으로' : '이 상품으로'} 광고 컷 {shots.length}장을 만들어요</p>
+        <p className="canvas__sub">{shots.map((k) => SHOT_BY_KEY[k].label).join(' · ')}</p>
+      </div>
+    </div>
   );
 }
 
@@ -132,16 +156,16 @@ export default function Builder({ set, submitting, onPick, onGenerate, onRetry, 
         : null;
   const ready = !reason;
 
-  // 왼쪽: 세트가 있으면 그 세트의 컷, 없으면 고른 컷 자리
+  // 왼쪽: 세트가 있으면 그 세트의 컷, 보내는 중이면 고른 컷 자리 (그 전에는 미리보기)
   const boardKeys = set ? set.shots.map((s) => s.shotType) : shots;
 
   return (
     <aside className="builder" aria-labelledby="builder-title" id="studio-builder">
       <section className="builder__result" data-tour="result" aria-label="결과">
-        {boardKeys.length ? (
+        {set || submitting ? (
           <ShotBoard
             shotKeys={boardKeys}
-            items={set?.shots}
+            items={set ? set.shots : shots.map((k) => ({ shotType: k, status: 'PENDING' }))}
             onRetry={onRetry}
             retrying={retrying}
             onShare={onShare}
@@ -149,13 +173,7 @@ export default function Builder({ set, submitting, onPick, onGenerate, onRetry, 
             className="builder__board"
           />
         ) : (
-          <div className="canvas">
-            <div className="canvas__msg">
-              <span className="canvas__icon" aria-hidden="true"><Icon name="image" size={24} /></span>
-              <p className="canvas__title">만든 광고 컷이 여기에 보여요</p>
-              <p className="canvas__sub">오른쪽에서 만들 컷을 골라 주세요</p>
-            </div>
-          </div>
+          <PreviewStage product={product} model={model} shots={shots} />
         )}
         <ResultBar set={set} busy={busy} onRetry={onRetry} retrying={retrying} onDownload={onDownload} downloading={downloading} />
       </section>
@@ -169,14 +187,13 @@ export default function Builder({ set, submitting, onPick, onGenerate, onRetry, 
             type={IMAGE_TYPES.MODEL}
             image={model}
             onPick={onPick}
-            note={missingModel ? '연출컷 · 사용법에 필요' : '연출컷 · 사용법에만 필요'}
-            warn={missingModel}
+            note="연출컷 · 사용법에만 필요"
           />
         </div>
 
         <div className="field">
-          <p className="field__label">만들 컷 <span>{shots.length}개 선택</span></p>
-          <ShotPicker selected={shots} onToggle={toggleShot} missingModel={missingModel} />
+          <p className="field__label">만들 컷</p>
+          <ShotPicker selected={shots} onToggle={toggleShot} missingModel={missingModel && !!product} />
         </div>
 
         <div className="field">
