@@ -75,7 +75,7 @@ function Closeup({ item, onClose }) {
           <div className="closeup__actions">
             <Button variant="secondary" iconOnly icon="external" aria-label="원본 새 탭에서 보기" disabled={!done} onClick={() => window.open(item.resultUrl, '_blank', 'noopener')} />
             <div className="u-spacer" />
-            <Button variant="dark" icon="download" disabled={!done} loading={downloading} onClick={download}>Download</Button>
+            <Button variant="dark" icon="download" disabled={!done} loading={downloading} onClick={download}>다운로드</Button>
           </div>
           <h2 className="closeup__title">{item.prompt || '요청사항 없이 만든 컷'}</h2>
           <p className="closeup__date num">{formatDateTime(item.createdAt)} · #{item.id}</p>

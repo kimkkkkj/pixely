@@ -72,7 +72,7 @@ export default function SharePage() {
               </div>
               {data.prompt && <blockquote className="share__prompt">{data.prompt}</blockquote>}
               <div className="u-stack-2">
-                <Button variant="dark" icon="download" block onClick={download}>Download</Button>
+                <Button variant="dark" icon="download" block onClick={download}>다운로드</Button>
                 <Button icon="sparkles" block onClick={() => navigate('/studio')}>Try Pixely</Button>
               </div>
             </div>

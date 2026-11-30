@@ -112,11 +112,6 @@
 .slot__media { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; background: var(--bg-tile); }
 .slot__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .slot__media--product img { object-fit: contain; padding: var(--space-3); }
-.slot__num {
-  position: absolute; left: var(--space-2); top: var(--space-2); z-index: 1; display: grid; place-items: center;
-  width: 24px; height: 24px; border-radius: 50%; background: var(--color-ink); color: var(--color-text-on-primary);
-  font-size: var(--fs-2xs); font-weight: var(--fw-bold);
-}
 .slot__cap { display: grid; gap: 1px; min-width: 0; padding: var(--space-2) var(--space-3) var(--space-3); }
 .slot__label { font-size: var(--fs-2xs); font-weight: var(--fw-bold); color: var(--color-text-label); line-height: 16px; }
 .slot__name { min-width: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -125,23 +120,22 @@
   width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--color-glass); color: var(--color-text); box-shadow: var(--shadow-card);
 }
 .slot__remove:hover { background: var(--color-panel); }
-/* 빈 카드: 점선 상자 */
+/* 빈 카드: 옅은 타일 + 가운데 아이콘 원 (점선 · 번호 · '+' 없음) */
 .slot--empty { background: transparent; box-shadow: none; cursor: pointer; }
 .slot--empty .slot__media {
-  background: var(--color-panel); border: 2px dashed var(--color-border-dashed); border-radius: var(--radius-lg);
-  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  align-content: center; gap: var(--space-2); border-radius: var(--radius-lg);
+  background: var(--bg-tile); box-shadow: inset 0 0 0 1px var(--color-border);
+  transition: box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
-.slot--empty .slot__num { background: var(--color-fill-active); color: var(--color-text-secondary); }
-.slot__pick { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text-secondary); }
+.slot__icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--color-panel); color: var(--color-text-secondary); box-shadow: var(--shadow-raised);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.slot__pick { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text-secondary); }
 .slot--empty .slot__name { color: var(--color-text-label); font-weight: var(--fw-medium); font-size: var(--fs-xs); }
-.slot--empty:hover .slot__media { border-color: var(--color-text-label); background: var(--color-inset); }
-/* 가운데 '+': 가로폭 기준 2:1 상자의 가운데 = 두 정사각 이미지의 세로 가운데 */
-.slots__plus { position: absolute; left: 0; right: 0; top: 0; z-index: 2; aspect-ratio: 2 / 1; display: grid; place-items: center; pointer-events: none; }
-.slots__plus span {
-  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-  background: var(--color-ink); color: var(--color-text-on-primary); font-size: 18px; font-weight: var(--fw-bold); line-height: 1;
-  box-shadow: 0 0 0 4px var(--color-panel);
-}
+.slot--empty:hover .slot__media { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.slot--empty:hover .slot__icon { background: var(--color-ink); color: var(--color-text-on-primary); }
 
 /* Generate: 화면에서 가장 눈에 띄는 버튼 */
 .builder__generate.btn { height: 58px; border-radius: var(--radius-lg); font-size: var(--fs-lg); font-weight: var(--fw-bold); box-shadow: var(--shadow-generate); }

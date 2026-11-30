@@ -1,7 +1,6 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { selectIsAdmin, useAuthStore } from '../../store/authStore';
 import { toast, useUiStore } from '../../store/uiStore';
-import Button from '../common/Button';
 import Dropdown from '../common/Dropdown';
 import Icon from '../common/Icon';
 import { Logo } from '../common/Display';
@@ -61,7 +60,7 @@ export default function TopNav() {
 
       <div className="topnav__icons">
         <button type="button" className={`topnav__icon ${tourOpen ? 'active' : ''}`} aria-label="사용법 둘러보기" aria-pressed={tourOpen} onClick={startGuide} data-tour-toggle>
-          <Icon name="compass" size={14} /><span>Guide</span>
+          <Icon name="compass" size={14} /><span>가이드</span>
         </button>
         <button type="button" className={`topnav__icon ${faqOpen ? 'active' : ''}`} aria-label="자주 묻는 질문" aria-pressed={faqOpen} aria-expanded={faqOpen} onClick={toggleFaq} data-faq-toggle>
           <Icon name="help" size={14} /><span>FAQ</span>
@@ -92,7 +91,7 @@ export default function TopNav() {
             { divider: true },
             { label: 'History', icon: 'history', onSelect: () => navigate('/history') },
             ...(isAdmin ? [{ label: 'Admin', icon: 'shield', onSelect: () => navigate('/admin') }] : []),
-            { label: 'Guide', icon: 'compass', onSelect: startGuide },
+            { label: '가이드', icon: 'compass', onSelect: startGuide },
             { label: 'FAQ', icon: 'help', onSelect: toggleFaq },
             { divider: true },
             { label: 'Log out', icon: 'logout', onSelect: handleLogout },
@@ -100,8 +99,12 @@ export default function TopNav() {
         />
       ) : (
         <div className="topnav__auth">
-          <button type="button" className="topnav__login" onClick={() => navigate('/login', { state: { from: location.pathname } })}>Log in</button>
-          <Button variant="dark" size="sm" className="topnav__signup" onClick={() => navigate('/signup', { state: { from: location.pathname } })}>Sign up</Button>
+          {/* 하나의 캡슐 안에 로그인(글자) · 회원가입(검정 알약) */}
+          <button type="button" className="topnav__login" onClick={() => navigate('/login', { state: { from: location.pathname } })}>로그인</button>
+          <button type="button" className="topnav__signup" onClick={() => navigate('/signup', { state: { from: location.pathname } })}>
+            회원가입
+            <span className="topnav__signup-dot" aria-hidden="true" />
+          </button>
         </div>
       )}
       </div>

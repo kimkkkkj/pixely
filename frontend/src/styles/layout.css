@@ -64,14 +64,22 @@
 }
 .topnav__icon:hover { background: var(--color-fill); color: var(--color-text); }
 .topnav__icon.active { background: var(--color-ink); color: var(--color-text-on-primary); }
-/* 로그아웃 상태: Log in (글자) · Sign up (검정 알약) */
-.topnav__auth { display: flex; align-items: center; gap: var(--space-1); margin-left: var(--space-2); padding-left: var(--space-3); border-left: 1px solid var(--color-border); }
-.topnav__login {
-  height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent;
-  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text); cursor: pointer;
+/* 로그아웃 상태: 회색 캡슐 안에 로그인(글자) + 회원가입(검정 알약, 초록 점으로 시선) */
+.topnav__auth {
+  display: flex; align-items: center; gap: 2px; margin-left: var(--space-2); padding: 4px;
+  border-radius: var(--radius-pill); background: var(--color-fill); box-shadow: inset 0 0 0 1px var(--color-border);
 }
-.topnav__login:hover { background: var(--color-fill); }
-.topnav__signup.btn { height: 36px; padding: 0 var(--space-4); font-size: var(--fs-sm); }
+.topnav__login, .topnav__signup {
+  position: relative; display: inline-flex; align-items: center; gap: var(--space-2); height: 34px; padding: 0 var(--space-4);
+  border: 0; border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: var(--fw-semibold); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.topnav__login { background: transparent; color: var(--color-text-secondary); }
+.topnav__login:hover { background: var(--color-panel); color: var(--color-text); }
+.topnav__signup { background: var(--bg-primary); color: var(--color-text-on-primary); box-shadow: var(--shadow-primary); }
+.topnav__signup:hover { background: var(--bg-primary-hover); }
+.topnav__signup:active { transform: scale(0.97); }
+.topnav__signup-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-success); box-shadow: 0 0 0 3px var(--color-on-ink-fill); }
 
 /* 프로필: 둥근 사각 아바타 + 화살표 */
 .topnav__account {
@@ -101,7 +109,7 @@
   .topnav__icons { display: none; }
   .topnav__link { padding: 0 var(--space-3); }
   .topnav__link svg { display: none; }        /* 모바일: 글자만 */
-  .topnav__auth { border-left: 0; padding-left: 0; margin-left: 0; }
+  .topnav__auth { margin-left: 0; }
   .topnav__account { margin-left: 0; }
   .topnav__account > svg { display: none; }
   .topnav__login { display: none; }
