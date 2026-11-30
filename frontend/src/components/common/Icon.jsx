@@ -1,13 +1,13 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faArrowDownWideShort, faArrowRight, faArrowRightFromBracket, faArrowUpFromBracket, faArrowUpRightFromSquare, faBars,
+  faArrowDownWideShort, faArrowRight, faCamera, faCircleHalfStroke, faCloudSun, faEraser, faArrowRightFromBracket, faArrowUpFromBracket, faArrowUpRightFromSquare, faBars,
   faBookOpen, faBoxOpen, faCheck, faChevronDown, faChevronLeft, faChevronRight, faChevronUp, faCircleCheck,
   faCircleExclamation, faCircleInfo, faDownload, faExpand, faLayerGroup, faLock, faMagnifyingGlass,
   faMagnifyingGlassMinus, faMagnifyingGlassPlus, faPen, faPlus, faRotateRight, faShareNodes, faShieldHalved,
   faSliders, faSpinner, faTableCellsLarge, faTableColumns, faWandMagicSparkles, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import {
-  faClock, faCompass, faCopy, faImage, faCircleQuestion, faTrashCan, faUser,
+  faClock, faCompass, faCopy, faHand, faImage, faCircleQuestion, faTrashCan, faUser,
 } from '@fortawesome/free-regular-svg-icons';
 
 /** 아이콘 이름 → Font Awesome (solid 기본, 가벼워 보여야 하는 곳은 regular) */
@@ -42,6 +42,11 @@ const ICONS = {
   help: faCircleQuestion,
   book: faBookOpen,
   compass: faCompass,
+  contrast: faCircleHalfStroke,
+  hand: faHand,
+  cloudSun: faCloudSun,
+  camera: faCamera,
+  eraser: faEraser,
   plus: faPlus,
   wand: faWandMagicSparkles,
   edit: faPen,

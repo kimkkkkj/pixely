@@ -7,12 +7,20 @@ import Icon from '../common/Icon';
 import { ErrorState, Loader, StatusBadge, Tooltip } from '../common/Display';
 
 const MAX_PROMPT = 1000;
-const PROMPT_CHIPS = [
-  '주근깨를 모두 지우고 화면을 밝게 해줘',
-  '모델이 상품을 손에 들고 미소 짓는 느낌으로',
-  '따뜻한 햇살이 들어오는 감성적인 분위기',
-  '깔끔한 화이트 스튜디오 배경, 선명하게',
+/** 빠른 연출: 누르면 요청사항에 이어 붙고, 다시 누르면 빠진다 (여러 개 조합 가능) */
+const PRESETS = [
+  { icon: 'hand', title: '손에 들고', desc: '들고 미소 짓는 컷', text: '모델이 상품을 손에 들고 미소 짓는 느낌으로' },
+  { icon: 'contrast', title: '밝게 보정', desc: '화사한 피부 톤', text: '피부 잡티를 정리하고 화면을 밝게 해줘' },
+  { icon: 'cloudSun', title: '햇살 감성', desc: '따뜻한 오후 빛', text: '따뜻한 햇살이 들어오는 감성적인 분위기' },
+  { icon: 'camera', title: '화이트 스튜디오', desc: '깔끔 · 선명하게', text: '깔끔한 화이트 스튜디오 배경으로 선명하게' },
 ];
+const SEP = ', ';
+
+function togglePreset(prompt, text) {
+  const parts = prompt.split(SEP).map((p) => p.trim()).filter(Boolean);
+  const next = parts.includes(text) ? parts.filter((p) => p !== text) : [...parts, text];
+  return next.join(SEP);
+}
 // 화면 라벨은 영문, 문장 · 스크린리더용은 한국어
 const TYPE_LABEL = { [IMAGE_TYPES.PRODUCT]: 'Product', [IMAGE_TYPES.MODEL]: 'Model' };
 const TYPE_KO = { [IMAGE_TYPES.PRODUCT]: '상품', [IMAGE_TYPES.MODEL]: '모델' };
@@ -145,12 +153,15 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
           </div>
         </div>
 
-        <div className="builder__section">
-          <label className="builder__label" htmlFor={`${id}-prompt`}><span className="step" aria-hidden="true">3</span>Prompt</label>
-          <div className="prompt" data-tour="prompt">
+        <div className="builder__section" data-tour="prompt">
+          <div className="composer">
+            <div className="composer__head">
+              <label className="composer__title" htmlFor={`${id}-prompt`}><span className="step" aria-hidden="true">3</span>Prompt</label>
+              <span className="composer__sub">어떤 광고 컷을 원하세요?</span>
+            </div>
             <textarea
               id={`${id}-prompt`}
-              className="textarea prompt__input"
+              className="prompt__input composer__input"
               value={prompt}
               maxLength={MAX_PROMPT}
               onChange={(e) => setPrompt(e.target.value)}
@@ -160,17 +171,43 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
                   onGenerate();
                 }
               }}
-              placeholder="어떤 컷을 원하세요? 예) 모델이 상품을 들고 웃는 밝은 컷"
+              placeholder="분위기, 배경, 모델의 동작을 자유롭게 적어 주세요. 비워 두면 기본 연출로 만들어요."
               aria-describedby={`${id}-count`}
             />
-            <span id={`${id}-count`} className="prompt__count num">{prompt.length}/{MAX_PROMPT}</span>
-          </div>
-          <div className="prompt__chips" aria-label="예시 요청사항">
-            {PROMPT_CHIPS.map((chip) => (
-              <button key={chip} type="button" className="chip" onClick={() => setPrompt(chip)} title={chip}>
-                <span>{chip}</span>
+            <div className="composer__bar">
+              <span id={`${id}-count`} className="composer__count num" aria-label={`${prompt.length}자 / 최대 ${MAX_PROMPT}자`}>
+                <b>{prompt.length}</b> / {MAX_PROMPT}
+              </span>
+              <button type="button" className="composer__clear" onClick={() => setPrompt('')} disabled={!prompt} aria-label="요청사항 지우기">
+                <Icon name="eraser" size={12} />Clear
               </button>
-            ))}
+            </div>
+          </div>
+
+          <div className="presets" role="group" aria-label="빠른 연출 (여러 개 고를 수 있어요)">
+            <p className="presets__title">Quick styles <span>여러 개를 함께 고를 수 있어요</span></p>
+            <div className="presets__grid">
+              {PRESETS.map((p) => {
+                const on = prompt.split(SEP).map((x) => x.trim()).includes(p.text);
+                return (
+                  <button
+                    key={p.text}
+                    type="button"
+                    className={`preset ${on ? 'is-on' : ''}`}
+                    aria-pressed={on}
+                    title={p.text}
+                    onClick={() => setPrompt(togglePreset(prompt, p.text).slice(0, MAX_PROMPT))}
+                  >
+                    <span className="preset__icon"><Icon name={p.icon} size={14} /></span>
+                    <span className="preset__text">
+                      <span className="preset__title">{p.title}</span>
+                      <span className="preset__desc">{p.desc}</span>
+                    </span>
+                    <span className="preset__check" aria-hidden="true"><Icon name="check" size={9} /></span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
