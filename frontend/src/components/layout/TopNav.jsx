@@ -33,9 +33,9 @@ export default function TopNav() {
 
   // 화면 표기는 영문 + 아이콘, 스크린리더에는 한국어 이름
   const links = [
-    { to: '/studio', label: 'Studio', ko: '스튜디오', icon: 'grid' },
-    user && { to: '/history', label: 'History', ko: '내 기록', icon: 'history' },
-    isAdmin && { to: '/admin', label: 'Admin', ko: '관리자', icon: 'shield' },
+    { to: '/studio', label: '스튜디오', ko: '스튜디오', icon: 'grid' },
+    user && { to: '/history', label: '내 기록', ko: '내 기록', icon: 'history' },
+    isAdmin && { to: '/admin', label: '관리자', ko: '관리자', icon: 'shield' },
   ].filter(Boolean);
 
   return (
@@ -89,12 +89,12 @@ export default function TopNav() {
               ),
             },
             { divider: true },
-            { label: 'History', icon: 'history', onSelect: () => navigate('/history') },
-            ...(isAdmin ? [{ label: 'Admin', icon: 'shield', onSelect: () => navigate('/admin') }] : []),
+            { label: '내 기록', icon: 'history', onSelect: () => navigate('/history') },
+            ...(isAdmin ? [{ label: '관리자', icon: 'shield', onSelect: () => navigate('/admin') }] : []),
             { label: '가이드', icon: 'compass', onSelect: startGuide },
             { label: 'FAQ', icon: 'help', onSelect: toggleFaq },
             { divider: true },
-            { label: 'Log out', icon: 'logout', onSelect: handleLogout },
+            { label: '로그아웃', icon: 'logout', onSelect: handleLogout },
           ]}
         />
       ) : (

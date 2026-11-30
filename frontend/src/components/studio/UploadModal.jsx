@@ -7,8 +7,8 @@ import { SegmentedControl } from '../common/Display';
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX = 10 * 1024 * 1024;
 const TYPE_OPTIONS = [
-  { value: 'PRODUCT', label: 'Product', icon: 'box' },
-  { value: 'MODEL', label: 'Model', icon: 'user' },
+  { value: 'PRODUCT', label: '상품', icon: 'box' },
+  { value: 'MODEL', label: '모델', icon: 'user' },
 ];
 
 /** 내 이미지 / 공용 샘플 업로드 공용 모달 */
@@ -78,8 +78,8 @@ export default function UploadModal({ open, onClose, defaultType = 'PRODUCT', on
       description="jpg · png · webp, 10MB 이하. 긴 변 1600px로 자동 리사이즈됩니다."
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={submitting}>Cancel</Button>
-          <Button variant="primary" icon="upload" onClick={submit} loading={submitting}>Upload</Button>
+          <Button variant="ghost" onClick={onClose} disabled={submitting}>취소</Button>
+          <Button variant="primary" icon="upload" onClick={submit} loading={submitting}>업로드</Button>
         </>
       }
     >
@@ -117,11 +117,11 @@ export default function UploadModal({ open, onClose, defaultType = 'PRODUCT', on
         <input ref={inputRef} type="file" accept={ACCEPT.join(',')} hidden onChange={(e) => pick(e.target.files?.[0])} />
 
         <div className="field">
-          <label className="field-label" htmlFor={`${id}-title`}>Name</label>
+          <label className="field-label" htmlFor={`${id}-title`}>이름</label>
           <input id={`${id}-title`} className="input" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="예: 봄 시즌 수분 크림" />
         </div>
         <div className="field">
-          <label className="field-label" htmlFor={`${id}-tags`}>Tags <span className="field-help">쉼표로 구분, 검색에 사용</span></label>
+          <label className="field-label" htmlFor={`${id}-tags`}>태그 <span className="field-help">쉼표로 구분, 검색에 사용</span></label>
           <input id={`${id}-tags`} className="input" value={tags} maxLength={300} onChange={(e) => setTags(e.target.value)} placeholder="스킨케어, 크림" />
         </div>
 

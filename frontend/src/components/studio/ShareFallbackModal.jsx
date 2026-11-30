@@ -11,8 +11,8 @@ export default function ShareFallbackModal({ url, onClose }) {
       description="아래 링크를 복사해서 공유하세요. 30일 동안 유효합니다."
       footer={
         <>
-          <Button variant="ghost" icon="external" onClick={() => window.open(url, '_blank', 'noopener')}>Open</Button>
-          <Button variant="primary" icon="check" onClick={onClose}>Done</Button>
+          <Button variant="ghost" icon="external" onClick={() => window.open(url, '_blank', 'noopener')}>열기</Button>
+          <Button variant="primary" icon="check" onClick={onClose}>완료</Button>
         </>
       }
     >

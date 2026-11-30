@@ -13,8 +13,8 @@ import '../styles/pages.css';
 
 const PAGE_SIZE = 20;
 const SORTS = [
-  { value: 'desc', label: 'Newest' },
-  { value: 'asc', label: 'Oldest' },
+  { value: 'desc', label: '최신순' },
+  { value: 'asc', label: '오래된순' },
 ];
 const SKELETON_HEIGHTS = [300, 240, 360, 280, 320, 260, 300, 220];
 
@@ -81,7 +81,7 @@ function Closeup({ item, onClose }) {
           <p className="closeup__date num">{formatDateTime(item.createdAt)} · #{item.id}</p>
           <StatusBadge status={item.status} pill>{STATUS_LABEL[item.status]}</StatusBadge>
 
-          <p className="closeup__label">Source images</p>
+          <p className="closeup__label">사용한 이미지</p>
           <div className="closeup__used">
             {[['Product', item.productImage], ['Model', item.modelImage]].map(([label, img]) => (
               <div key={label} className="closeup__used-item">
@@ -94,7 +94,7 @@ function Closeup({ item, onClose }) {
             ))}
           </div>
 
-          <p className="closeup__label">Engine</p>
+          <p className="closeup__label">엔진</p>
           <p className="closeup__value">{item.provider || '—'}</p>
 
           <div className="closeup__foot">
@@ -158,7 +158,8 @@ export default function HistoryPage() {
   return (
     <div className="page page--wide page--fill">
       <div className="history-head">
-        <h1 className="page-title">History</h1>
+        <p className="page-eyebrow" aria-hidden="true">HISTORY</p>
+        <h1 className="page-title">내 기록</h1>
         <p className="page-subtitle num">지금까지 만든 광고 이미지 {total.toLocaleString('ko-KR')}개</p>
       </div>
 
@@ -170,7 +171,7 @@ export default function HistoryPage() {
             icon="history"
             title="아직 만든 이미지가 없어요"
             description="스튜디오에서 첫 광고 이미지를 만들어 보세요."
-            action={<Button variant="primary" icon="grid" onClick={() => navigate('/studio')}>Go to Studio</Button>}
+            action={<Button variant="primary" icon="grid" onClick={() => navigate('/studio')}>스튜디오로 가기</Button>}
           />
         </div>
       ) : (
@@ -196,7 +197,7 @@ export default function HistoryPage() {
           )}
           {hasNext && !loading && (
             <div className="load-more">
-              <Button variant="secondary" icon="chevronDown" onClick={() => load(page + 1)}>Load more</Button>
+              <Button variant="secondary" icon="chevronDown" onClick={() => load(page + 1)}>더 보기</Button>
             </div>
           )}
         </>

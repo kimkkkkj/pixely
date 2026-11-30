@@ -5,11 +5,11 @@ import Button from '../common/Button';
 
 /** 스튜디오 화면의 영역을 차례로 비추는 사용법 투어 (data-tour 표시가 붙은 요소) */
 const STEPS = [
-  { target: 'tabs', title: 'Product · Model', text: '상품 이미지와 모델 이미지를 탭으로 바꿔 가며 볼 수 있어요.' },
+  { target: 'tabs', title: '상품 · 모델 탭', text: '상품 이미지와 모델 이미지를 탭으로 바꿔 가며 볼 수 있어요.' },
   { target: 'grid', title: '이미지 고르기', text: '상품 하나, 모델 하나를 눌러서 고르세요. 같은 이미지를 다시 누르면 선택이 풀려요.' },
   { target: 'upload', title: '내 사진 올리기', text: '내 상품 사진은 여기서 올려요. 배경이 투명한 PNG면 합성이 더 자연스러워요.' },
   { target: 'images', title: '상품 · 모델', text: '고른 상품은 왼쪽, 모델은 오른쪽 카드에 들어가요. X 로 빼고 다시 고를 수 있어요.' },
-  { target: 'prompt', title: '요청사항', text: '원하는 연출을 한국어로 적어 주세요. 아래 예시를 눌러도 돼요. 비워 둬도 괜찮아요.' },
+  { target: 'prompt', title: '요청사항', text: '원하는 분위기, 배경, 동작을 자유롭게 적어 주세요. 비워 둬도 괜찮아요.' },
   { target: 'generate', title: '생성하기', text: '두 이미지를 고르면 눌러서 만들어요. 요청사항 칸에서 Ctrl + Enter 로도 돼요.' },
   { target: 'result', title: '결과 · 다운로드', text: '결과가 여기에 나타나요. PNG로 내려받거나 공유 링크를 만들 수 있어요.' },
 ];
@@ -145,10 +145,10 @@ export default function GuideTour() {
         <p id="tour-title" className="tour__title">{step.title}</p>
         <p id="tour-text" className="tour__text">{step.text}</p>
         <div className="tour__actions">
-          <Button variant="ghost" size="sm" onClick={close}>Skip</Button>
+          <Button variant="ghost" size="sm" onClick={close}>건너뛰기</Button>
           <div className="u-spacer" />
-          {index > 0 && <Button variant="secondary" size="sm" onClick={prev}>Back</Button>}
-          <Button variant="primary" size="sm" onClick={next} data-autofocus>{last ? 'Done' : 'Next'}</Button>
+          {index > 0 && <Button variant="secondary" size="sm" onClick={prev}>이전</Button>}
+          <Button variant="primary" size="sm" onClick={next} data-autofocus>{last ? '완료' : '다음'}</Button>
         </div>
       </div>
     </div>,

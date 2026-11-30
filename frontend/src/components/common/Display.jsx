@@ -137,7 +137,7 @@ export function ErrorState({ title = '불러오지 못했어요', description, o
       {description && <p className="state__desc">{description}</p>}
       {onRetry && (
         <Button size="sm" variant="secondary" icon="refresh" onClick={onRetry}>
-          Retry
+          다시 시도
         </Button>
       )}
     </div>

@@ -12,8 +12,8 @@ import { EmptyState, ErrorState, Skeleton, Tabs, Tooltip } from '../common/Displ
 import UploadModal from './UploadModal';
 
 const TABS = [
-  { value: IMAGE_TYPES.PRODUCT, label: 'Product', icon: 'box' },
-  { value: IMAGE_TYPES.MODEL, label: 'Model', icon: 'user' },
+  { value: IMAGE_TYPES.PRODUCT, label: '상품', icon: 'box' },
+  { value: IMAGE_TYPES.MODEL, label: '모델', icon: 'user' },
 ];
 const SKELETON_HEIGHTS = [260, 200, 320, 240, 280, 220, 300, 190];
 
@@ -33,9 +33,9 @@ function Pin({ image, selected, onSelect, onDelete }) {
           <img src={image.imageUrl} alt="" loading="lazy" draggable="false" width={image.width || undefined} height={image.height || undefined} />
           <span className="pin__overlay" aria-hidden="true" />
           <span className="pin__cta" aria-hidden="true">
-            {selected ? <><Icon name="check" size={16} strokeWidth={2.5} /> Selected</> : <><Icon name="plus" size={16} /> Select</>}
+            {selected ? <><Icon name="check" size={16} strokeWidth={2.5} /> 선택됨</> : <><Icon name="plus" size={16} /> 선택</>}
           </span>
-          {image.mine && <span className="pin__mine" aria-hidden="true">Mine</span>}
+          {image.mine && <span className="pin__mine" aria-hidden="true">내 이미지</span>}
         </span>
         <span className="pin__title">{image.title}</span>
       </button>
@@ -73,7 +73,7 @@ export default function AssetFeed() {
 
   const handleDelete = useCallback(
     async (image) => {
-      const ok = await confirmDialog({ title: '이미지를 삭제할까요?', message: `"${image.title}" 이미지가 내 라이브러리에서 삭제됩니다.`, confirmText: 'Delete', danger: true });
+      const ok = await confirmDialog({ title: '이미지를 삭제할까요?', message: `"${image.title}" 이미지가 내 라이브러리에서 삭제됩니다.`, confirmText: '삭제', danger: true });
       if (!ok) return;
       try {
         await libraryApi.remove(image.id);
@@ -113,7 +113,8 @@ export default function AssetFeed() {
   return (
     <section className="feed" aria-labelledby="feed-title" id="studio-assets">
       <div className="feed__head">
-        <h1 className="page-title">Studio</h1>
+        <p className="page-eyebrow" aria-hidden="true">STUDIO</p>
+        <h1 className="page-title">광고 컷 만들기</h1>
         <p className="page-subtitle">상품과 모델을 고르고, 원하는 연출을 적으면 광고 컷을 만들어 드려요.</p>
       </div>
       <h2 id="feed-title" className="sr-only">에셋</h2>
@@ -148,7 +149,7 @@ export default function AssetFeed() {
             icon={q ? 'search' : 'image'}
             title={q ? '검색 결과가 없어요' : '아직 이미지가 없어요'}
             description={q ? '다른 키워드로 검색해 보세요.' : '내 이미지를 업로드해 보세요.'}
-            action={!q && <Button variant="primary" icon="upload" onClick={openUpload}>Upload</Button>}
+            action={!q && <Button variant="primary" icon="upload" onClick={openUpload}>업로드</Button>}
           />
         ) : (
           <div className="masonry" data-tour="grid">

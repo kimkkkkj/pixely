@@ -124,6 +124,8 @@
 .page--fill { flex: 1; display: flex; flex-direction: column; }
 .page-center { flex: 1; display: grid; place-items: center; padding-bottom: var(--header-h); }
 .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
+/* 페이지 위 작은 영문 라벨 (장식) */
+.page-eyebrow { margin-bottom: 4px; font-size: 11px; font-weight: var(--fw-bold); letter-spacing: 0.14em; color: var(--color-text-label); }
 .page-title { font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: var(--ls-tight); }
 .page-subtitle { margin-top: var(--space-1); font-size: var(--fs-sm); color: var(--color-text-secondary); }
 @media (max-width: 767px) { .page { padding: var(--space-4) var(--space-4) var(--space-12); } .page-title { font-size: var(--fs-lg); } }

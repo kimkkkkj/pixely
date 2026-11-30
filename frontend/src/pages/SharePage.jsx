@@ -47,7 +47,7 @@ export default function SharePage() {
             icon="lock"
             title={error.status === 410 ? '만료된 공유 링크예요' : '공유 링크를 찾을 수 없어요'}
             description={error.message}
-            action={<Button variant="primary" iconRight="arrowRight" onClick={() => navigate('/')}>Get started</Button>}
+            action={<Button variant="primary" iconRight="arrowRight" onClick={() => navigate('/')}>시작하기</Button>}
           />
         ) : (
           <ErrorState description={error.message} onRetry={() => window.location.reload()} />
@@ -66,14 +66,14 @@ export default function SharePage() {
           {data ? (
             <div className="panel__body u-stack-4">
               <div>
-                <p className="label-caps">Shared</p>
+                <p className="page-eyebrow">SHARED</p>
                 <h1 className="share__title">{data.creatorNickname}님이 만든 광고 컷</h1>
                 <p className="page-subtitle num">{formatDateTime(data.createdAt)} · {formatDateTime(data.expiresAt)}까지 공개</p>
               </div>
               {data.prompt && <blockquote className="share__prompt">{data.prompt}</blockquote>}
               <div className="u-stack-2">
                 <Button variant="dark" icon="download" block onClick={download}>다운로드</Button>
-                <Button icon="sparkles" block onClick={() => navigate('/studio')}>Try Pixely</Button>
+                <Button icon="sparkles" block onClick={() => navigate('/studio')}>나도 만들어 보기</Button>
               </div>
             </div>
           ) : (

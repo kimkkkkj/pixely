@@ -10,8 +10,8 @@ import UploadModal from '../components/studio/UploadModal';
 import '../styles/pages.css';
 
 const SAMPLE_TYPES = [
-  { value: 'PRODUCT', label: 'Products', icon: 'box' },
-  { value: 'MODEL', label: 'Models', icon: 'user' },
+  { value: 'PRODUCT', label: '상품', icon: 'box' },
+  { value: 'MODEL', label: '모델', icon: 'user' },
 ];
 const STATUS_FILTERS = ['', 'DONE', 'FAILED', 'PROCESSING', 'PENDING'];
 
@@ -38,7 +38,7 @@ function SamplesSection() {
   }, [load]);
 
   const remove = async (item) => {
-    const ok = await confirmDialog({ title: '공용 샘플을 삭제할까요?', message: `"${item.title}" 은(는) 모든 사용자의 라이브러리에서 사라집니다.`, confirmText: 'Delete', danger: true });
+    const ok = await confirmDialog({ title: '공용 샘플을 삭제할까요?', message: `"${item.title}" 은(는) 모든 사용자의 라이브러리에서 사라집니다.`, confirmText: '삭제', danger: true });
     if (!ok) return;
     try {
       await adminApi.removeSample(item.id);
@@ -53,10 +53,10 @@ function SamplesSection() {
     <section className="panel" aria-labelledby="samples-title">
       <div className="panel__head">
         <div>
-          <h2 id="samples-title" className="panel__title">Samples</h2>
+          <h2 id="samples-title" className="panel__title">공용 샘플</h2>
           <p className="page-subtitle num">{data ? `${data.totalElements}개 · 가상 모델과 상품 샘플` : '가상 모델과 상품 샘플'}</p>
         </div>
-        <Button variant="primary" icon="upload" onClick={() => setUploadOpen(true)}>Upload sample</Button>
+        <Button variant="primary" icon="upload" onClick={() => setUploadOpen(true)}>샘플 업로드</Button>
       </div>
       <div className="panel__toolbar">
         <Tabs options={SAMPLE_TYPES} value={type} onChange={setType} label="샘플 종류" idPrefix="admin-tab" />
@@ -129,7 +129,7 @@ function GenerationsSection() {
     <section className="panel" aria-labelledby="gens-title">
       <div className="panel__head">
         <div>
-          <h2 id="gens-title" className="panel__title">All generations</h2>
+          <h2 id="gens-title" className="panel__title">전체 생성 내역</h2>
           <p className="page-subtitle num">{data ? `${data.totalElements}건` : ' '}</p>
         </div>
         <div className="u-row">
@@ -159,13 +159,13 @@ function GenerationsSection() {
             <thead>
               <tr>
                 <th scope="col">ID</th>
-                <th scope="col">Result</th>
-                <th scope="col">User</th>
-                <th scope="col">Product / Model</th>
-                <th scope="col">Prompt</th>
-                <th scope="col">Status</th>
-                <th scope="col">Engine</th>
-                <th scope="col">Created</th>
+                <th scope="col">결과</th>
+                <th scope="col">사용자</th>
+                <th scope="col">상품 / 모델</th>
+                <th scope="col">요청사항</th>
+                <th scope="col">상태</th>
+                <th scope="col">엔진</th>
+                <th scope="col">생성일</th>
               </tr>
             </thead>
             <tbody>
@@ -209,9 +209,9 @@ function GenerationsSection() {
       )}
       {data && data.totalPages > 1 && (
         <div className="pager">
-          <Button size="sm" variant="secondary" icon="chevronLeft" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Prev</Button>
+          <Button size="sm" variant="secondary" icon="chevronLeft" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>이전</Button>
           <span className="num">{page + 1} / {data.totalPages}</span>
-          <Button size="sm" variant="secondary" iconRight="chevronRight" disabled={!data.hasNext} onClick={() => setPage((p) => p + 1)}>Next</Button>
+          <Button size="sm" variant="secondary" iconRight="chevronRight" disabled={!data.hasNext} onClick={() => setPage((p) => p + 1)}>다음</Button>
         </div>
       )}
     </section>
@@ -223,10 +223,10 @@ export default function AdminPage() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Admin</h1>
+          <p className="page-eyebrow" aria-hidden="true">ADMIN</p>
+          <h1 className="page-title">관리자</h1>
           <p className="page-subtitle">공용 샘플(가상 모델 · 상품)과 전체 생성 내역을 관리합니다.</p>
         </div>
-        <span className="admin-badge"><Icon name="shield" size={14} /> ADMIN</span>
       </div>
       <div>
         <SamplesSection />

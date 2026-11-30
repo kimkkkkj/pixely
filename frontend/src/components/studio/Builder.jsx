@@ -7,20 +7,6 @@ import Icon from '../common/Icon';
 import { ErrorState, Loader, StatusBadge, Tooltip } from '../common/Display';
 
 const MAX_PROMPT = 1000;
-/** 빠른 연출: 누르면 요청사항에 이어 붙고, 다시 누르면 빠진다 (여러 개 조합 가능) */
-const PRESETS = [
-  { icon: 'hand', title: '손에 들고', desc: '들고 미소 짓는 컷', text: '모델이 상품을 손에 들고 미소 짓는 느낌으로' },
-  { icon: 'contrast', title: '밝게 보정', desc: '화사한 피부 톤', text: '피부 잡티를 정리하고 화면을 밝게 해줘' },
-  { icon: 'cloudSun', title: '햇살 감성', desc: '따뜻한 오후 빛', text: '따뜻한 햇살이 들어오는 감성적인 분위기' },
-  { icon: 'camera', title: '화이트 스튜디오', desc: '깔끔 · 선명하게', text: '깔끔한 화이트 스튜디오 배경으로 선명하게' },
-];
-const SEP = ', ';
-
-function togglePreset(prompt, text) {
-  const parts = prompt.split(SEP).map((p) => p.trim()).filter(Boolean);
-  const next = parts.includes(text) ? parts.filter((p) => p !== text) : [...parts, text];
-  return next.join(SEP);
-}
 const TYPE_ICON = { [IMAGE_TYPES.PRODUCT]: 'box', [IMAGE_TYPES.MODEL]: 'user' };
 const TYPE_KO = { [IMAGE_TYPES.PRODUCT]: '상품', [IMAGE_TYPES.MODEL]: '모델' };
 
@@ -48,7 +34,7 @@ function Slot({ type, image, onEmptyClick }) {
     const ok = await confirmDialog({
       title: '선택을 해제할까요?',
       message: `선택한 ${ko} 이미지 "${image.title}"가 빠집니다.`,
-      confirmText: 'Remove',
+      confirmText: '빼기',
     });
     if (ok) clearSlot(type);
   };
@@ -148,7 +134,7 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
           {generation?.status ? (
             <StatusBadge status={generation.status} pill>{STATUS_LABEL[generation.status]}</StatusBadge>
           ) : (
-            <StatusBadge status="idle" pill>No result</StatusBadge>
+            <StatusBadge status="idle" pill>대기</StatusBadge>
           )}
           <div className="u-row">
             <Tooltip text="원본 새 탭에서 보기">
@@ -203,32 +189,6 @@ export default function Builder({ generation, onEmptyClick, onGenerate, generati
               <button type="button" className="composer__clear" onClick={() => setPrompt('')} disabled={!prompt} aria-label="요청사항 지우기">
                 <Icon name="eraser" size={12} />지우기
               </button>
-            </div>
-          </div>
-
-          <div className="presets" role="group" aria-label="빠른 연출 (여러 개 고를 수 있어요)">
-            <p className="presets__title">빠른 연출 <span>여러 개를 함께 고를 수 있어요</span></p>
-            <div className="presets__grid">
-              {PRESETS.map((p) => {
-                const on = prompt.split(SEP).map((x) => x.trim()).includes(p.text);
-                return (
-                  <button
-                    key={p.text}
-                    type="button"
-                    className={`preset ${on ? 'is-on' : ''}`}
-                    aria-pressed={on}
-                    title={p.text}
-                    onClick={() => setPrompt(togglePreset(prompt, p.text).slice(0, MAX_PROMPT))}
-                  >
-                    <span className="preset__icon"><Icon name={p.icon} size={14} /></span>
-                    <span className="preset__text">
-                      <span className="preset__title">{p.title}</span>
-                      <span className="preset__desc">{p.desc}</span>
-                    </span>
-                    <span className="preset__check" aria-hidden="true"><Icon name="check" size={9} /></span>
-                  </button>
-                );
-              })}
             </div>
           </div>
         </div>

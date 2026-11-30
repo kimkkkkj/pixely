@@ -37,9 +37,9 @@ export function ConfirmHost() {
       description={state?.message}
       footer={
         <>
-          <Button variant="ghost" onClick={() => resolve(false)}>{state?.cancelText || 'Cancel'}</Button>
+          <Button variant="ghost" onClick={() => resolve(false)}>{state?.cancelText || '취소'}</Button>
           <Button variant={state?.danger ? 'danger' : 'primary'} onClick={() => resolve(true)} data-autofocus>
-            {state?.confirmText || 'OK'}
+            {state?.confirmText || '확인'}
           </Button>
         </>
       }
