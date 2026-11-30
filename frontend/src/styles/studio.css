@@ -110,6 +110,7 @@
 .resultbar__info { flex: 1; display: grid; gap: 1px; min-width: 0; }
 .resultbar__info b { font-size: 15px; font-weight: var(--fw-bold); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .resultbar__info span { font-size: var(--fs-xs); color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.resultbar__link { color: var(--color-text); font-weight: var(--fw-semibold); text-decoration: underline; text-underline-offset: 3px; }
 .resultbar.is-off .resultbar__info b { color: var(--color-text-label); }
 .resultbar.is-off .resultbar__info span { color: var(--color-text-disabled); }
 .resultbar__actions { display: flex; flex-shrink: 0; gap: 6px; }
@@ -122,34 +123,26 @@
 .resultbar .btn:disabled { background: var(--color-fill); color: var(--color-text-disabled); opacity: 1; }
 
 /* ---------- 세트 컷 타일 (스튜디오 · 내 기록 공용) ----------
+   칸 하나 = 위 이미지 자리 + 아래 이름 · 비율 한 줄. 꾸밈 없이: 만들기 전에는 빈 회색 칸
    고른 컷만 그린다: 1장은 한 칸, 2장은 나란히, 3 · 4장은 2 × 2 */
-.shot-board { display: grid; gap: 10px; min-height: 0; }
+.shot-board { display: grid; gap: var(--space-3); min-height: 0; }
 .builder__board { flex: 1; }
 .shot-board--n1 { grid-template-columns: 1fr; }
 .shot-board--n2 { grid-template-columns: 1fr 1fr; }
 .shot-board--n3, .shot-board--n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.shot-tile {
-  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden;
-  border-radius: 18px; background: var(--color-fill); text-align: center;
-}
-.shot-tile.is-done { background: var(--color-inset); }
-.shot-tile.is-failed { background: var(--color-danger-subtle); }
-.shot-tile.is-busy {
+.shot-tile { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 7px; min-width: 0; min-height: 0; }
+.shot-tile__box { position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; border-radius: 18px; background: var(--color-fill); text-align: center; }
+.shot-tile.is-done .shot-tile__box { background: var(--color-inset); }
+.shot-tile.is-failed .shot-tile__box { background: var(--color-danger-subtle); }
+.shot-tile.is-busy .shot-tile__box {
   background: linear-gradient(100deg, var(--color-fill) 30%, var(--color-subtle) 50%, var(--color-fill) 70%);
   background-size: 200% 100%; animation: canvas-shine 1.6s var(--ease) infinite;
 }
+.shot-tile__cap { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: 0 4px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text); }
+.shot-tile__cap small { font-size: var(--fs-2xs); font-weight: var(--fw-medium); color: var(--color-text-label); }
 .shot-tile__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-3); }
-.shot-tile__msg { display: grid; justify-items: center; gap: 2px; padding: var(--space-4); }
-.shot-tile__frame { display: block; margin-bottom: var(--space-2); border: 1.5px dashed var(--color-border-strong); border-radius: 6px; }
-.shot-tile__title { font-size: 15px; font-weight: var(--fw-bold); color: var(--color-text); }
-.shot-tile.is-failed .shot-tile__title { color: var(--color-danger); }
-.shot-tile__sub { font-size: var(--fs-xs); line-height: 1.5; color: var(--color-text-secondary); word-break: keep-all; }
-.shot-tile__tag {
-  position: absolute; left: 10px; top: 10px; z-index: 1; display: inline-flex; align-items: baseline; gap: 4px;
-  padding: 3px 9px; border-radius: var(--radius-pill); background: var(--color-glass);
-  font-size: 11.5px; font-weight: var(--fw-bold); color: var(--color-text-secondary);
-}
-.shot-tile__tag small { font-size: 10.5px; font-weight: var(--fw-medium); color: var(--color-text-label); }
+.shot-tile__msg { display: grid; justify-items: center; gap: 2px; padding: var(--space-4); font-size: var(--fs-xs); line-height: 1.5; color: var(--color-text-secondary); word-break: keep-all; }
+.shot-tile__fail { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--color-danger); }
 .shot-tile__retry {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; margin-top: var(--space-2); padding: 0 12px; border: 0; border-radius: 10px;
   background: var(--color-panel); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text); cursor: pointer;
@@ -164,7 +157,7 @@
 }
 .shot-tile__icon:hover:not(:disabled) { background: var(--color-panel); color: var(--color-text); }
 .shot-tile__icon:disabled { opacity: 0.5; cursor: progress; }
-@media (prefers-reduced-motion: reduce) { .shot-tile.is-busy { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .shot-tile.is-busy .shot-tile__box { animation: none; } }
 
 /* 오른쪽: 입력 */
 .builder__form { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: var(--space-8) var(--space-8) var(--space-6) var(--space-1); }
@@ -189,24 +182,19 @@
 .pick__note { color: var(--color-text-label); }
 .pick__note.is-warn { color: var(--color-danger); font-weight: var(--fw-semibold); }
 
-/* 만들 컷 고르기: 2 × 2 카드. 고르면 흰 바탕 + 검정 테두리, 모델이 없는데 고른 모델 컷은 빨간 테두리 */
-.shot-picker { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.shot-option {
-  position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 11px 12px; border: 0; border-radius: 14px;
-  background: var(--color-fill); font: inherit; text-align: left; cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+/* 만들 컷 고르기: 칩 네 개를 같은 폭으로 한 줄에. 고르면 검정 + 체크, 모델이 없는데 고른 모델 컷은 빨간 테두리 */
+.shot-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.shot-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 38px; padding: 0 6px; border: 0; border-radius: var(--radius-pill); white-space: nowrap;
+  background: var(--color-fill); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text-secondary); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
-.shot-option:hover { background: var(--color-fill-hover); }
-.shot-option__frame { flex: none; border: 1.5px solid var(--color-text-label); border-radius: 4px; }
-.shot-option__text { display: grid; min-width: 0; }
-.shot-option__text b { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text-secondary); }
-.shot-option__text span { font-size: var(--fs-2xs); color: var(--color-text-label); }
-.shot-option__need { position: absolute; right: 9px; top: 8px; font-size: 10.5px; font-weight: var(--fw-bold); color: var(--color-text-label); }
-.shot-option.is-on { background: var(--color-panel); box-shadow: inset 0 0 0 2px var(--color-ink); }
-.shot-option.is-on .shot-option__text b { color: var(--color-text); }
-.shot-option.is-on .shot-option__frame { border-color: var(--color-ink); background: var(--color-ink); }
-.shot-option.is-warn { box-shadow: inset 0 0 0 2px var(--color-danger); }
-.shot-option.is-warn .shot-option__need { color: var(--color-danger); }
+.shot-chip:hover { background: var(--color-fill-hover); color: var(--color-text); }
+.shot-chip.is-on { background: var(--color-ink); color: var(--color-text-on-primary); }
+.shot-chip.is-warn { box-shadow: 0 0 0 2px var(--color-danger); }
+.shot-chips__note { margin-top: 6px; font-size: var(--fs-2xs); color: var(--color-text-label); }
+.shot-chips__note + .shot-chips__note { margin-top: 2px; }
+.shot-chips__note.is-warn { color: var(--color-danger); font-weight: var(--fw-semibold); }
 .pick__value { font-size: 17px; font-weight: var(--fw-semibold); letter-spacing: -0.02em; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pick__value.is-empty { color: var(--color-text-label); }
 .pick__btn {

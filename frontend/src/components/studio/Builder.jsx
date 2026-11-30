@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Link } from 'react-router-dom';
 import { IMAGE_TYPES, useStudioStore } from '../../store/studioStore';
 import { IMAGES_PER_MINUTE, SHOTS, SHOT_BY_KEY, sizeText } from '../../lib/shots';
 import Button from '../common/Button';
@@ -30,32 +31,32 @@ function PickRow({ type, image, onPick, note, warn }) {
   );
 }
 
-/** 만들 컷 고르기: 2 × 2 카드 (비율 모양 · 이름 · 크기) */
+/** 만들 컷 고르기: 칩 한 줄 + 아래 회색 안내 두 줄 */
 function ShotPicker({ selected, onToggle, missingModel }) {
   return (
-    <div className="shot-picker" role="group" aria-label="만들 컷">
-      {SHOTS.map((s) => {
-        const on = selected.includes(s.key);
-        const warn = on && s.needsModel && missingModel;
-        const scale = 0.018;
-        return (
-          <button
-            key={s.key}
-            type="button"
-            className={`shot-option ${on ? 'is-on' : ''} ${warn ? 'is-warn' : ''}`}
-            aria-pressed={on}
-            onClick={() => onToggle(s.key)}
-          >
-            <span className="shot-option__frame" style={{ width: s.width * scale, height: s.height * scale }} aria-hidden="true" />
-            <span className="shot-option__text">
-              <b>{s.label}</b>
-              <span className="num">{sizeText(s)}</span>
-            </span>
-            {s.needsModel && <span className="shot-option__need">모델 필요</span>}
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <div className="shot-chips" role="group" aria-label="만들 컷">
+        {SHOTS.map((s) => {
+          const on = selected.includes(s.key);
+          const warn = on && s.needsModel && missingModel;
+          return (
+            <button
+              key={s.key}
+              type="button"
+              className={`shot-chip ${on ? 'is-on' : ''} ${warn ? 'is-warn' : ''}`}
+              aria-pressed={on}
+              title={`${s.label} · ${sizeText(s)}`}
+              onClick={() => onToggle(s.key)}
+            >
+              {on && <Icon name="check" size={14} strokeWidth={2.2} />}
+              {s.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="shot-chips__note">썸네일 · 텍스처는 1:1, 연출컷 · 사용법은 3:4로 만들어요</p>
+      <p className={`shot-chips__note ${missingModel ? 'is-warn' : ''}`}>연출컷 · 사용법은 모델이 필요해요</p>
+    </>
   );
 }
 
@@ -77,7 +78,7 @@ function ResultBar({ set, busy, onRetry, retrying, onDownload, downloading }) {
     sub = `나머지 ${p.running}장을 만들고 있어요`;
   } else if (set.status === 'DONE') {
     title = `세트 완성 · ${p.total}장`;
-    sub = 'zip 하나로 내려받을 수 있어요';
+    sub = <>zip으로 받고, 상세페이지 <Link to="/copy-check" className="resultbar__link">문구도 검수</Link>해 보세요</>;
   } else if (set.status === 'PARTIAL') {
     title = `${done}/${p.total}장 완성 · ${p.failed}장 실패`;
     sub = canRetry ? '실패한 컷만 다시 만들 수 있어요' : '실패한 컷은 더 시도할 수 없어요';
