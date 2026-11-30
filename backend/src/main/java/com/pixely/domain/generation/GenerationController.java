@@ -39,13 +39,6 @@ public class GenerationController {
         return ApiResponse.ok(generationService.listMine(principal, page, size));
     }
 
-    @PostMapping("/{id}/variants")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<VariantResponse> saveVariant(@PathVariable Long id, @Valid @RequestBody VariantRequest request,
-                                                    @AuthenticationPrincipal UserPrincipal principal) {
-        return ApiResponse.ok(generationService.saveVariant(id, request, principal));
-    }
-
     @PostMapping("/{id}/share")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<ShareLinkResponse> share(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {

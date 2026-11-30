@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: {
             react: ['react', 'react-dom', 'react-router-dom'],
-            vendor: ['axios', 'zustand', 'aos', 'swiper'],
+            vendor: ['axios', 'zustand', 'lucide-react'],
           },
         },
       },

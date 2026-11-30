@@ -3,16 +3,9 @@ import { authApi } from '../../api';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/uiStore';
 import Button from '../common/Button';
+import Icon from '../common/Icon';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** 개발 모드 전용 테스트 계정 (루트 .env 의 VITE_DEV_*). 빌드(production)에서는 빈 배열 → 버튼 미표시 */
-const DEV_ACCOUNTS = import.meta.env.DEV
-  ? [
-      { label: '테스트 셀러', email: import.meta.env.VITE_DEV_SELLER_EMAIL, password: import.meta.env.VITE_DEV_SELLER_PASSWORD },
-      { label: '관리자', email: import.meta.env.VITE_DEV_ADMIN_EMAIL, password: import.meta.env.VITE_DEV_ADMIN_PASSWORD },
-    ].filter((a) => a.email && a.password)
-  : [];
 
 function validate(mode, form) {
   const errors = {};
@@ -35,6 +28,7 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showPw, setShowPw] = useState(false);
 
   const update = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -63,18 +57,13 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
     }
   };
 
-  const fillDevAccount = (account) => {
-    setForm((f) => ({ ...f, email: account.email, password: account.password }));
-    setErrors({});
-    setServerError(null);
-  };
-
-  const field = (key, label, type, extra = {}) => (
-    <div className="px-field">
-      <label className="px-label" htmlFor={`${id}-${key}`}>{label}</label>
+  const field = (key, label, type, extra = {}, addon = null) => (
+    <div className="field">
+      <label className="field-label" htmlFor={`${id}-${key}`}>{label}</label>
+      <div className={`field__control ${addon ? 'has-addon' : ''}`}>
       <input
         id={`${id}-${key}`}
-        className="px-input"
+        className="input"
         type={type}
         value={form[key]}
         onChange={update(key)}
@@ -82,30 +71,26 @@ export default function AuthForm({ mode = 'login', onSuccess }) {
         aria-describedby={errors[key] ? `${id}-${key}-err` : undefined}
         {...extra}
       />
-      {errors[key] && <span id={`${id}-${key}-err`} className="px-field-error">{errors[key]}</span>}
+      {addon}
+      </div>
+      {errors[key] && <span id={`${id}-${key}-err`} className="field-error">{errors[key]}</span>}
     </div>
   );
 
   return (
-    <form onSubmit={submit} noValidate className="d-grid gap-3">
-      {mode === 'login' && DEV_ACCOUNTS.length > 0 && (
-        <div className="d-flex flex-wrap align-items-center gap-2" aria-label="개발용 빠른 입력">
-          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--color-text-muted)' }}>DEV 빠른 입력</span>
-          {DEV_ACCOUNTS.map((a) => (
-            <button key={a.label} type="button" className="px-chip" onClick={() => fillDevAccount(a)}>
-              {a.label}
-            </button>
-          ))}
-        </div>
-      )}
+    <form onSubmit={submit} noValidate className="auth-form">
       {field('email', '이메일', 'email', { autoComplete: 'email', placeholder: 'seller@example.com', 'data-autofocus': true })}
       {mode === 'signup' && field('nickname', '닉네임', 'text', { autoComplete: 'nickname', placeholder: '스토어 이름 또는 닉네임' })}
-      {field('password', '비밀번호', 'password', {
+      {field('password', '비밀번호', showPw ? 'text' : 'password', {
         autoComplete: mode === 'signup' ? 'new-password' : 'current-password',
-        placeholder: mode === 'signup' ? '8자 이상' : '',
-      })}
-      {serverError && <p className="px-field-error" role="alert">{serverError}</p>}
-      <Button type="submit" variant="primary" size="lg" block loading={submitting}>
+        placeholder: mode === 'signup' ? '8자 이상' : '비밀번호를 입력하세요',
+      }, (
+        <button type="button" className="field__addon" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPw}>
+          <Icon name={showPw ? 'eyeOff' : 'eye'} size={15} />
+        </button>
+      ))}
+      {serverError && <p className="field-error" role="alert">{serverError}</p>}
+      <Button type="submit" variant="primary" size="lg" block loading={submitting} className="auth-form__submit">
         {mode === 'signup' ? '가입하고 시작하기' : '로그인'}
       </Button>
     </form>

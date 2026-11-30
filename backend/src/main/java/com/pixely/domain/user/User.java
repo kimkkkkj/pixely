@@ -7,7 +7,9 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "users", uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email"))
+@Table(name = "users", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_users_email", columnNames = "email"),
+        @UniqueConstraint(name = "uk_users_provider", columnNames = {"provider", "providerId"})})
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
@@ -21,6 +23,7 @@ public class User {
     @Column(nullable = false, length = 120)
     private String email;
 
+    /** 소셜 가입자는 사용할 수 없는 무작위 해시가 들어간다 (비밀번호 로그인 불가) */
     @Column(nullable = false, length = 100)
     private String password;
 
@@ -30,6 +33,14 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Role role;
+
+    /** 소셜 로그인 제공자 (GOOGLE · KAKAO · NAVER). 이메일 가입자는 null */
+    @Column(length = 10)
+    private String provider;
+
+    /** 제공자 쪽 사용자 고유 ID */
+    @Column(length = 100)
+    private String providerId;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

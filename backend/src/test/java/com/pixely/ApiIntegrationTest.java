@@ -187,7 +187,7 @@ class ApiIntegrationTest {
     }
 
     @Test
-    void fullGenerationFlowWithVariantAndShare() throws Exception {
+    void fullGenerationFlowWithShare() throws Exception {
         String token = signup();
         long id = createGeneration(token, "화면을 밝고 따뜻하게 해줘");
         JsonNode done = waitFinished(token, id);
@@ -197,19 +197,11 @@ class ApiIntegrationTest {
         assertThat(resultUrl).startsWith("/files/results/");
         mvc.perform(get(resultUrl)).andExpect(status().isOk());
 
-        // 필터 적용본 저장
-        String b64 = "data:image/png;base64," + Base64.getEncoder().encodeToString(png(64, 64, Color.PINK));
-        mvc.perform(post("/api/generations/" + id + "/variants").header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(om.writeValueAsString(Map.of("filterType", "PINK", "imageBase64", b64))))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.data.filterType").value("PINK"));
-
         // 히스토리
         mvc.perform(get("/api/generations").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content[0].id").value(id))
-                .andExpect(jsonPath("$.data.content[0].variants.length()").value(2));
+                .andExpect(jsonPath("$.data.content[0].resultUrl").value(resultUrl));
 
         // 다른 사용자는 조회 불가
         mvc.perform(get("/api/generations/" + id).header("Authorization", "Bearer " + signup()))

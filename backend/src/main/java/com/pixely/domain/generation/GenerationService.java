@@ -9,9 +9,7 @@ import com.pixely.domain.user.UserRepository;
 import com.pixely.global.common.PageResponse;
 import com.pixely.global.exception.BusinessException;
 import com.pixely.global.exception.ErrorCode;
-import com.pixely.global.image.ImageUtils;
 import com.pixely.global.security.UserPrincipal;
-import com.pixely.global.storage.StorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,13 +25,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class GenerationService {
 
-    private static final int MAX_VARIANT_BASE64_LENGTH = 20 * 1024 * 1024;
-
     private final GenerationRepository generationRepository;
-    private final GenerationVariantRepository variantRepository;
     private final LibraryImageRepository libraryRepository;
     private final UserRepository userRepository;
-    private final StorageService storage;
     private final GenerationWorker worker;
     private final GenerationRateLimiter rateLimiter;
 
@@ -72,28 +66,6 @@ public class GenerationService {
         return toPage(result, true);
     }
 
-    @Transactional
-    public VariantResponse saveVariant(Long id, VariantRequest req, UserPrincipal user) {
-        Generation generation = requireOwned(id, user);
-        if (generation.getStatus() != GenerationStatus.DONE) throw new BusinessException(ErrorCode.GENERATION_NOT_READY);
-        if (req.filterType() == FilterType.ORIGINAL) {
-            return variantRepository.findByGenerationIdAndFilterType(id, FilterType.ORIGINAL)
-                    .map(VariantResponse::of)
-                    .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-        }
-        byte[] png = ImageUtils.toPng(ImageUtils.decode(decodeBase64(req.imageBase64())));
-        String url = storage.toUrl(storage.store("variants", png, "png"));
-        GenerationVariant variant = variantRepository.findByGenerationIdAndFilterType(id, req.filterType())
-                .map(existing -> {
-                    storage.delete(storage.toKey(existing.getImageUrl()));
-                    existing.replaceImage(url);
-                    return existing;
-                })
-                .orElseGet(() -> variantRepository.save(GenerationVariant.builder()
-                        .generationId(id).filterType(req.filterType()).imageUrl(url).build()));
-        return VariantResponse.of(variant);
-    }
-
     public Generation requireOwned(Long id, UserPrincipal user) {
         Generation g = generationRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
         if (!g.getUserId().equals(user.id())) throw new BusinessException(ErrorCode.FORBIDDEN);
@@ -123,8 +95,7 @@ public class GenerationService {
         Map<Long, LibraryImage> images = libraryRepository.findAllById(List.of(g.getProductImageId(), g.getModelImageId()))
                 .stream().collect(Collectors.toMap(LibraryImage::getId, Function.identity()));
         String email = withEmail ? userRepository.findById(g.getUserId()).map(User::getEmail).orElse(null) : null;
-        return GenerationResponse.of(g, images.get(g.getProductImageId()), images.get(g.getModelImageId()),
-                variantRepository.findByGenerationIdOrderByIdAsc(g.getId()), email);
+        return GenerationResponse.of(g, images.get(g.getProductImageId()), images.get(g.getModelImageId()), email);
     }
 
     private PageResponse<GenerationResponse> toPage(Page<Generation> page, boolean withEmail) {
@@ -133,29 +104,15 @@ public class GenerationService {
         items.forEach(g -> { imageIds.add(g.getProductImageId()); imageIds.add(g.getModelImageId()); });
         Map<Long, LibraryImage> images = libraryRepository.findAllById(imageIds).stream()
                 .collect(Collectors.toMap(LibraryImage::getId, Function.identity()));
-        Map<Long, List<GenerationVariant>> variants = items.isEmpty() ? Map.of()
-                : variantRepository.findByGenerationIdIn(items.stream().map(Generation::getId).toList()).stream()
-                .sorted(Comparator.comparing(GenerationVariant::getId))
-                .collect(Collectors.groupingBy(GenerationVariant::getGenerationId));
         Map<Long, String> emails = withEmail
                 ? userRepository.findAllById(items.stream().map(Generation::getUserId).collect(Collectors.toSet()))
                 .stream().collect(Collectors.toMap(User::getId, User::getEmail))
                 : Map.of();
         return PageResponse.of(page, g -> GenerationResponse.of(g, images.get(g.getProductImageId()),
-                images.get(g.getModelImageId()), variants.get(g.getId()), emails.get(g.getUserId())));
+                images.get(g.getModelImageId()), emails.get(g.getUserId())));
     }
 
     private static PageRequest pageable(int page, int size) {
         return PageRequest.of(Math.max(0, page), Math.min(Math.max(size, 1), 50), Sort.by(Sort.Direction.DESC, "id"));
-    }
-
-    private static byte[] decodeBase64(String data) {
-        if (data.length() > MAX_VARIANT_BASE64_LENGTH) throw new BusinessException(ErrorCode.FILE_TOO_LARGE);
-        String payload = data.contains(",") && data.startsWith("data:") ? data.substring(data.indexOf(',') + 1) : data;
-        try {
-            return Base64.getDecoder().decode(payload.trim());
-        } catch (IllegalArgumentException e) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT, "이미지 데이터 형식이 올바르지 않습니다.");
-        }
     }
 }

@@ -1,82 +1,114 @@
 /* =====================================================================
-   Pixely Design Tokens
-   - 이 파일 밖에서는 색상 리터럴(#hex, rgb())을 쓰지 않는다.
-   - 간격은 4px 단위, 폰트 크기는 스케일 변수만 사용.
+   Pixely Design Tokens — Refined Light (시안 C)
+   - 색상 리터럴(#hex, rgb())은 이 파일에만 둔다. 컴포넌트는 var(--*) 만 참조.
+   - 슬레이트 글자색 · 블루 액센트 · 네이비 잉크, 겹 그림자와 아주 옅은 그라데이션으로 깊이감.
    ===================================================================== */
 :root {
-  /* ---------- Brand ---------- */
-  --brand-orange: #FFA63D;
-  --brand-pink: #FF3D77;
-  --brand-blue: #338AFF;
-  --brand-mint: #3CF0C5;
-  --brand-blue-strong: #1F6FE5;
-  --brand-blue-deep: #1B4FC4;
+  color-scheme: light;
 
-  --gradient-brand: linear-gradient(90deg, var(--brand-orange) 0%, var(--brand-pink) 34%, var(--brand-blue) 68%, var(--brand-mint) 100%);
-  --gradient-brand-diag: linear-gradient(135deg, var(--brand-orange) 0%, var(--brand-pink) 34%, var(--brand-blue) 68%, var(--brand-mint) 100%);
-  /* 원본 시안 로고 마크 / "이미지 생성하기" 버튼의 보라→파랑 그라데이션 */
-  --brand-violet: #574CE3;
-  --brand-azure: #2E8CF0;
-  --gradient-button: linear-gradient(to right, var(--brand-violet) 0%, var(--brand-azure) 51%, var(--brand-violet) 100%);
-  --gradient-button-size: 200% auto;
-  --gradient-brand-animated: linear-gradient(-45deg, var(--brand-orange), var(--brand-pink), var(--brand-blue), var(--brand-mint));
+  /* ---------- Surfaces ---------- */
+  /* 와이드 프레임 바깥: 연회색 + 모서리에서 옅게 번지는 흰 빛 · 아래 회색 그림자 (정지 — 작업 집중을 위해 움직이지 않음) */
+  --bg-outer:
+    radial-gradient(1100px 680px at 0% 0%, rgba(255, 255, 255, 0.75), transparent 62%),
+    radial-gradient(900px 620px at 100% 6%, rgba(255, 255, 255, 0.55), transparent 62%),
+    radial-gradient(1200px 720px at 55% 112%, rgba(160, 160, 166, 0.22), transparent 64%),
+    linear-gradient(180deg, #EBEBED 0%, #E2E2E5 100%);
+  --color-outer: #E6E6E9;
+  --color-app-bg: #FFFFFF;
+  --color-shell: #FFFFFF;
+  --color-panel: #FFFFFF;
+  --color-fill: #F1F4F9;            /* 채움: 입력 · 칩 트랙 · 아이콘 버튼 */
+  --color-fill-hover: #E7ECF3;
+  --color-fill-active: #DDE3EC;
+  --color-inset: #F6F8FB;
+  --color-canvas: #F1F4F9;
+  --color-subtle: #F6F8FB;
+  --color-hover: #F1F4F9;
+  --color-pressed: #E7ECF3;
+  --color-border: #E5E9F0;
+  --color-border-strong: #CBD5E1;
+  --color-border-dashed: #CBD5E1;
+  --bg-tile: linear-gradient(180deg, #F6F7FA 0%, #EEF1F6 100%);     /* 이미지 타일 */
+  --bg-card: linear-gradient(180deg, #F8FAFD 0%, #F2F5FA 100%);     /* 만들기 카드 */
+  --ring-hairline: inset 0 0 0 1px rgba(15, 23, 42, 0.05);         /* 머리카락 굵기 테두리 */
 
-  /* 원본 시안 로딩 볼 5색 (green → teal → cyan → blue → purple) */
-  --loader-1: #37BF57;
-  --loader-2: #49CAA1;
-  --loader-3: #12AAB4;
-  --loader-4: #2C88C1;
-  --loader-5: #6B45B1;
+  /* ---------- Text (slate) ---------- */
+  --color-text: #0F172A;
+  --color-text-secondary: #64748B;
+  --color-text-label: #94A3B8;
+  --color-text-disabled: #CBD5E1;
+  --color-text-on-primary: #FFFFFF;
+  --color-text-on-image: #FFFFFF;
 
-  /* 원본 시안 상단 버튼: 공유하기(차분한 블루) / 다운로드(선명한 블루) */
-  --color-share-bg: #3C6593;
-  --color-share-bg-hover: #4A76A8;
-  --color-share-text: #E4ECF5;
-  --color-download-bg: #0377FF;
-  --color-download-bg-hover: #2A8CFF;
+  /* ---------- Accent: 블랙 ----------
+     Generate · 선택 상태 · 포커스 · 단계 번호 · 진행 표시 */
+  --color-primary: #111111;
+  --color-primary-hover: #2A2A2A;
+  --color-primary-active: #000000;
+  --color-primary-subtle: #F0F0F2;
+  --color-primary-border: #D4D4D8;
+  --color-primary-disabled: #D4D4D8;
+  --bg-primary: linear-gradient(180deg, #2B2B2E 0%, #111111 100%);       /* 윗면이 살짝 밝은 블랙 */
+  --bg-primary-hover: linear-gradient(180deg, #3A3A3E 0%, #1E1E20 100%);
+  --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.22);
+  --shadow-generate: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px rgba(0, 0, 0, 0.24);
+  --color-brand: var(--color-primary);
+  --color-brand-subtle: var(--color-primary-subtle);
 
-  /* ---------- Dark surfaces (기본 테마) ---------- */
-  --color-bg: #05060B;
-  --color-bg-elevated: #0A0C14;
-  --color-surface-1: #0F121C;
-  --color-surface-2: #151926;
-  --color-surface-3: #1D2233;
-  --color-surface-hover: #232A3E;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.16);
-  --color-text: #F3F5FA;
-  --color-text-muted: #A4ABBE;
-  --color-text-subtle: #6D7489;
-  --color-text-inverse: #0B0D14;
+  /* ---------- Ink (네이비): 활성 메뉴 · Download · 토스트 · 툴팁 ---------- */
+  --color-ink: #111111;
+  --color-ink-hover: #2A2A2A;
+  --color-on-ink-fill: rgba(255, 255, 255, 0.12);   /* 검정 위의 아이콘 바탕 */
+  --color-on-ink-line: rgba(255, 255, 255, 0.16);
+  --color-tour-muted: rgba(255, 255, 255, 0.55);   /* 어두운 가이드 카드 위의 흐린 글자 */
 
-  /* ---------- Light surfaces (메인 페이지 교차 섹션) ---------- */
-  --color-light-bg: #F4F6FB;
-  --color-light-surface: #FFFFFF;
-  --color-light-border: #E3E7F0;
-  --color-light-text: #0B0D14;
-  --color-light-muted: #59607A;
+  /* ---------- 소셜 로그인 (각 사 버튼 가이드 색상) ---------- */
+  --kakao-bg: #FEE500;
+  --kakao-text: rgba(0, 0, 0, 0.85);
+  --naver-bg: #03C75A;
+  --naver-text: #FFFFFF;
+  --google-red: #EA4335;
+  --google-blue: #4285F4;
+  --google-yellow: #FBBC05;
+  --google-green: #34A853;
 
-  /* ---------- Semantic ---------- */
-  --color-primary: var(--brand-blue);
-  --color-success: var(--brand-mint);
-  --color-warning: var(--brand-orange);
-  --color-danger: #FF4D6A;
-  --color-danger-soft: rgba(255, 77, 106, 0.12);
-  --color-success-soft: rgba(60, 240, 197, 0.12);
-  --color-primary-soft: rgba(51, 138, 255, 0.14);
-  --color-warning-soft: rgba(255, 166, 61, 0.14);
+  /* 로그인 비주얼 아래쪽 어둡게 + 위 글자 */
+  --bg-visual-fade: linear-gradient(180deg, rgba(17, 17, 17, 0) 0%, rgba(17, 17, 17, 0.72) 45%, rgba(17, 17, 17, 0.96) 100%);
+  --color-text-on-image-muted: rgba(255, 255, 255, 0.78);
 
-  --color-overlay: rgba(3, 4, 8, 0.72);
-  --color-scrim: rgba(5, 6, 11, 0.55);
-  --color-glass: rgba(15, 18, 28, 0.72);
-  --color-white: #FFFFFF;
-  --color-white-a10: rgba(255, 255, 255, 0.10);
-  --color-white-a20: rgba(255, 255, 255, 0.20);
-  --color-black-a40: rgba(0, 0, 0, 0.40);
-  --color-skeleton: rgba(255, 255, 255, 0.05);
-  --color-skeleton-shine: rgba(255, 255, 255, 0.10);
+  /* ---------- Avatar ---------- */
+  --bg-avatar: #EDEDEF;
+  --color-avatar-text: #111111;
 
-  /* ---------- Spacing (4px 단위) ---------- */
+  /* ---------- Status ---------- */
+  --color-success: #059669;
+  --color-success-subtle: #E7F6EF;
+  --color-warning: #B45309;
+  --color-warning-subtle: #FDF1E2;
+  --color-danger: #DC2626;
+  --color-danger-hover: #B91C1C;
+  --color-danger-subtle: #FDECEC;
+
+  /* ---------- Overlay ---------- */
+  --color-backdrop: rgba(15, 23, 42, 0.55);
+  --color-image-overlay: rgba(15, 23, 42, 0.28);
+  --color-image-overlay-strong: rgba(15, 23, 42, 0.5);
+  --color-scrim: rgba(255, 255, 255, 0.85);
+  --color-tour-dim: rgba(15, 23, 42, 0.62);   /* 사용법 투어: 비추는 영역 바깥 */
+  --color-glass: rgba(255, 255, 255, 0.9);
+  --color-auth-veil: rgba(241, 244, 249, 0.6);
+  --color-tooltip-bg: var(--color-ink);
+  --color-tooltip-text: #FFFFFF;
+  --color-skeleton: #EEF1F6;
+  --color-skeleton-shine: #F7F9FC;
+  --mask-solid: #000;                /* mask-image 용 불투명 값 (색이 아니라 마스크) */
+
+  /* ---------- Scrollbar ---------- */
+  --color-scrollbar: #CBD5E1;
+  --color-scrollbar-hover: #94A3B8;
+  --color-scrollbar-active: #64748B;
+
+  /* ---------- Spacing ---------- */
   --space-0: 0;
   --space-1: 4px;
   --space-2: 8px;
@@ -88,70 +120,71 @@
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
-  --space-20: 80px;
-  --space-24: 96px;
-  --space-32: 128px;
 
   /* ---------- Radius ---------- */
-  --radius-xs: 4px;
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
+  --radius-md: 16px;     /* 이미지 · 입력 */
+  --radius-lg: 18px;     /* 미리보기 */
+  --radius-xl: 24px;     /* 카드 · 모달 */
+  --radius-frame: 28px;  /* 와이드 프레임 */
   --radius-pill: 999px;
 
-  /* ---------- Shadow ---------- */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.45);
-  --shadow-light: 0 12px 32px rgba(17, 24, 39, 0.08);
-  --shadow-glow-blue: 0 8px 28px rgba(51, 138, 255, 0.35);
-  --shadow-glow-pink: 0 8px 28px rgba(255, 61, 119, 0.30);
-  --shadow-glow-violet: 0 8px 28px rgba(87, 76, 227, 0.35);
-  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--brand-blue);
+  /* ---------- Shadow (겹 그림자) ---------- */
+  --shadow-frame: 0 1px 2px rgba(15, 23, 42, 0.05), 0 24px 60px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+  --shadow-raised: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-image: 0 2px 6px rgba(15, 23, 42, 0.08), 0 20px 40px rgba(15, 23, 42, 0.14);
+  --shadow-float: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 12px 32px rgba(15, 23, 42, 0.14);
+  --shadow-modal: 0 24px 64px rgba(15, 23, 42, 0.22);
+  --shadow-chip: 0 1px 3px rgba(15, 23, 42, 0.12);
+  --focus-ring: 0 0 0 4px rgba(17, 17, 17, 0.12);
 
   /* ---------- Typography ---------- */
-  --font-sans: 'Noto Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --fs-2xs: 11px;
-  --fs-xs: 12px;
-  --fs-sm: 13px;
-  --fs-base: 15px;
+  /* 맥·아이폰: 시스템 폰트(SF Pro · Apple SD Gothic Neo — OS 가 자동 선택) / 그 외: Pretendard
+     -apple-system · BlinkMacSystemFont 는 애플 기기에서만 인식된다.
+     'Apple SD Gothic Neo' 를 이름으로 적지 않는 이유: 윈도우에 복사 설치된 맥 폰트는 굵게 뭉개져 보여서 */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+  --ls-body: -0.01em;
+  --fs-2xs: 12px;
+  --fs-xs: 13px;
+  --fs-sm: 14px;   /* 기본 */
   --fs-md: 16px;
-  --fs-lg: 18px;
-  --fs-xl: 20px;
-  --fs-2xl: 24px;
-  --fs-3xl: clamp(26px, 3vw, 32px);
-  --fs-4xl: clamp(30px, 4vw, 44px);
-  --fs-5xl: clamp(36px, 6vw, 68px);
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+  --fs-2xl: 36px;
   --fw-regular: 400;
   --fw-medium: 500;
+  --fw-semibold: 600;
   --fw-bold: 700;
-  --fw-black: 900;
-  --lh-tight: 1.2;
-  --lh-snug: 1.4;
-  --lh-body: 1.65;
-  --ls-tight: -0.02em;
-  --ls-tighter: -0.035em;
+  --lh-tight: 1.25;
+  --lh-body: 1.5;
+  --lh-doc: 1.7;
+  --ls-tight: -0.03em;
+
+  /* ---------- Control sizes ---------- */
+  --control-h: 44px;
+  --control-h-sm: 36px;
+  --control-h-lg: 54px;
 
   /* ---------- Layout ---------- */
-  --container-max: 1200px;
-  --navbar-height: 64px;
-  --studio-left: 320px;
-  --studio-right: 340px;
+  --header-h: 72px;
+  --pin-w: 150px;
+  --doc-max: 720px;
+  --page-max: 1280px;
+  --frame-max: 1680px;   /* 와이드 프레임 최대 폭 */
+  --frame-gap: 24px;     /* 프레임 바깥 여백 */
+  --scrollbar-w: 12px;   /* 스크롤바 폭 (막대는 테두리 3px 빼고 6px) */
 
   /* ---------- Motion ---------- */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 400ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
 
   /* ---------- Z-index ---------- */
-  --z-nav: 100;
+  --z-shell: 100;
+  --z-float: 150;
   --z-dropdown: 200;
+  --z-tooltip: 300;
   --z-modal: 1000;
   --z-toast: 1100;
-
-  /* ---------- Mask (색이 아닌 불투명 마스크용) ---------- */
-  --mask-solid: #000;
 }

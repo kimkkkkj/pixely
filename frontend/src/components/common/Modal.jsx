@@ -2,8 +2,8 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Button from './Button';
 
-/** 접근성 모달: ESC 닫기, 포커스 트랩, 배경 스크롤 잠금 */
-export default function Modal({ open, onClose, title, description, children, footer, size, dismissible = true }) {
+/** 접근성 모달: ESC 닫기, 포커스 트랩, 배경 스크롤 잠금. size: sm | md | lg */
+export default function Modal({ open, onClose, title, description, children, footer, size = 'md', dismissible = true }) {
   const titleId = useId();
   const descId = useId();
   const dialogRef = useRef(null);
@@ -16,8 +16,7 @@ export default function Modal({ open, onClose, title, description, children, foo
     const dialog = dialogRef.current;
     const focusables = () =>
       dialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])');
-    const first = focusables()[0];
-    (dialog.querySelector('[data-autofocus]') || first || dialog).focus();
+    (dialog.querySelector('[data-autofocus]') || focusables()[0] || dialog).focus();
 
     const onKey = (e) => {
       if (e.key === 'Escape' && dismissible) onCloseRef.current?.();
@@ -47,10 +46,10 @@ export default function Modal({ open, onClose, title, description, children, foo
 
   if (!open) return null;
   return createPortal(
-    <div className="px-modal-backdrop" onMouseDown={(e) => dismissible && e.target === e.currentTarget && onClose?.()}>
+    <div className="modal-backdrop" onMouseDown={(e) => dismissible && e.target === e.currentTarget && onClose?.()}>
       <div
         ref={dialogRef}
-        className={`px-modal ${size === 'lg' ? 'px-modal--lg' : ''}`}
+        className={`modal modal--${size} ${title ? '' : 'modal--bare'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
@@ -58,16 +57,16 @@ export default function Modal({ open, onClose, title, description, children, foo
         tabIndex={-1}
       >
         {(title || dismissible) && (
-          <div className="px-modal__header">
-            <div>
-              {title && <h2 id={titleId} className="px-modal__title">{title}</h2>}
-              {description && <p id={descId} className="px-modal__desc">{description}</p>}
+          <div className="modal__header">
+            <div className="modal__heading">
+              {title && <h2 id={titleId} className="modal__title">{title}</h2>}
+              {description && <p id={descId} className="modal__desc">{description}</p>}
             </div>
-            {dismissible && <Button variant="ghost" size="sm" iconOnly icon="x" aria-label="닫기" onClick={onClose} />}
+            {dismissible && <Button variant="ghost" iconOnly icon="x" aria-label="닫기" onClick={onClose} className="modal__close" />}
           </div>
         )}
-        {children && <div className="px-modal__body">{children}</div>}
-        {footer && <div className="px-modal__footer">{footer}</div>}
+        {children && <div className="modal__body">{children}</div>}
+        {footer && <div className="modal__footer">{footer}</div>}
       </div>
     </div>,
     document.body,

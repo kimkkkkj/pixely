@@ -2,12 +2,17 @@ import { useEffect, useId, useRef, useState } from 'react';
 import Button from '../common/Button';
 import Icon from '../common/Icon';
 import Modal from '../common/Modal';
+import { SegmentedControl } from '../common/Display';
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX = 10 * 1024 * 1024;
+const TYPE_OPTIONS = [
+  { value: 'PRODUCT', label: '상품', icon: 'box' },
+  { value: 'MODEL', label: '모델', icon: 'user' },
+];
 
 /** 내 이미지 / 공용 샘플 업로드 공용 모달 */
-export default function UploadModal({ open, onClose, defaultType = 'PRODUCT', onUpload, title = '내 이미지 업로드', allowTypeChange = true }) {
+export default function UploadModal({ open, onClose, defaultType = 'PRODUCT', onUpload, title = 'Upload image', allowTypeChange = true }) {
   const id = useId();
   const inputRef = useRef(null);
   const [file, setFile] = useState(null);
@@ -70,7 +75,7 @@ export default function UploadModal({ open, onClose, defaultType = 'PRODUCT', on
       open={open}
       onClose={() => !submitting && onClose()}
       title={title}
-      description="jpg · png · webp, 10MB 이하. 서버에서 긴 변 1600px 로 자동 리사이즈됩니다."
+      description="jpg · png · webp, 10MB 이하. 긴 변 1600px로 자동 리사이즈됩니다."
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={submitting}>취소</Button>
@@ -78,18 +83,9 @@ export default function UploadModal({ open, onClose, defaultType = 'PRODUCT', on
         </>
       }
     >
-      <div className="d-grid gap-3">
+      <div className="u-stack">
         {allowTypeChange && (
-          <div className="px-tabs" role="radiogroup" aria-label="이미지 종류">
-            {[
-              ['PRODUCT', '상품 이미지'],
-              ['MODEL', '모델 이미지'],
-            ].map(([v, l]) => (
-              <button key={v} type="button" role="radio" aria-checked={type === v} aria-selected={type === v} className="px-tab" onClick={() => setType(v)}>
-                {l}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl options={TYPE_OPTIONS} value={type} onChange={setType} label="이미지 종류" idPrefix={`${id}-type`} role="radiogroup" />
         )}
 
         <button
@@ -112,7 +108,7 @@ export default function UploadModal({ open, onClose, defaultType = 'PRODUCT', on
             <img src={preview} alt="업로드할 이미지 미리보기" />
           ) : (
             <span className="upload-drop__empty">
-              <Icon name="upload" size={28} />
+              <span className="upload-drop__icon"><Icon name="upload" size={20} /></span>
               <strong>클릭하거나 파일을 끌어다 놓으세요</strong>
               <span>배경이 투명한 PNG 상품 이미지를 쓰면 합성이 더 자연스러워요</span>
             </span>
@@ -120,22 +116,22 @@ export default function UploadModal({ open, onClose, defaultType = 'PRODUCT', on
         </button>
         <input ref={inputRef} type="file" accept={ACCEPT.join(',')} hidden onChange={(e) => pick(e.target.files?.[0])} />
 
-        <div className="px-field">
-          <label className="px-label" htmlFor={`${id}-title`}>이름</label>
-          <input id={`${id}-title`} className="px-input" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="예: 봄 시즌 수분 크림" />
+        <div className="field">
+          <label className="field-label" htmlFor={`${id}-title`}>이름</label>
+          <input id={`${id}-title`} className="input" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="예: 봄 시즌 수분 크림" />
         </div>
-        <div className="px-field">
-          <label className="px-label" htmlFor={`${id}-tags`}>태그 (쉼표로 구분, 검색에 사용)</label>
-          <input id={`${id}-tags`} className="px-input" value={tags} maxLength={300} onChange={(e) => setTags(e.target.value)} placeholder="스킨케어, 크림" />
+        <div className="field">
+          <label className="field-label" htmlFor={`${id}-tags`}>태그 <span className="field-help">쉼표로 구분, 검색에 사용</span></label>
+          <input id={`${id}-tags`} className="input" value={tags} maxLength={300} onChange={(e) => setTags(e.target.value)} placeholder="스킨케어, 크림" />
         </div>
 
-        <label className="upload-consent">
+        <label className="checkbox">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <span>
             <strong>사용 권한이 있는 이미지만 업로드하세요.</strong> 타인의 사진·연예인 사진 등 저작권/초상권 허락을 받지 않은 이미지는 업로드할 수 없습니다.
           </span>
         </label>
-        {error && <p className="px-field-error" role="alert">{error}</p>}
+        {error && <p className="field-error" role="alert">{error}</p>}
       </div>
     </Modal>
   );

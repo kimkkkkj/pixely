@@ -50,3 +50,6 @@ _legacy/
 
 # Optional hero video copied from _legacy/video (large, local only)
 frontend/public/videos/
+
+# IntelliJ module folder created inside backend (local only)
+backend/PIXELY/
