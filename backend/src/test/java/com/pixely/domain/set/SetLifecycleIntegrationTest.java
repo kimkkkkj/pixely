@@ -19,25 +19,32 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.pixely.global.image.ImageUtils;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * 세트 조회 · 목록 · 실패한 컷 다시 만들기.
+ * 세트 조회 · 목록 · 실패한 컷 다시 만들기 · zip 내려받기.
  * 텍스처 컷만 일부러 실패시키는 엔진을 쓴다 (FAIL_TEXTURE). 엔진이 다르니 DB 도 따로 쓴다.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource(properties = "spring.datasource.url="
         + "jdbc:h2:mem:set-retry;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1")
-class SetRetryIntegrationTest {
+class SetLifecycleIntegrationTest {
 
     static final AtomicBoolean FAIL_TEXTURE = new AtomicBoolean();
 
@@ -229,5 +236,53 @@ class SetRetryIntegrationTest {
         mvc.perform(get("/api/sets/999999").header("Authorization", "Bearer " + mine)).andExpect(status().isNotFound());
         assertThat(json(mvc.perform(get("/api/sets").header("Authorization", "Bearer " + other)).andReturn())
                 .at("/data/totalElements").asInt()).isZero();
+        mvc.perform(get("/api/sets/" + id + "/download").header("Authorization", "Bearer " + other)).andExpect(status().isForbidden());
+    }
+
+    // ───────── zip 내려받기 ─────────
+
+    /** zip 안 파일 이름 → 내용 (zip 에 들어 있는 순서대로) */
+    private Map<String, byte[]> download(String token, long id) throws Exception {
+        MvcResult r = mvc.perform(get("/api/sets/" + id + "/download").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/zip"))
+                .andExpect(header().string("Content-Disposition", "attachment; filename=\"pixely-set-" + id + ".zip\""))
+                .andReturn();
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(r.getResponse().getContentAsByteArray()))) {
+            for (ZipEntry e; (e = zip.getNextEntry()) != null; ) files.put(e.getName(), zip.readAllBytes());
+        }
+        return files;
+    }
+
+    @Test
+    void zipHasOnlyFinishedShotsAtTheirExactSize() throws Exception {
+        String token = signup();
+        FAIL_TEXTURE.set(true);
+        long id = createSet(token, "TEXTURE", "THUMBNAIL");
+        waitSettled(token, id);
+
+        Map<String, byte[]> partial = download(token, id);
+        assertThat(partial.keySet()).containsExactly("thumbnail.png");   // 실패한 텍스처는 빠진다
+        BufferedImage thumb = ImageUtils.decode(partial.get("thumbnail.png"));
+        assertThat(thumb.getWidth()).isEqualTo(1000);
+        assertThat(thumb.getHeight()).isEqualTo(1000);
+
+        FAIL_TEXTURE.set(false);
+        retry(token, id);
+        waitSettled(token, id);
+        // 다시 만든 뒤에는 둘 다, 컷 순서(썸네일 → 텍스처)로
+        assertThat(download(token, id).keySet()).containsExactly("thumbnail.png", "texture.png");
+    }
+
+    @Test
+    void nothingToDownloadUntilAShotIsFinished() throws Exception {
+        String token = signup();
+        FAIL_TEXTURE.set(true);
+        long id = createSet(token, "TEXTURE");
+        waitSettled(token, id);
+        mvc.perform(get("/api/sets/" + id + "/download").header("Authorization", "Bearer " + token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("GENERATION_NOT_READY"));
     }
 }

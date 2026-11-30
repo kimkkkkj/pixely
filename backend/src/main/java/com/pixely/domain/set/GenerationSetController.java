@@ -9,7 +9,10 @@ import com.pixely.global.common.PageResponse;
 import com.pixely.global.security.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -40,6 +43,16 @@ public class GenerationSetController {
                                                       @RequestParam(defaultValue = "12") int size,
                                                       @AuthenticationPrincipal UserPrincipal principal) {
         return ApiResponse.ok(setService.listMine(principal, page, size));
+    }
+
+    /** 완성된 컷만 zip 으로 (pixely-set-{id}.zip). 완성된 컷이 없으면 409 */
+    @GetMapping("/{id}/download")
+    public ResponseEntity<byte[]> download(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        SetArchive archive = setService.download(id, principal);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("application/zip"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(archive.fileName()).build().toString())
+                .body(archive.bytes());
     }
 
     /** 실패한 컷만 다시 만든다 (202). 다시 만들 컷이 없거나 횟수를 다 썼으면 409 */

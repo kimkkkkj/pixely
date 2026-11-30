@@ -16,6 +16,7 @@ import com.pixely.global.common.PageResponse;
 import com.pixely.global.exception.BusinessException;
 import com.pixely.global.exception.ErrorCode;
 import com.pixely.global.security.UserPrincipal;
+import com.pixely.global.storage.StorageService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -41,6 +42,7 @@ import java.util.stream.Collectors;
  * 4) 저장이 실패하면 차감한 횟수를 되돌린다
  *
  * 다시 만들기: 실패한 컷만, 컷마다 최대 Generation.MAX_ATTEMPTS 번까지
+ * 내려받기: 완성된 컷만 zip 하나로
  */
 @Service
 public class GenerationSetService {
@@ -62,13 +64,15 @@ public class GenerationSetService {
     private final LibraryImageRepository libraryRepository;
     private final GenerationService generationService;
     private final GenerationRateLimiter rateLimiter;
+    private final StorageService storage;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate tx;
 
     public GenerationSetService(GenerationSetRepository setRepository, GenerationRepository generationRepository,
                                 LibraryImageRepository libraryRepository, GenerationService generationService,
-                                GenerationRateLimiter rateLimiter, ApplicationEventPublisher events,
-                                PlatformTransactionManager transactionManager) {
+                                GenerationRateLimiter rateLimiter, StorageService storage,
+                                ApplicationEventPublisher events, PlatformTransactionManager transactionManager) {
+        this.storage = storage;
         this.setRepository = setRepository;
         this.generationRepository = generationRepository;
         this.libraryRepository = libraryRepository;
@@ -216,6 +220,30 @@ public class GenerationSetService {
         }
         rateLimiter.refund(user.id(), candidates.size() - reset.size());
         return detail(set);
+    }
+
+    // ───────── 내려받기 ─────────
+
+    /**
+     * 완성된 컷만 zip 하나로 (thumbnail.png, model-cut.png …). 컷은 저장할 때 이미 규격 크기라 그대로 넣는다.
+     * 파일을 전부 읽은 뒤에 zip 을 만든다 → 중간에 파일이 없어도 깨진 zip 대신 에러 응답이 나간다.
+     */
+    public SetArchive download(Long id, UserPrincipal user) {
+        GenerationSet set = requireAccessible(id, user);
+        List<Generation> done = generationRepository.findBySetIdOrderByIdAsc(set.getId()).stream()
+                .filter(g -> g.getStatus() == GenerationStatus.DONE && g.getResultUrl() != null)
+                .sorted(Comparator.comparing(Generation::shot))
+                .toList();
+        if (done.isEmpty()) {
+            throw new BusinessException(ErrorCode.GENERATION_NOT_READY, "완성된 컷이 아직 없어요.");
+        }
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        for (Generation g : done) {
+            String key = storage.toKey(g.getResultUrl());
+            if (key == null) throw new BusinessException(ErrorCode.STORAGE_ERROR);
+            files.put(g.shot().fileName(), storage.load(key));
+        }
+        return SetArchive.zip("pixely-set-%d.zip".formatted(set.getId()), files);
     }
 
     // ───────── 권한 ─────────
