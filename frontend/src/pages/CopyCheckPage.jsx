@@ -13,24 +13,26 @@ const EXAMPLE = [
   '피부과 전문의가 추천한 임상 완료 제품.',
   '패키지는 재생 플라스틱으로 만들었어요.',
 ].join('\n');
-const CHECKS = ['의약품 오인 (치료 · 재생 · 진정 · 염증 …)', '기능성 오인 (미백 · 주름 개선 · 자외선 차단)', '전문가 · 병원 추천', '안전성 단정 (부작용 없음 · 무자극)', '절대 표현 (최고 · 유일 · No.1)', '인증 필요 (천연 · 유기농 화장품)', '전후 비교 · 임상 · 체험단'];
-
-const levelClass = (f) => (f.level === 'BANNED' ? 'is-banned' : 'is-evidence');
+const GROUPS = [
+  { level: 'BANNED', title: '고쳐야 해요', sub: '화장품 광고에 쓸 수 없는 표현이에요' },
+  { level: 'NEEDS_EVIDENCE', title: '근거 자료가 있으면 쓸 수 있어요', sub: '시험 결과 · 인증 · 기능성 심사가 있어야 해요' },
+];
+const tone = (level) => (level === 'BANNED' ? 'is-banned' : 'is-evidence');
 
 /**
- * 입력칸 + 같은 자리에 겹친 밑그림(표시된 단어에 색).
- * 밑그림은 검사가 끝난 글과 지금 글이 같을 때만 색을 칠한다 → 입력 중에 엉뚱한 곳이 칠해지지 않게.
+ * 입력칸 + 같은 자리에 겹친 밑그림(걸린 단어에 밑줄).
+ * 밑그림은 검사가 끝난 글과 지금 글이 같을 때만 칠한다 → 입력 중에 엉뚱한 곳이 칠해지지 않게.
  */
-function HighlightEditor({ value, onChange, findings, activeIndex, onCaret, inputRef }) {
+function HighlightEditor({ value, onChange, findings, openKey, onCaret, inputRef }) {
   const backdropRef = useRef(null);
   const parts = useMemo(() => {
     if (!findings) return [value];
     const out = [];
     let at = 0;
-    findings.forEach((f, i) => {
+    findings.forEach((f) => {
       if (f.start > at) out.push(value.slice(at, f.start));
       out.push(
-        <mark key={i} className={`${levelClass(f)} ${i === activeIndex ? 'is-active' : ''}`}>
+        <mark key={f.key} className={`${tone(f.level)} ${f.key === openKey ? 'is-open' : ''}`}>
           {value.slice(f.start, f.end)}
         </mark>,
       );
@@ -38,11 +40,7 @@ function HighlightEditor({ value, onChange, findings, activeIndex, onCaret, inpu
     });
     out.push(value.slice(at));
     return out;
-  }, [value, findings, activeIndex]);
-
-  const syncScroll = (e) => {
-    if (backdropRef.current) backdropRef.current.scrollTop = e.target.scrollTop;
-  };
+  }, [value, findings, openKey]);
 
   return (
     <div className="copy-editor">
@@ -57,36 +55,40 @@ function HighlightEditor({ value, onChange, findings, activeIndex, onCaret, inpu
         maxLength={MAX}
         spellCheck={false}
         onChange={(e) => onChange(e.target.value)}
-        onScroll={syncScroll}
+        onScroll={(e) => {
+          if (backdropRef.current) backdropRef.current.scrollTop = e.target.scrollTop;
+        }}
         onSelect={(e) => onCaret(e.target.selectionStart)}
-        placeholder={'상세페이지 문구를 붙여 넣어 주세요.\n예) 매일 바르는 여드름 완화 크림!'}
+        placeholder="상세페이지 문구를 붙여 넣어 주세요"
         aria-label="검수할 문구"
       />
-      <span className="copy-editor__count num">{value.length} / {MAX}</span>
     </div>
   );
 }
 
-function FindingCard({ f, active, onSelect, onReplace }) {
+/**
+ * 걸린 표현 하나: 회색 카드에 심각도(색 글자) · 종류 · 표현 · 이유가 늘 보이고, 바꿀 말은 밑줄 글자.
+ * 누르면 고른 상태(연한 바탕)가 되고 입력칸에서 같은 단어가 선택된다.
+ */
+function FindingItem({ f, active, onSelect, onReplace }) {
   return (
-    <div className={`copy-card ${active ? 'is-active' : ''}`}>
-      <button type="button" className="copy-card__main" onClick={onSelect} aria-pressed={active}>
-        <span className="copy-card__top">
-          <span className={`copy-badge ${levelClass(f)}`}>{f.levelLabel}</span>
-          <span className="copy-card__cat">{f.categoryLabel}</span>
-        </span>
-        <span className="copy-card__word">“{f.matched}”</span>
-        <span className="copy-card__why">{f.reason}</span>
-        <span className="copy-card__basis">근거: {f.basis}</span>
+    <li className={`copy-item ${tone(f.level)} ${active ? 'is-active' : ''}`}>
+      <button type="button" className="copy-item__main" onClick={onSelect} aria-pressed={active}>
+        <span className="copy-item__meta"><em>{f.levelLabel}</em> · {f.categoryLabel}</span>
+        <b className="copy-item__word">{f.matched}</b>
+        <span className="copy-item__why">{f.reason}</span>
       </button>
-      <div className="copy-card__fix">
-        <small>이렇게 바꿔 보세요</small>
+      <p className="copy-item__fix">
+        <span className="copy-item__fix-label">바꾸기</span>
         {f.suggestions.map((s) => (
-          <button key={s} type="button" className="copy-fix" onClick={() => onReplace(s)}>{s}</button>
+          <button key={s} type="button" className="copy-item__link" onClick={() => onReplace(s)} aria-label={`${f.matched} 대신 ${s}`}>
+            {s}
+          </button>
         ))}
-        <button type="button" className="copy-fix is-remove" onClick={() => onReplace('')}>빼기</button>
-      </div>
-    </div>
+        <button type="button" className="copy-item__link is-plain" onClick={() => onReplace('')}>빼기</button>
+      </p>
+      <p className="copy-item__basis">{f.basis}</p>
+    </li>
   );
 }
 
@@ -94,9 +96,8 @@ function FindingCard({ f, active, onSelect, onReplace }) {
 export default function CopyCheckPage() {
   const [text, setText] = useState(() => sessionStorage.getItem(STORAGE_KEY) ?? '');
   const [result, setResult] = useState(null); // { text, findings, summary } — text: 이 결과가 검사한 글
-  const [checking, setChecking] = useState(false);
   const [error, setError] = useState(null);
-  const [active, setActive] = useState(-1);
+  const [openKey, setOpenKey] = useState(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -112,15 +113,12 @@ export default function CopyCheckPage() {
     }
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setChecking(true);
       try {
         const data = await copyCheckApi.check(text, controller.signal);
-        setResult({ text, ...data });
+        setResult({ text, ...data, findings: data.findings.map((f) => ({ ...f, key: `${f.ruleId}-${f.start}` })) });
         setError(null);
       } catch (e) {
         if (!controller.signal.aborted) setError(e.message);
-      } finally {
-        if (!controller.signal.aborted) setChecking(false);
       }
     }, DEBOUNCE_MS);
     return () => {
@@ -132,18 +130,19 @@ export default function CopyCheckPage() {
   const fresh = result && result.text === text;   // 지금 글을 검사한 결과인지
   const findings = fresh ? result.findings : null;
 
-  // 입력칸의 커서가 표시된 단어 안에 있으면 그 카드를 강조
+  // 입력칸의 커서가 걸린 단어 안에 있으면 그 줄을 펼친다
   const onCaret = useCallback(
-    (pos) => setActive(findings ? findings.findIndex((f) => f.start <= pos && pos <= f.end) : -1),
+    (pos) => {
+      const hit = findings?.find((f) => f.start <= pos && pos <= f.end);
+      if (hit) setOpenKey(hit.key);
+    },
     [findings],
   );
 
-  const select = (i) => {
-    setActive(i);
-    const f = findings[i];
-    const input = inputRef.current;
-    input?.focus();
-    input?.setSelectionRange(f.start, f.end);
+  const toggle = (f) => {
+    const next = openKey === f.key ? null : f.key;
+    setOpenKey(next);
+    if (next) inputRef.current?.setSelectionRange(f.start, f.end);
   };
 
   // 바꿔 쓸 표현으로 교체 (빈 문자열이면 빼고, 앞뒤 띄어쓰기가 겹치지 않게)
@@ -152,9 +151,8 @@ export default function CopyCheckPage() {
     let after = text.slice(f.end);
     if (!replacement && before.endsWith(' ') && after.startsWith(' ')) after = after.slice(1);
     if (!replacement && !before.trim()) before = before.trimStart();
-    const next = before + replacement + after;
-    setText(next);
-    setActive(-1);
+    setText(before + replacement + after);
+    setOpenKey(null);
     requestAnimationFrame(() => {
       const pos = before.length + replacement.length;
       inputRef.current?.focus();
@@ -162,58 +160,71 @@ export default function CopyCheckPage() {
     });
   };
 
+  const banned = result?.summary.banned ?? 0;
+  const evidence = result?.summary.needsEvidence ?? 0;
+
   return (
-    <div className="page page--wide page--fill">
-      <div className="copy-head">
-        <p className="page-eyebrow" aria-hidden="true">COPY CHECK</p>
-        <h1 className="page-title">상세페이지 문구 검수</h1>
-        <p className="page-subtitle">문구를 붙여 넣으면 화장품 광고에서 문제가 될 수 있는 표현을 찾아 드려요. 적는 동안 바로 검사해요.</p>
+    <div className="page page--wide">
+      <div className="copy-top">
+        <h1 className="copy-top__title">광고 문구 검수</h1>
+        <p className="copy-top__sub">상세페이지 문구를 붙여 넣으면 화장품 광고에서 문제가 될 수 있는 표현을 찾아 드려요.</p>
       </div>
 
-      <div className="copy-grid">
-        <section aria-label="문구">
-          <div className="copy-label">
-            <span>문구</span>
-            <span className="copy-label__actions">
-              <button type="button" className="copy-link" onClick={() => setText(EXAMPLE)}>예시 문구 넣기</button>
-              <button type="button" className="copy-link" onClick={() => setText('')} disabled={!text}>지우기</button>
-            </span>
+      <div className="copy-split">
+        <section className="copy-col" aria-label="문구">
+          <div className="copy-col__head">
+            <p className="copy-col__title">문구</p>
+            <button type="button" className="copy-tool" onClick={() => setText(EXAMPLE)}>예시 넣기</button>
+            <button type="button" className="copy-tool" onClick={() => setText('')} disabled={!text}>지우기</button>
           </div>
-          <HighlightEditor value={text} onChange={setText} findings={findings} activeIndex={active} onCaret={onCaret} inputRef={inputRef} />
+          <div className="copy-editor-wrap">
+            <HighlightEditor value={text} onChange={setText} findings={findings} openKey={openKey} onCaret={onCaret} inputRef={inputRef} />
+            <span className="copy-count num">{text.length.toLocaleString('ko-KR')} / {MAX.toLocaleString('ko-KR')}</span>
+          </div>
           <p className="copy-note">
-            <Icon name="info" size={14} />
             법률 자문이 아닌 참고용 검수예요. 화장품법과 식약처 「화장품 표시·광고 관리 지침」을 바탕으로 만들었지만 모든 경우를 다루지는 않아요.
           </p>
         </section>
 
-        <section className="copy-result" aria-label="검수 결과" aria-live="polite" aria-busy={checking || undefined}>
+        <section className="copy-col" aria-label="검수 결과" aria-live="polite">
+          <div className="copy-col__head"><p className="copy-col__title">검수 결과</p></div>
+          <div className="copy-stats">
+            <div className="copy-stat is-banned">
+              <span>고쳐야 할 표현</span>
+              <b className="num">{fresh ? banned : '–'}</b>
+            </div>
+            <div className="copy-stat is-evidence">
+              <span>확인이 필요한 표현</span>
+              <b className="num">{fresh ? evidence : '–'}</b>
+            </div>
+          </div>
+
           {!text.trim() ? (
-            <div className="copy-intro">
-              <p className="copy-intro__title">이런 표현을 찾아요</p>
-              <ul>{CHECKS.map((c) => <li key={c}>{c}</li>)}</ul>
-            </div>
+            <p className="copy-empty">왼쪽에 문구를 넣으면 여기에 결과가 나와요.</p>
           ) : error && !fresh ? (
-            <div className="copy-state is-error"><Icon name="alert" size={18} />{error}</div>
+            <p className="copy-empty is-error">{error}</p>
           ) : !fresh ? (
-            <div className="copy-state"><span className="canvas__dots" aria-hidden="true" />검사하는 중</div>
+            <p className="copy-empty">확인하고 있어요<span className="canvas__dots" aria-hidden="true" /></p>
           ) : findings.length === 0 ? (
-            <div className="copy-state is-clean">
-              <Icon name="checkCircle" size={22} />
-              <b>문제 될 만한 표현을 찾지 못했어요</b>
-              <span>그래도 효능을 단정하는 표현은 한 번 더 확인해 주세요.</span>
-            </div>
+            <p className="copy-empty is-clean">
+              <Icon name="checkCircle" size={18} />
+              문제 될 만한 표현을 찾지 못했어요. 그래도 효능을 단정하는 표현은 한 번 더 확인해 주세요.
+            </p>
           ) : (
-            <>
-              <div className="copy-summary">
-                {result.summary.banned > 0 && <span className="copy-chip is-banned">금지 <b className="num">{result.summary.banned}</b></span>}
-                {result.summary.needsEvidence > 0 && <span className="copy-chip is-evidence">입증 필요 <b className="num">{result.summary.needsEvidence}</b></span>}
-              </div>
-              <div className="copy-list">
-                {findings.map((f, i) => (
-                  <FindingCard key={`${f.ruleId}-${f.start}`} f={f} active={i === active} onSelect={() => select(i)} onReplace={(s) => replace(f, s)} />
-                ))}
-              </div>
-            </>
+            GROUPS.map((g) => {
+              const rows = findings.filter((f) => f.level === g.level);
+              if (!rows.length) return null;
+              return (
+                <div key={g.level} className="copy-section">
+                  <p className="copy-section__title">{g.title}<span>{g.sub}</span></p>
+                  <ul className="copy-items">
+                    {rows.map((f) => (
+                      <FindingItem key={f.key} f={f} active={openKey === f.key} onSelect={() => toggle(f)} onReplace={(s) => replace(f, s)} />
+                    ))}
+                  </ul>
+                </div>
+              );
+            })
           )}
         </section>
       </div>
