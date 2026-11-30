@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faArrowDownWideShort, faArrowRight, faCamera, faCircleHalfStroke, faCloudSun, faEraser, faArrowRightFromBracket, faArrowUpFromBracket, faArrowUpRightFromSquare, faBars,
+  faArrowDownWideShort, faArrowRight, faCamera, faCircleHalfStroke, faCloudSun, faDesktop, faEraser, faArrowRightFromBracket, faArrowUpFromBracket, faArrowUpRightFromSquare, faBars,
   faBookOpen, faBoxOpen, faCheck, faChevronDown, faChevronLeft, faChevronRight, faChevronUp, faCircleCheck,
   faCircleExclamation, faCircleInfo, faDownload, faExpand, faLayerGroup, faLock, faMagnifyingGlass,
   faMagnifyingGlassMinus, faMagnifyingGlassPlus, faPen, faPlus, faRotateRight, faShareNodes, faShieldHalved,
@@ -42,6 +42,7 @@ const ICONS = {
   help: faCircleQuestion,
   book: faBookOpen,
   compass: faCompass,
+  desktop: faDesktop,
   eye: faEye,
   eyeOff: faEyeSlash,
   contrast: faCircleHalfStroke,

@@ -214,16 +214,8 @@
 .composer__clear:hover:not(:disabled) { background: var(--color-fill); color: var(--color-text); }
 .composer__clear:disabled { opacity: 0.4; cursor: default; }
 
-/* ---------- 좁은 화면 ---------- */
+/* ---------- 작은 노트북 ---------- */
 @media (max-width: 1279px) { :root { --pin-w: 150px; } }
-@media (max-width: 599px) { :root { --grid-cols: 2; } }
-@media (max-width: 1023px) {
-  .studio { display: flex; flex-direction: column; overflow-y: auto; padding: 0 var(--space-4) var(--space-6); gap: var(--space-6); }
-  .builder { order: -1; flex-shrink: 0; overflow: visible; }
-  .builder__scroll { overflow: visible; }
-  .feed { flex-shrink: 0; height: 85vh; }
-  :root { --pin-w: 150px; }
-}
 
 /* ---------- 데스크톱: 카드 안을 좌우 2단으로 ----------
    왼쪽: 미리보기(남는 높이를 모두 사용) + 결과 버튼 / 오른쪽: 사용할 이미지 · 요청사항 · 생성 버튼

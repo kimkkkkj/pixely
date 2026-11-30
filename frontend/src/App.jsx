@@ -6,6 +6,8 @@ import TopNav from './components/layout/TopNav';
 import LoginModal from './components/layout/LoginModal';
 import GuideTour from './components/layout/GuideTour';
 import FaqPanel from './components/layout/FaqPanel';
+import DesktopOnly from './components/layout/DesktopOnly';
+import { useIsNarrow } from './hooks/useIsNarrow';
 import { RequireAdmin, RequireAuth, RootRedirect } from './components/layout/Guards';
 import { ConfirmHost, ToastViewport } from './components/common/Feedback';
 import { Loader } from './components/common/Display';
@@ -34,6 +36,9 @@ export default function App() {
   const setUser = useAuthStore((s) => s.setUser);
   const isAuth = AUTH_PATHS.includes(location.pathname);
   const isStudio = location.pathname.startsWith('/studio');
+  const narrow = useIsNarrow();
+  // PC 전용 서비스: 좁은 화면은 안내만. 공유 링크는 휴대폰으로 많이 열어서 예외
+  const blocked = narrow && !location.pathname.startsWith('/share/');
 
   useEffect(() => {
     if (!isStudio) window.scrollTo(0, 0);
@@ -43,6 +48,8 @@ export default function App() {
   useEffect(() => {
     if (token) authApi.me().then(setUser).catch(() => {});
   }, [token, setUser]);
+
+  if (blocked) return <><DesktopOnly /><ToastViewport /></>;
 
   return (
     <div className={`app ${isStudio ? 'app--workspace' : ''} ${isAuth ? 'app--bare' : ''}`}>
