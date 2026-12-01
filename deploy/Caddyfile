@@ -1,0 +1,29 @@
+# pixely-web: 프론트 파일 + 백엔드 프록시 (HTTP :80, 인증서 없음)
+# HTTPS 와 kgjdev.com/pixely 경로는 pupoo 저장소의 Caddy(web)가 맡고, /pixely 를 떼고 여기로 넘겨준다.
+#   브라우저 kgjdev.com/pixely/api/...  → (pupoo Caddy) /api/...  → 여기 → backend:8081
+{
+	auto_https off
+	admin off
+	servers {
+		# 앞단 Caddy 가 붙인 X-Forwarded-For(실제 사용자 IP)를 지우지 않고 넘긴다 → IP당 하루 제한에 쓰임
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	@backend path /api/* /files/*
+	handle @backend {
+		reverse_proxy backend:8081
+	}
+
+	# SPA: 없는 경로는 index.html 로 (React Router 가 처리)
+	handle {
+		root * /srv/pixely
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}

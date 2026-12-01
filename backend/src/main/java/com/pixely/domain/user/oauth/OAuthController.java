@@ -36,7 +36,7 @@ import java.util.List;
 public class OAuthController {
 
     private static final String COOKIE = "pixely_oauth";
-    private static final String COOKIE_PATH = "/api/auth/oauth";
+    private static final String COOKIE_PATH = "/api/auth/oauth";   // 브라우저 기준으로는 앞에 하위 경로가 붙는다
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final PixelyProperties properties;
@@ -109,7 +109,7 @@ public class OAuthController {
                 .httpOnly(true)
                 .secure(frontBase().startsWith("https://"))
                 .sameSite("Lax")   // 제공자에서 돌아오는 최상위 이동(GET)에는 쿠키가 실린다
-                .path(COOKIE_PATH)
+                .path(properties.basePath() + COOKIE_PATH)
                 .maxAge(maxAge)
                 .build();
     }

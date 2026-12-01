@@ -2,12 +2,12 @@
   "name": "PIXELY",
   "short_name": "PIXELY",
   "description": "상품 이미지 + 모델 = 광고 컷, 몇 초 만에",
-  "start_url": "/",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#F0F0F2",
   "theme_color": "#F0F0F2",
   "icons": [
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/favicon-32.png", "sizes": "32x32", "type": "image/png" }
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/favicon-32.png", "sizes": "32x32", "type": "image/png" }
   ]
 }

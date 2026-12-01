@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+backend
+ai-server
+_legacy
+db
+.git
+.idea
+.env

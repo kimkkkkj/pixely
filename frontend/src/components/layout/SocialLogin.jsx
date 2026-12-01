@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { authApi } from '../../api';
+import { withBase } from '../../lib/base';
 
 /* 제공자 로고 (각 사의 로그인 버튼 가이드에 맞춘 심볼) */
 function GoogleMark() {
@@ -66,7 +67,7 @@ export default function SocialLogin({ from, mode = 'login', compact = false }) {
             <a
               key={key}
               className={`social-row__btn social__btn--${key} ${on ? '' : 'is-disabled'}`}
-              href={on ? `/api/auth/oauth/${key}/start?from=${encodeURIComponent(target)}` : undefined}
+              href={on ? withBase(`/api/auth/oauth/${key}/start?from=${encodeURIComponent(target)}`) : undefined}
               aria-label={label}
               aria-disabled={!on || undefined}
               title={on ? label : `${label} · 서버에 키를 설정하면 사용할 수 있어요`}
@@ -87,7 +88,7 @@ export default function SocialLogin({ from, mode = 'login', compact = false }) {
           <a
             key={key}
             className={`social__btn social__btn--${key} ${on ? '' : 'is-disabled'}`}
-            href={on ? `/api/auth/oauth/${key}/start?from=${encodeURIComponent(target)}` : undefined}
+            href={on ? withBase(`/api/auth/oauth/${key}/start?from=${encodeURIComponent(target)}`) : undefined}
             aria-disabled={!on || undefined}
             title={on ? undefined : '서버에 키를 설정하면 사용할 수 있어요 (.env)'}
           >

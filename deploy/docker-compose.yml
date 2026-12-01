@@ -1,0 +1,51 @@
+# kgjdev.com/pixely — pupoo 와 같은 Lightsail 서버에 올린다
+#   브라우저 ─HTTPS→ pupoo 의 web(Caddy) ─/pixely 를 떼고→ pixely-web(Caddy :80) ─/api,/files→ backend(:8081)
+# pupoo 를 먼저 띄워야 한다 (pupoo_default 네트워크를 같이 쓴다). 사용법은 deploy/README.md
+name: pixely
+
+services:
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    env_file: ./.env
+    environment:
+      TZ: Asia/Seoul
+      JAVA_OPTS: -Dfile.encoding=UTF-8 -Xms128m -Xmx384m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC
+      SERVER_PORT: 8081
+      # DB: H2 파일 (MySQL 모드). 작은 서버에서 MySQL 을 하나 더 띄우지 않으려고
+      DB_URL: jdbc:h2:file:/app/data/pixely;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+      H2_CONSOLE_ENABLED: "false"
+      UPLOAD_DIR: /app/uploads
+      # 하위 경로: 이미지 주소 /pixely/files/..., 소셜 로그인 쿠키 경로 /pixely/api/auth/oauth
+      PUBLIC_PATH: /pixely
+      PUBLIC_BASE_URL: https://${DOMAIN:?deploy/.env 에 DOMAIN 을 설정하세요}/pixely
+      CORS_ALLOWED_ORIGINS: https://${DOMAIN}
+      # 앞단 Caddy 가 넘긴 X-Forwarded-For 로 실제 사용자 IP 를 본다 (IP당 하루 제한)
+      FORWARD_HEADERS_STRATEGY: framework
+    volumes:
+      - data:/app/data
+      - uploads:/app/uploads
+    mem_limit: 600m
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      default:
+      pupoo:
+        aliases:
+          - pixely-web
+    mem_limit: 64m
+
+volumes:
+  data:
+  uploads:
+
+networks:
+  pupoo:
+    external: true
+    name: pupoo_default

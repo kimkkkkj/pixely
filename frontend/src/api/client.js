@@ -1,8 +1,9 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
+import { BASE_URL } from '../lib/base';
 
-/** 모든 요청은 Vite 프록시(/api, /files)를 통해 백엔드로 전달된다 */
-export const http = axios.create({ baseURL: '/', timeout: 30000 });
+/** 모든 요청은 {하위 경로}/api 로 나가고, 개발에서는 Vite 프록시가 · 배포에서는 Caddy 가 백엔드로 넘긴다 */
+export const http = axios.create({ baseURL: BASE_URL, timeout: 30000 });
 
 http.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token;

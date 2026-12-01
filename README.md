@@ -114,13 +114,18 @@ npm run dev              # http://localhost:5174
   같은 이메일로 이미 가입한 계정이 있으면 자동으로 합치지 않고 막는다 (남의 계정을 가져가는 것 방지).
 - MySQL — `docker compose --env-file .env up -d` 후 `.env`의 `DB_URL` 바꾸기
 
+## 배포
+
+`kgjdev.com/pixely` — pupoo와 같은 Lightsail 서버에 Docker로 올린다. HTTPS는 pupoo의 Caddy가 맡고 `/pixely`만 이쪽으로 넘겨준다.
+순서는 [deploy/README.md](deploy/README.md).
+
 환경 쪽 메모는 [DECISIONS.md](DECISIONS.md)에 적어 둠.
 
 ## 테스트
 
 ```
 cd backend
-./gradlew test           # 150개 (문구 규칙 예시 64개 포함)
+./gradlew test           # 152개 (문구 규칙 예시 64개 포함)
 ```
 
 ```

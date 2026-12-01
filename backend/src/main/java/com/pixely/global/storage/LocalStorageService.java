@@ -18,8 +18,11 @@ public class LocalStorageService implements StorageService {
 
     private static final String URL_PREFIX = "/files/";
     private final Path root;
+    /** 브라우저에 주는 주소 앞부분: 로컬 "/files/", 하위 경로 배포 "/pixely/files/" */
+    private final String publicPrefix;
 
     public LocalStorageService(PixelyProperties properties) {
+        this.publicPrefix = properties.basePath() + URL_PREFIX;
         this.root = Path.of(properties.storage().uploadDir()).toAbsolutePath().normalize();
         try {
             Files.createDirectories(root);
@@ -65,13 +68,16 @@ public class LocalStorageService implements StorageService {
 
     @Override
     public String toUrl(String key) {
-        return URL_PREFIX + key;
+        return publicPrefix + key;
     }
 
+    /** 하위 경로가 붙은 주소와 예전(붙지 않은) 주소를 모두 받는다 */
     @Override
     public String toKey(String url) {
-        if (url == null || !url.startsWith(URL_PREFIX)) return null;
-        return url.substring(URL_PREFIX.length());
+        if (url == null) return null;
+        if (url.startsWith(publicPrefix)) return url.substring(publicPrefix.length());
+        if (url.startsWith(URL_PREFIX)) return url.substring(URL_PREFIX.length());
+        return null;
     }
 
     private Path resolve(String key) {

@@ -11,10 +11,21 @@ public record PixelyProperties(
         Admin admin,
         Cors cors,
         String publicBaseUrl,
+        String publicPath,
         Storage storage,
         Ai ai,
         OAuth oauth
 ) {
+    /**
+     * 브라우저가 보는 하위 경로 (배포: "/pixely", 로컬: "").
+     * 프록시가 이 경로를 떼고 넘겨주므로 서버 안의 경로는 그대로이고, 브라우저에 주는 주소 · 쿠키 경로에만 붙인다.
+     */
+    public String basePath() {
+        if (publicPath == null || publicPath.isBlank()) return "";
+        String p = publicPath.trim().replaceAll("/+$", "");
+        return p.isEmpty() ? "" : (p.startsWith("/") ? p : "/" + p);
+    }
+
     public record Jwt(String secret, long expirationMinutes) {}
 
     public record Admin(String email, String password) {}

@@ -1,6 +1,7 @@
 import logoFull from '../../assets/brand/logo.gif';
 import Button, { Spinner } from './Button';
 import Icon from './Icon';
+import { withBase } from '../../lib/base';
 
 export function Card({ as: Tag = 'div', pad = true, className = '', children, ...rest }) {
   return (
@@ -169,7 +170,7 @@ export function Logo({ height = 20, variant = 'full', className = '' }) {
   if (variant === 'mark') {
     return (
       <span className={`logo ${className}`}>
-        <img src="/icons/icon-512.png" alt="Pixely" width={height} height={height} style={{ borderRadius: '22%' }} />
+        <img src={withBase('/icons/icon-512.png')} alt="Pixely" width={height} height={height} style={{ borderRadius: '22%' }} />
       </span>
     );
   }

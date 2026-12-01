@@ -50,6 +50,8 @@ pixely:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5174}
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:5174}
+  # 하위 경로 배포(kgjdev.com/pixely)일 때 "/pixely". 이미지 주소(/pixely/files/...)와 로그인 쿠키 경로에 붙는다
+  public-path: ${PUBLIC_PATH:}
   storage:
     upload-dir: ${UPLOAD_DIR:./uploads}
   # 소셜 로그인 (키가 비어 있으면 그 버튼은 숨겨진다)

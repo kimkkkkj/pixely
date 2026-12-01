@@ -6,7 +6,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '..', '');
   const backendPort = env.SERVER_PORT || '8081';
   const backend = `http://localhost:${backendPort}`;
+  // 배포 하위 경로 (예: /pixely → kgjdev.com/pixely). 없으면 루트에서 동작
+  const basePath = (env.VITE_BASE_PATH || '').replace(/\/+$/, '');
   return {
+    base: `${basePath}/`,
     envDir: '..',
     plugins: [react()],
     server: {

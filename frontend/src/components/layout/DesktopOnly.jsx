@@ -3,17 +3,18 @@ import { DESKTOP_MIN } from '../../hooks/useIsNarrow';
 import { Logo } from '../common/Display';
 import Icon from '../common/Icon';
 import { toast } from '../../store/uiStore';
+import { BASE_URL } from '../../lib/base';
 
 /** PC 전용 안내: 폭이 좁으면 앱 대신 이 화면 (공유 페이지는 예외) */
 export default function DesktopOnly() {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.origin);
+      await navigator.clipboard.writeText(window.location.origin + BASE_URL);
       setCopied(true);
       toast.success('주소를 복사했어요. PC에서 열어 주세요.');
     } catch {
-      toast.info(window.location.origin);
+      toast.info(window.location.origin + BASE_URL);
     }
   };
 
