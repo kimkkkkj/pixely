@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.Locale;
 import java.util.Set;
 
@@ -94,6 +95,14 @@ public class LibraryService {
             throw new BusinessException(ErrorCode.FORBIDDEN, "공용 샘플만 관리자 메뉴에서 삭제할 수 있습니다.");
         }
         delete(image);
+    }
+
+    /** 시더용: 제목이 일치하는 공용 샘플을 지운다 (예전 코드 일러스트 모델 정리). 지운 개수를 돌려준다 */
+    @Transactional
+    public int deletePublicSamples(ImageType type, Collection<String> titles) {
+        var targets = repository.findByOwnerIdIsNullAndTypeAndTitleIn(type, titles);
+        targets.forEach(this::delete);
+        return targets.size();
     }
 
     private void delete(LibraryImage image) {

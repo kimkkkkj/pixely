@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -29,9 +30,10 @@ import java.util.Locale;
  * 시작 시 1회 실행:
  * 1) 관리자 계정 생성 (ADMIN_EMAIL / ADMIN_PASSWORD)
  *    + 개발용 테스트 셀러 계정 (DEV_SELLER_EMAIL / DEV_SELLER_PASSWORD 가 설정된 경우만)
- * 2) 공용 상품 샘플: classpath:seed/products (원본 시안 service-images/tab1 상품 이미지)
+ * 2) 공용 상품 샘플: classpath:seed/products (AI로 만든 가상 브랜드 상품 사진)
  *    → 없으면 코드로 그린 상품 일러스트
- * 3) 공용 모델 샘플: 항상 코드로 그린 가상 모델 (실존 인물/연예인 사진은 쓰지 않음)
+ * 3) 공용 모델 샘플: classpath:seed/models (AI로 만든 가상 인물 사진, 실존 인물 아님)
+ *    → 없으면 코드로 그린 가상 모델 일러스트
  * 4) 서버 재시작으로 중단된 PENDING/PROCESSING 생성 건을 FAILED 로 정리
  */
 @Slf4j
@@ -39,22 +41,47 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class DataSeeder implements ApplicationRunner {
 
-    /** classpath:seed/products/product-NN.jpg 의 제목/태그 (원본 tab1 순서) */
+    /** classpath:seed/products/{파일}.jpg 의 제목/태그. AI로 만든 가상 브랜드(PIXELY LAB) 상품. 번호는 기획한 목록 기준 */
     static final List<String[]> PRODUCT_SEEDS = List.of(
-            new String[]{"세라마이드 장벽 보습 크림 세트", "스킨케어,크림,보습,세트"},
-            new String[]{"히알루론산 수분 세럼 리필 기획", "스킨케어,세럼,수분"},
-            new String[]{"시카 B5+ 진정 밤", "스킨케어,크림,진정"},
-            new String[]{"징크 테카 트러블 세럼", "스킨케어,세럼,트러블"},
-            new String[]{"시카 B5 밤 대용량 기획", "스킨케어,크림,진정,세트"},
-            new String[]{"아쿠아 스쿠알란 수분 크림", "스킨케어,크림,수분"},
-            new String[]{"글루타치온 비타민 세럼 1+1", "스킨케어,세럼,미백"},
-            new String[]{"대나무 워터 부스팅 크림", "스킨케어,크림,수분"},
-            new String[]{"워터 립 틴트 4종", "메이크업,립,틴트"},
-            new String[]{"실키 립스틱", "메이크업,립"},
-            new String[]{"퍼펙트 립 키트", "메이크업,립,틴트,세트"},
-            new String[]{"매트 립스틱 듀오", "메이크업,립"},
-            new String[]{"글로시 립 틴트 컬렉션", "메이크업,립,틴트"},
-            new String[]{"멜팅 립 밤 6종", "메이크업,립,밤"});
+            new String[]{"product_01_ceramide_cream", "세라마이드 장벽 크림", "스킨케어,크림,보습"},
+            new String[]{"product_02_hyaluronic_serum", "히알루론산 수분 세럼", "스킨케어,세럼,수분"},
+            new String[]{"product_03_hydra_toner", "하이드라 수분 토너", "스킨케어,토너,수분"},
+            new String[]{"product_04_cleansing_foam", "약산성 클렌징 폼", "스킨케어,클렌징"},
+            new String[]{"product_05_cica_balm", "시카 진정 밤", "스킨케어,크림,진정"},
+            new String[]{"product_06_cica_ampoule", "시카 진정 앰플", "스킨케어,앰플,진정"},
+            new String[]{"product_07_zinc_serum", "징크 트러블 세럼", "스킨케어,세럼,트러블"},
+            new String[]{"product_08_sheet_mask", "시카 시트 마스크", "스킨케어,마스크팩,진정"},
+            new String[]{"product_09_vitamin_serum", "비타민 브라이트닝 세럼", "스킨케어,세럼,미백"},
+            new String[]{"product_10_tone_up_cream", "톤업 크림", "스킨케어,크림,톤업"},
+            new String[]{"product_11_retinol_cream", "레티놀 나이트 크림", "스킨케어,크림,안티에이징"},
+            new String[]{"product_12_eye_cream", "탄력 아이크림", "스킨케어,아이크림,안티에이징"},
+            new String[]{"product_13_sun_cream", "데일리 선크림", "선케어,선크림"},
+            new String[]{"product_14_sun_stick", "선스틱", "선케어,선스틱"},
+            new String[]{"product_15_lip_tint", "워터 립 틴트", "메이크업,립,틴트"},
+            new String[]{"product_16_matte_lipstick", "매트 립스틱", "메이크업,립,립스틱"},
+            new String[]{"product_17_lip_balm", "멜팅 립 밤", "메이크업,립,밤"},
+            new String[]{"product_18_glow_cushion", "글로우 쿠션", "메이크업,베이스,쿠션"},
+            new String[]{"product_19_eye_palette", "4구 아이섀도 팔레트", "메이크업,아이,섀도"},
+            new String[]{"product_20_mens_all_in_one", "남성 올인원 플루이드", "남성,올인원,스킨케어"},
+            new String[]{"product_25_balancing_essence", "밸런싱 에센스", "스킨케어,에센스,수분"});
+
+    /** 예전 공용 상품 샘플(실제 쇼핑몰 사진)의 제목 — 새 사진 시드가 있으면 시작할 때 지운다 */
+    static final List<String> LEGACY_PRODUCT_TITLES = List.of(
+            "세라마이드 장벽 보습 크림 세트", "히알루론산 수분 세럼 리필 기획", "시카 B5+ 진정 밤", "징크 테카 트러블 세럼",
+            "시카 B5 밤 대용량 기획", "아쿠아 스쿠알란 수분 크림", "글루타치온 비타민 세럼 1+1", "대나무 워터 부스팅 크림",
+            "워터 립 틴트 4종", "실키 립스틱", "퍼펙트 립 키트", "매트 립스틱 듀오", "글로시 립 틴트 컬렉션", "멜팅 립 밤 6종");
+
+    /** classpath:seed/models/{파일}.jpg 의 제목/태그. 번호는 기획한 20명 기준이라 빠진 번호가 있다 */
+    static final List<String[]> MODEL_SEEDS = List.of(
+            new String[]{"model_02_harin", "가상 모델 · 하린", "여성,20대,시크,립,색조"},
+            new String[]{"model_03_yuna", "가상 모델 · 유나", "여성,20대,러블리,블러셔"},
+            new String[]{"model_04_dahye", "가상 모델 · 다혜", "여성,20대,스포티,선케어"},
+            new String[]{"model_05_jiwoo", "가상 모델 · 지우", "여성,20대,미니멀,젠더리스"},
+            new String[]{"model_07_soyul", "가상 모델 · 소율", "여성,30대,오피스,기능성"},
+            new String[]{"model_14_jihu", "가상 모델 · 지후", "남성,20대,데일리,캐주얼"},
+            new String[]{"model_16_seojun", "가상 모델 · 서준", "남성,20대,소프트,스킨케어"},
+            new String[]{"model_17_minjun", "가상 모델 · 민준", "남성,30대,댄디,기능성"},
+            new String[]{"model_18_jaehyun", "가상 모델 · 재현", "남성,40대,그루밍,올인원"});
 
     private final UserRepository userRepository;
     private final LibraryImageRepository libraryImageRepository;
@@ -104,31 +131,46 @@ public class DataSeeder implements ApplicationRunner {
     }
 
     private void seedProducts() {
-        if (libraryImageRepository.countByOwnerIdIsNullAndType(ImageType.PRODUCT) > 0) return;
-        int seeded = 0;
-        for (int i = 0; i < PRODUCT_SEEDS.size(); i++) {
-            var resource = new ClassPathResource("seed/products/product-%02d.jpg".formatted(i + 1));
-            if (!resource.exists()) continue;
-            try (InputStream in = resource.getInputStream()) {
-                libraryService.saveImage(in.readAllBytes(), ImageType.PRODUCT, PRODUCT_SEEDS.get(i)[0],
-                        PRODUCT_SEEDS.get(i)[1], null);
-                seeded++;
-            } catch (IOException | RuntimeException e) {
-                log.warn("Skip product seed {}: {}", resource.getPath(), e.getMessage());
-            }
-        }
-        if (seeded == 0) {
-            PlaceholderImages.products().forEach(s -> libraryService.saveImage(ImageUtils.toPng(s.image()),
-                    ImageType.PRODUCT, s.title(), s.tags(), null));
-            seeded = PlaceholderImages.products().size();
-        }
-        log.info("Seeded {} public product samples", seeded);
+        List<String> legacy = new ArrayList<>(LEGACY_PRODUCT_TITLES);
+        PlaceholderImages.products().forEach(p -> legacy.add(p.title()));
+        seedPhotos(ImageType.PRODUCT, "products", PRODUCT_SEEDS, legacy, PlaceholderImages.products());
     }
 
     private void seedModels() {
-        if (libraryImageRepository.countByOwnerIdIsNullAndType(ImageType.MODEL) > 0) return;
-        PlaceholderImages.models().forEach(s -> libraryService.saveImage(ImageUtils.toPng(s.image()),
-                ImageType.MODEL, s.title(), s.tags(), null));
-        log.info("Seeded {} virtual model samples", PlaceholderImages.models().size());
+        seedPhotos(ImageType.MODEL, "models", MODEL_SEEDS,
+                PlaceholderImages.models().stream().map(PlaceholderImages.Sample::title).toList(), PlaceholderImages.models());
+    }
+
+    /**
+     * classpath:seed/{folder}/{파일}.jpg 를 공용 샘플로 넣는다.
+     * - 제목 기준으로 없는 것만 넣는다 → 기존 DB 에도 새 사진이 추가된다.
+     * - 사진 시드가 있으면 예전 샘플(legacyTitles 와 같은 제목의 공용 샘플)은 지운다.
+     *   기록은 이미지 id 만 들고 있어서, 지워진 샘플로 만든 예전 기록도 그대로 열린다.
+     * - 사진이 하나도 없고 샘플도 비어 있으면 코드로 그린 일러스트로 채운다.
+     */
+    private void seedPhotos(ImageType type, String folder, List<String[]> seeds, List<String> legacyTitles,
+                            List<PlaceholderImages.Sample> placeholders) {
+        int seeded = 0;
+        boolean anyFile = false;
+        for (String[] seed : seeds) {
+            var resource = new ClassPathResource("seed/%s/%s.jpg".formatted(folder, seed[0]));
+            if (!resource.exists()) continue;
+            anyFile = true;
+            if (libraryImageRepository.existsByOwnerIdIsNullAndTypeAndTitle(type, seed[1])) continue;
+            try (InputStream in = resource.getInputStream()) {
+                libraryService.saveImage(in.readAllBytes(), type, seed[1], seed[2], null);
+                seeded++;
+            } catch (IOException | RuntimeException e) {
+                log.warn("Skip {} seed {}: {}", folder, resource.getPath(), e.getMessage());
+            }
+        }
+        if (anyFile) {
+            int removed = libraryService.deletePublicSamples(type, legacyTitles);
+            if (removed > 0) log.info("Removed {} old {} samples", removed, folder);
+        } else if (libraryImageRepository.countByOwnerIdIsNullAndType(type) == 0) {
+            placeholders.forEach(p -> libraryService.saveImage(ImageUtils.toPng(p.image()), type, p.title(), p.tags(), null));
+            seeded = placeholders.size();
+        }
+        if (seeded > 0) log.info("Seeded {} public {} samples", seeded, folder);
     }
 }

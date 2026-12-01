@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
+import java.util.List;
+
 public interface LibraryImageRepository extends JpaRepository<LibraryImage, Long> {
 
     /** 공용 샘플 + (로그인 시) 내가 올린 이미지. q 는 이미 소문자 %패턴% 형태 */
@@ -27,4 +30,8 @@ public interface LibraryImageRepository extends JpaRepository<LibraryImage, Long
     Page<LibraryImage> searchPublic(@Param("type") ImageType type, @Param("q") String q, Pageable pageable);
 
     long countByOwnerIdIsNullAndType(ImageType type);
+
+    boolean existsByOwnerIdIsNullAndTypeAndTitle(ImageType type, String title);
+
+    List<LibraryImage> findByOwnerIdIsNullAndTypeAndTitleIn(ImageType type, Collection<String> titles);
 }

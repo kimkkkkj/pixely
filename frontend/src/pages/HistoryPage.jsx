@@ -110,7 +110,7 @@ function Closeup({ item, onClose }) {
   );
 }
 
-/** 내 기록 · 한 장 탭 (세트 기능 전에 스튜디오에서 만든 한 장짜리) */
+/** 내 기록 · 이전 기록 탭 (세트 기능 전에 스튜디오에서 한 장씩 만든 이미지) */
 function SingleHistory() {
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
@@ -165,14 +165,14 @@ function SingleHistory() {
         <div className="page-center">
           <EmptyState
             icon="history"
-            title="아직 만든 이미지가 없어요"
+            title="이전 기록이 없어요"
             description="세트 기능이 생기기 전에 한 장씩 만든 이미지가 여기에 보여요."
             action={<Button variant="primary" icon="grid" onClick={() => navigate('/studio')}>스튜디오로 가기</Button>}
           />
         </div>
       ) : (
         <>
-          <p className="history-count num">한 장 {total.toLocaleString('ko-KR')}개</p>
+          <p className="history-count num">이전 기록 {total.toLocaleString('ko-KR')}개</p>
           <div className="history-bar">
             <div className="search history-bar__search">
               <Icon name="search" size={18} />
@@ -205,22 +205,39 @@ function SingleHistory() {
 }
 
 const TABS = [
-  { value: 'sets', label: '세트' },
-  { value: 'single', label: '한 장' },
+  { value: 'sets', label: '광고 세트' },
+  { value: 'single', label: '이전 기록' },
 ];
 
 export default function HistoryPage() {
   const [tab, setTab] = useState('sets');
+  // 이전 기록(세트 기능 전 한 장짜리)이 있을 때만 탭을 보여 준다 → 대부분은 광고 세트만 보인다
+  const [hasLegacy, setHasLegacy] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    generationApi
+      .list({ page: 0, size: 1 })
+      .then((d) => alive && setHasLegacy(d.totalElements > 0))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   return (
     <div className="page page--wide page--fill">
       <div className="history-head">
         <p className="page-eyebrow" aria-hidden="true">HISTORY</p>
         <h1 className="page-title">내 기록</h1>
-        <SegmentedControl options={TABS} value={tab} onChange={setTab} label="기록 종류" idPrefix="history-tab" block={false} />
+        {hasLegacy && <SegmentedControl options={TABS} value={tab} onChange={setTab} label="기록 종류" idPrefix="history-tab" block={false} />}
       </div>
-      <div role="tabpanel" id="history-tab-panel" aria-labelledby={`history-tab-${tab}`}>
-        {tab === 'sets' ? <SetHistory /> : <SingleHistory />}
-      </div>
+      {hasLegacy ? (
+        <div role="tabpanel" id="history-tab-panel" aria-labelledby={`history-tab-${tab}`}>
+          {tab === 'sets' ? <SetHistory /> : <SingleHistory />}
+        </div>
+      ) : (
+        <SetHistory />
+      )}
     </div>
   );
 }
