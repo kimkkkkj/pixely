@@ -1,7 +1,7 @@
 import {
   ArrowDownWideNarrow, ArrowRight, ArrowUpFromLine, BookOpen, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
   CircleAlert, CircleCheck, CircleHelp, Clock, CloudSun, Compass, Contrast, Copy, Download, Eraser, Expand, ExternalLink, Eye, EyeOff,
-  Hand, Image, ImagePlus, Info, Layers, LayoutGrid, LoaderCircle, Lock, LogOut, Menu, Monitor, Package, PanelRight, Pencil, Plus,
+  Hand, Image, ImagePlus, Info, Layers, LayoutGrid, LoaderCircle, Lock, LogOut, Menu, Minus, Monitor, Package, PanelRight, Pencil, Plus,
   RotateCw, Search, Share2, Shield, SlidersHorizontal, SpellCheck, Trash2, User, WandSparkles, X, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
@@ -46,6 +46,7 @@ const ICONS = {
   camera: Camera,
   eraser: Eraser,
   plus: Plus,
+  minus: Minus,
   wand: WandSparkles,
   edit: Pencil,
   external: ExternalLink,

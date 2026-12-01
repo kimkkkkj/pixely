@@ -11,23 +11,35 @@ const MAX_PROMPT = 1000;
 const TYPE_ICON = { [IMAGE_TYPES.PRODUCT]: 'box', [IMAGE_TYPES.MODEL]: 'user' };
 const TYPE_KO = { [IMAGE_TYPES.PRODUCT]: '상품', [IMAGE_TYPES.MODEL]: '모델' };
 
-/** 상품 · 모델 한 줄: 썸네일 · 이름 · [선택]/[변경] — 누르면 왼쪽 목록에서 고른다 */
-function PickRow({ type, image, onPick, note, warn }) {
+/**
+ * 상품 · 모델 한 줄: 썸네일 · 이름 · [고르기] 또는 [변경][삭제].
+ * 줄을 누르면 왼쪽 목록에서 고르고, [삭제]는 고른 것만 비운다.
+ */
+function PickRow({ type, image, onPick, onClear, note, warn }) {
   const ko = TYPE_KO[type];
   return (
-    <button type="button" className="pick" onClick={() => onPick(type)} aria-label={image ? `${ko}: ${image.title} — 변경하기` : `${ko} 고르기`}>
-      <span className={`pick__thumb ${image && type === IMAGE_TYPES.PRODUCT ? 'pick__thumb--product' : ''}`}>
-        {image ? <img src={image.imageUrl} alt="" /> : <Icon name={TYPE_ICON[type]} size={20} />}
-      </span>
-      <span className="pick__meta">
-        <span className="pick__label">
-          {ko}
-          {note && <span className={`pick__note ${warn ? 'is-warn' : ''}`}> · {note}</span>}
+    <div className="pick">
+      <button type="button" className="pick__main" onClick={() => onPick(type)} aria-label={image ? `${ko}: ${image.title} — 변경하기` : `${ko} 고르기`}>
+        <span className={`pick__thumb ${image && type === IMAGE_TYPES.PRODUCT ? 'pick__thumb--product' : ''}`}>
+          {image ? <img src={image.imageUrl} alt="" /> : <Icon name={TYPE_ICON[type]} size={20} />}
         </span>
-        <span className={`pick__value ${image ? '' : 'is-empty'}`}>{image ? image.title : '아직 고르지 않았어요'}</span>
-      </span>
-      <span className={`pick__btn ${image ? '' : 'is-primary'}`} aria-hidden="true">{image ? '변경' : '고르기'}</span>
-    </button>
+        <span className="pick__meta">
+          <span className="pick__label">
+            {ko}
+            {note && <span className={`pick__note ${warn ? 'is-warn' : ''}`}> · {note}</span>}
+          </span>
+          <span className={`pick__value ${image ? '' : 'is-empty'}`}>{image ? image.title : '아직 고르지 않았어요'}</span>
+        </span>
+        <span className={`pick__btn ${image ? '' : 'is-primary'}`} aria-hidden="true">{image ? '변경' : '고르기'}</span>
+      </button>
+      {image && (
+        <Tooltip text="선택 지우기">
+          <button type="button" className="pick__btn pick__clear" onClick={() => onClear(type)} aria-label={`${ko} 선택 지우기`}>
+            <Icon name="trash" size={16} />
+          </button>
+        </Tooltip>
+      )}
+    </div>
   );
 }
 
@@ -139,6 +151,7 @@ export default function Builder({ set, submitting, onPick, onGenerate, onRetry, 
   const id = useId();
   const product = useStudioStore((s) => s.product);
   const model = useStudioStore((s) => s.model);
+  const clearSlot = useStudioStore((s) => s.clearSlot);
   const shots = useStudioStore((s) => s.shots);
   const toggleShot = useStudioStore((s) => s.toggleShot);
   const prompt = useStudioStore((s) => s.prompt);
@@ -182,11 +195,12 @@ export default function Builder({ set, submitting, onPick, onGenerate, onRetry, 
         <h2 id="builder-title" className="form__title">상세페이지 이미지를<br />한 번에 만들어 볼까요?</h2>
 
         <div className="picks" role="group" aria-label="고른 상품 · 모델">
-          <PickRow type={IMAGE_TYPES.PRODUCT} image={product} onPick={onPick} />
+          <PickRow type={IMAGE_TYPES.PRODUCT} image={product} onPick={onPick} onClear={clearSlot} />
           <PickRow
             type={IMAGE_TYPES.MODEL}
             image={model}
             onPick={onPick}
+            onClear={clearSlot}
             note="연출컷 · 사용법에만 필요"
           />
         </div>
@@ -223,7 +237,7 @@ export default function Builder({ set, submitting, onPick, onGenerate, onRetry, 
         <div className="form__cta">
           <Tooltip text={busy ? null : reason} block>
             <button type="button" className="cta" onClick={onGenerate} disabled={busy || !ready} aria-busy={busy || undefined} aria-describedby={`${id}-hint`}>
-              {busy ? '만드는 중…' : `${set ? '새 세트 만들기' : '광고 컷 만들기'} · ${shots.length}장`}
+              {busy ? '만드는 중' : `${set ? '새 세트 만들기' : '광고 컷 만들기'} · ${shots.length}장`}
             </button>
           </Tooltip>
           <p className={`form__hint ${reason && product ? 'is-warn' : ''}`} id={`${id}-hint`}>

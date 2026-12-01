@@ -22,8 +22,10 @@ export function RequireAdmin({ children }) {
   if (!token) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (!isAdmin) {
     return (
-      <div className="page">
-        <EmptyState icon="lock" title="관리자만 접근할 수 있어요" description="관리자 계정으로 로그인해 주세요." />
+      <div className="page page--fill">
+        <div className="page-center">
+          <EmptyState icon="lock" title="관리자만 접근할 수 있어요" description="관리자 계정으로 로그인해 주세요." />
+        </div>
       </div>
     );
   }

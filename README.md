@@ -16,7 +16,8 @@ React + Vite / Spring Boot 3.5 (Java 17) / H2, MySQL
   컷마다 규격이 정해져 있고(1000×1000, 900×1200) 어떤 AI 엔진을 쓰든 그 크기로 저장된다.
   실패한 컷만 다시 만들 수 있고(컷당 3번까지), 완성된 컷은 zip 하나로 받는다.
 - **문구 검수** — 의약품 오인, 기능성 오인, 의사 · 병원 추천, 부작용 없음 같은 표현을 찾아서
-  이유 · 근거 · 바꿔 쓸 말을 보여 준다. 규칙 18개, 로그인 없이 쓸 수 있다. 법률 판단이 아닌 참고용.
+  이유 · 근거 · 바꿔 쓸 말을 보여 준다. 걸린 표현을 누르면 원문에서 위치가 잡히고,
+  바꿔 쓸 말을 누르면 원문이 바로 고쳐진다. 규칙 18개, 로그인 없이 쓸 수 있다. 법률 판단이 아닌 참고용.
 - 상품 · 모델 라이브러리(내 사진 업로드), 내 기록, 공유 링크, 카카오 · 네이버 · 구글 로그인
 
 ## 구조
@@ -93,8 +94,16 @@ npm run dev              # http://localhost:5174
 ## 설정
 
 - `AI_PROVIDER` — `mock`(기본, 키 없이 동작) / `openai` / `fastapi`(`ai-server/` 따로 실행)
-- 소셜 로그인 — `.env`에 카카오 · 네이버 · 구글 키를 넣은 것만 버튼이 뜬다.
-  Redirect URI는 `{PUBLIC_BASE_URL}/api/auth/oauth/{provider}/callback`
+- 소셜 로그인 — `.env`에 키를 넣은 곳만 버튼이 뜬다. 처음 로그인하면 그대로 가입된다.
+  각 콘솔에 Redirect URI `{PUBLIC_BASE_URL}/api/auth/oauth/{google|kakao|naver}/callback`을 등록한다.
+
+  | | 키 받는 곳 | 메모 |
+  |---|---|---|
+  | 카카오 | developers.kakao.com | REST API 키가 `KAKAO_CLIENT_ID`. 이메일은 비즈 앱이어야 받을 수 있어서 닉네임만 받음 |
+  | 네이버 | developers.naver.com | 검수 전에는 멤버관리에 넣은 아이디만 로그인됨 |
+  | 구글 | console.cloud.google.com | 테스트 상태에서는 테스트 사용자만 로그인됨 |
+
+  같은 이메일로 이미 가입한 계정이 있으면 자동으로 합치지 않고 막는다 (남의 계정을 가져가는 것 방지).
 - MySQL — `docker compose --env-file .env up -d` 후 `.env`의 `DB_URL` 바꾸기
 
 환경 쪽 메모는 [DECISIONS.md](DECISIONS.md)에 적어 둠.

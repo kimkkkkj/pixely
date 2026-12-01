@@ -67,28 +67,64 @@ function HighlightEditor({ value, onChange, findings, openKey, onCaret, inputRef
 }
 
 /**
- * 걸린 표현 하나: 회색 카드에 심각도(색 글자) · 종류 · 표현 · 이유가 늘 보이고, 바꿀 말은 밑줄 글자.
- * 누르면 고른 상태(연한 바탕)가 되고 입력칸에서 같은 단어가 선택된다.
+ * 걸린 표현 하나: 왼쪽 색 아이콘 + 표현 · 종류 태그 · 이유, 아래에 바꿀 말 버튼.
+ * 카드 상자 없이 줄로 나열하고, 누르면 고른 줄만 연한 바탕이 되며 입력칸에서 같은 단어가 선택된다.
  */
 function FindingItem({ f, active, onSelect, onReplace }) {
   return (
     <li className={`copy-item ${tone(f.level)} ${active ? 'is-active' : ''}`}>
-      <button type="button" className="copy-item__main" onClick={onSelect} aria-pressed={active}>
-        <span className="copy-item__meta"><em>{f.levelLabel}</em> · {f.categoryLabel}</span>
-        <b className="copy-item__word">{f.matched}</b>
-        <span className="copy-item__why">{f.reason}</span>
-      </button>
-      <p className="copy-item__fix">
-        <span className="copy-item__fix-label">바꾸기</span>
-        {f.suggestions.map((s) => (
-          <button key={s} type="button" className="copy-item__link" onClick={() => onReplace(s)} aria-label={`${f.matched} 대신 ${s}`}>
-            {s}
-          </button>
-        ))}
-        <button type="button" className="copy-item__link is-plain" onClick={() => onReplace('')}>빼기</button>
-      </p>
-      <p className="copy-item__basis">{f.basis}</p>
+      <span className="copy-item__icon" aria-hidden="true">
+        <Icon name={f.level === 'BANNED' ? 'alert' : 'help'} size={18} strokeWidth={2} />
+      </span>
+      <div className="copy-item__body">
+        <button type="button" className="copy-item__main" onClick={onSelect} aria-pressed={active}>
+          <span className="copy-item__head">
+            <b className="copy-item__word">{f.matched}</b>
+            <span className="copy-item__tag">{f.categoryLabel}</span>
+          </span>
+          <span className="copy-item__why">{f.reason}</span>
+        </button>
+        <div className="copy-item__fix">
+          {f.suggestions.map((s) => (
+            <button key={s} type="button" className="copy-item__link" onClick={() => onReplace(s)} aria-label={`${f.matched} 대신 ${s}`}>
+              {s}
+            </button>
+          ))}
+          <button type="button" className="copy-item__link is-plain" onClick={() => onReplace('')}><Icon name="minus" size={14} />빼기</button>
+        </div>
+        <p className="copy-item__basis">{f.basis}</p>
+      </div>
     </li>
+  );
+}
+
+/** 결과 맨 위 한 문장 요약 — 숫자 상자 대신 말로 */
+function Summary({ text, error, fresh, banned, evidence }) {
+  if (!text.trim()) {
+    return <p className="copy-summary is-muted">문구를 넣으면<br />바로 검수해 드려요</p>;
+  }
+  if (error && !fresh) return <p className="copy-summary is-error">{error}</p>;
+  if (!fresh) {
+    return <p className="copy-summary is-muted">확인하고 있어요<span className="canvas__dots" aria-hidden="true" /></p>;
+  }
+  if (banned + evidence === 0) {
+    return (
+      <div className="copy-summary-wrap">
+        <p className="copy-summary"><span className="copy-summary__ok"><Icon name="check" size={18} strokeWidth={2.5} /></span>문제 될 표현을 찾지 못했어요</p>
+        <p className="copy-summary__sub">그래도 효능을 단정하는 표현은 한 번 더 확인해 주세요.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="copy-summary-wrap">
+      <p className="copy-summary">
+        {banned > 0 && <>고쳐야 할 표현 <em className="is-banned num">{banned}개</em></>}
+        {banned > 0 && evidence > 0 && <>,<br /></>}
+        {evidence > 0 && <>확인이 필요한 표현 <em className="is-evidence num">{evidence}개</em></>}
+        가 있어요
+      </p>
+      <p className="copy-summary__sub">표현을 누르면 왼쪽 문구에서 위치를 보여 드려요.</p>
+    </div>
   );
 }
 
@@ -188,35 +224,16 @@ export default function CopyCheckPage() {
 
         <section className="copy-col" aria-label="검수 결과" aria-live="polite">
           <div className="copy-col__head"><p className="copy-col__title">검수 결과</p></div>
-          <div className="copy-stats">
-            <div className="copy-stat is-banned">
-              <span>고쳐야 할 표현</span>
-              <b className="num">{fresh ? banned : '–'}</b>
-            </div>
-            <div className="copy-stat is-evidence">
-              <span>확인이 필요한 표현</span>
-              <b className="num">{fresh ? evidence : '–'}</b>
-            </div>
-          </div>
+          <Summary text={text} error={error} fresh={fresh} banned={banned} evidence={evidence} />
 
-          {!text.trim() ? (
-            <p className="copy-empty">왼쪽에 문구를 넣으면 여기에 결과가 나와요.</p>
-          ) : error && !fresh ? (
-            <p className="copy-empty is-error">{error}</p>
-          ) : !fresh ? (
-            <p className="copy-empty">확인하고 있어요<span className="canvas__dots" aria-hidden="true" /></p>
-          ) : findings.length === 0 ? (
-            <p className="copy-empty is-clean">
-              <Icon name="checkCircle" size={18} />
-              문제 될 만한 표현을 찾지 못했어요. 그래도 효능을 단정하는 표현은 한 번 더 확인해 주세요.
-            </p>
-          ) : (
+          {findings?.length > 0 &&
             GROUPS.map((g) => {
               const rows = findings.filter((f) => f.level === g.level);
               if (!rows.length) return null;
               return (
-                <div key={g.level} className="copy-section">
-                  <p className="copy-section__title">{g.title}<span>{g.sub}</span></p>
+                <div key={g.level} className={`copy-section ${tone(g.level)}`}>
+                  <p className="copy-section__title">{g.title}<em className="num">{rows.length}</em></p>
+                  <p className="copy-section__sub">{g.sub}</p>
                   <ul className="copy-items">
                     {rows.map((f) => (
                       <FindingItem key={f.key} f={f} active={openKey === f.key} onSelect={() => toggle(f)} onReplace={(s) => replace(f, s)} />
@@ -224,8 +241,7 @@ export default function CopyCheckPage() {
                   </ul>
                 </div>
               );
-            })
-          )}
+            })}
         </section>
       </div>
     </div>

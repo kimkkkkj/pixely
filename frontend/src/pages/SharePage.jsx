@@ -41,7 +41,7 @@ export default function SharePage() {
 
   if (error) {
     return (
-      <div className="page">
+      <div className="page page--fill"><div className="page-center">
         {error.status === 404 || error.status === 410 ? (
           <EmptyState
             icon="lock"
@@ -52,7 +52,7 @@ export default function SharePage() {
         ) : (
           <ErrorState description={error.message} onRetry={() => window.location.reload()} />
         )}
-      </div>
+      </div></div>
     );
   }
 

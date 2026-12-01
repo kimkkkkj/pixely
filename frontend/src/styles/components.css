@@ -171,6 +171,8 @@ button.chip:hover { background: var(--color-fill); color: var(--color-text); }
 .state__title { font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--color-text); }
 .state__desc { font-size: var(--fs-sm); color: var(--color-text-secondary); max-width: 320px; }
 .state .btn { margin-top: var(--space-3); }
+/* 패널·모달 안 상태: 일정 높이 안에서 세로 가운데 */
+.state-box { display: grid; place-items: center; min-height: 420px; }
 
 /* ---------- Status ---------- */
 .badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text-secondary); white-space: nowrap; }
@@ -271,19 +273,92 @@ button.chip:hover { background: var(--color-fill); color: var(--color-text); }
 .dropdown__item:hover, .dropdown__item:focus-visible { background: var(--color-fill); box-shadow: none; }
 .dropdown__item.is-danger { color: var(--color-danger); }
 
-/* ---------- Upload dropzone ---------- */
-.upload-drop {
-  display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; padding: var(--space-6);
-  background: var(--color-fill); border: 2px dashed var(--color-border-dashed); border-radius: var(--radius-lg);
-  color: var(--color-text); overflow: hidden;
-  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+/* ---------- Upload modal ----------
+   큰 제목 · 고르는 카드 · 테두리 없는 회색 입력 · 아래를 꽉 채운 버튼 두 개 */
+.upload-modal { max-width: 460px; }
+.upload-modal .modal__header { padding: var(--space-8) var(--space-5) var(--space-2) var(--space-8); }
+.upload-modal .modal__title { font-size: 22px; }
+.upload-modal .modal__body { padding: var(--space-4) var(--space-8) var(--space-6); }
+.upload-modal .modal__footer { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-2); padding: var(--space-2) var(--space-8) var(--space-8); }
+.upload-modal__cancel.btn--ghost { background: var(--color-fill); }
+.upload-modal__cancel.btn--ghost:hover:not(:disabled) { background: var(--color-fill-active); }
+.upload-modal__body { display: grid; gap: var(--space-5); }
+
+/* 종류: 아이콘 + 이름 + 한 줄 설명 카드 두 개 */
+.upload-type { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.upload-type__item {
+  display: flex; align-items: center; gap: 12px; padding: 14px; text-align: left;
+  border: 0; border-radius: 16px; background: var(--color-fill); color: var(--color-text); cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px transparent;
+  transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
-.upload-drop:hover, .upload-drop.is-over { background: var(--color-fill-hover); border-color: var(--color-text-label); }
-.upload-drop.has-file { padding: 0; border: 0; background-color: var(--color-inset); }
-.upload-drop img { max-height: 100%; object-fit: contain; }
-.upload-drop__empty { display: grid; justify-items: center; gap: var(--space-1); font-size: var(--fs-xs); color: var(--color-text-secondary); }
-.upload-drop__empty strong { color: var(--color-text); font-size: var(--fs-md); font-weight: var(--fw-bold); }
-.upload-drop__icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--space-2); border-radius: 50%; background: var(--color-panel); color: var(--color-text); }
+.upload-type__item:hover { background: var(--color-fill-hover); }
+.upload-type__item[aria-checked='true'] { background: var(--color-panel); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.upload-type__icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--color-panel); color: var(--color-text-secondary); }
+.upload-type__item[aria-checked='true'] .upload-type__icon { background: var(--color-ink); color: var(--color-text-on-primary); }
+.upload-type__text { display: grid; gap: 1px; min-width: 0; }
+.upload-type__text b { font-size: 15px; font-weight: var(--fw-bold); }
+.upload-type__text span { font-size: var(--fs-2xs); color: var(--color-text-secondary); }
+
+/* 사진 고르기: 점선 없이 회색 면 */
+.upload-drop {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1; padding: var(--space-6);
+  border: 0; border-radius: 16px; background: var(--color-fill); color: var(--color-text); cursor: pointer;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.upload-drop:hover { background: var(--color-fill-hover); }
+.upload-drop.is-over { background: var(--color-fill-hover); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.upload-drop__empty { display: grid; justify-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--color-text-secondary); text-align: center; word-break: keep-all; }
+.upload-drop__empty strong { color: var(--color-text); font-size: 15px; font-weight: var(--fw-bold); }
+.upload-drop__icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: var(--space-2); border-radius: 50%; background: var(--color-panel); color: var(--color-text); box-shadow: var(--shadow-chip); }
+
+/* 고른 뒤: 미리보기 + 아래 파일 줄 (이름 · 크기 · 바꾸기) */
+.upload-preview { overflow: hidden; border-radius: 16px; background: var(--color-fill); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow var(--dur-fast) var(--ease); }
+.upload-preview.is-over { box-shadow: inset 0 0 0 2px var(--color-ink); }
+.upload-preview__img { display: grid; place-items: center; aspect-ratio: 16 / 10; background: var(--bg-tile); }
+.upload-preview__img img { width: 100%; height: 100%; object-fit: contain; }
+.upload-preview__bar { display: flex; align-items: center; gap: var(--space-2); padding: 10px 10px 10px 16px; }
+.upload-preview__name { flex: 1; min-width: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--color-text); }
+.upload-preview__size { flex-shrink: 0; font-size: var(--fs-xs); color: var(--color-text-label); }
+.upload-preview__change {
+  flex-shrink: 0; height: 32px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--color-panel);
+  font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.upload-preview__change:hover { background: var(--color-fill-active); }
+
+/* 입력: 라벨 위, 테두리 없는 회색 면 → 포커스 때만 흰 바탕 + 검정 테두리 */
+.upload-field { display: grid; gap: 8px; }
+.upload-field label { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--color-text-secondary); }
+.upload-field label span { margin-left: 2px; font-weight: var(--fw-regular); color: var(--color-text-label); }
+.upload-input {
+  width: 100%; height: 50px; padding: 0 16px; border: 0; border-radius: 14px;
+  background: var(--color-fill); color: var(--color-text); font: inherit; font-size: var(--fs-md);
+  transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.upload-input::placeholder { color: var(--color-text-label); }
+.upload-input:hover { background: var(--color-fill-hover); }
+.upload-input:focus, .upload-input:focus-visible { outline: none; background: var(--color-panel); box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.upload-field__help { font-size: var(--fs-2xs); color: var(--color-text-label); }
+
+/* 동의: 둥근 체크 + 굵은 한 줄 + 회색 설명, 줄 전체를 누른다 */
+.upload-agree {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 16px; text-align: left;
+  border: 0; border-radius: 14px; background: var(--color-subtle); font: inherit; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.upload-agree:hover { background: var(--color-fill); }
+.upload-agree__check {
+  display: grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; margin-top: 1px;
+  border-radius: 50%; background: var(--color-border); color: var(--color-panel);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.upload-agree[aria-checked='true'] .upload-agree__check { background: var(--color-ink); }
+.upload-agree__text { display: grid; gap: 2px; }
+.upload-agree__text b { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--color-text); }
+.upload-agree__text span { font-size: var(--fs-xs); line-height: 1.5; color: var(--color-text-secondary); word-break: keep-all; }
+.upload-error { margin-top: calc(-1 * var(--space-2)); font-size: var(--fs-xs); color: var(--color-danger); }
 
 /* ---------- 상품 사진 ---------- */
 /* 상품 사진은 대부분 흰 배경 JPG → 곱하기 합성으로 흰색을 타일 바탕에 녹여 "박스 안 박스"를 없앤다.

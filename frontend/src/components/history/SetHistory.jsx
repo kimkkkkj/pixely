@@ -98,7 +98,7 @@ function SetCloseup({ id, onClose, onChanged }) {
   return (
     <Modal open onClose={onClose} size="lg" title={null}>
       {error ? (
-        <ErrorState description={error} />
+        <div className="state-box"><ErrorState description={error} /></div>
       ) : !set ? (
         <Skeleton height={420} />
       ) : (

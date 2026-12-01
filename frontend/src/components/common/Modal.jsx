@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import Button from './Button';
 
 /** 접근성 모달: ESC 닫기, 포커스 트랩, 배경 스크롤 잠금. size: sm | md | lg */
-export default function Modal({ open, onClose, title, description, children, footer, size = 'md', dismissible = true }) {
+export default function Modal({ open, onClose, title, description, children, footer, size = 'md', dismissible = true, className = '' }) {
   const titleId = useId();
   const descId = useId();
   const dialogRef = useRef(null);
@@ -49,7 +49,7 @@ export default function Modal({ open, onClose, title, description, children, foo
     <div className="modal-backdrop" onMouseDown={(e) => dismissible && e.target === e.currentTarget && onClose?.()}>
       <div
         ref={dialogRef}
-        className={`modal modal--${size} ${title ? '' : 'modal--bare'}`}
+        className={`modal modal--${size} ${title ? '' : 'modal--bare'} ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}

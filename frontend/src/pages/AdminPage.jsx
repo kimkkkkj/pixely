@@ -67,11 +67,11 @@ function SamplesSection() {
       </div>
       <div className="panel__body" id="admin-tab-panel" role="tabpanel" aria-labelledby={`admin-tab-${type}`}>
         {error ? (
-          <ErrorState description={error} onRetry={load} />
+          <div className="state-box"><ErrorState description={error} onRetry={load} /></div>
         ) : !data ? (
           <div className="samples">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="sample__sk" height="auto" />)}</div>
         ) : data.content.length === 0 ? (
-          <EmptyState title="샘플이 없어요" description="저작권·초상권 문제가 없는 이미지를 업로드해 주세요." />
+          <div className="state-box"><EmptyState title="샘플이 없어요" description="저작권·초상권 문제가 없는 이미지를 업로드해 주세요." /></div>
         ) : (
           <div className="samples">
             {data.content.map((item) => (
@@ -94,7 +94,7 @@ function SamplesSection() {
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
         defaultType={type}
-        title="공용 샘플 업로드"
+        title="공용 샘플 올리기"
         onUpload={async (payload) => {
           await adminApi.uploadSample(payload);
           toast.success('공용 샘플을 추가했어요.');
@@ -152,7 +152,7 @@ function GenerationsSection() {
         </div>
       </div>
       {error ? (
-        <ErrorState description={error} onRetry={load} />
+        <div className="state-box"><ErrorState description={error} onRetry={load} /></div>
       ) : (
         <div className="table-wrap">
           <table className="table">

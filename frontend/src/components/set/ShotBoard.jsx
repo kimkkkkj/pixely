@@ -12,7 +12,18 @@ function ShotTile({ shotKey, item, onRetry, retrying, onShare, sharingId }) {
 
   let body = null;   // 만들기 전: 아무것도 없는 회색 칸
   if (busy) {
-    body = <p className="shot-tile__msg">{status === 'PENDING' ? '순서를 기다리는 중' : '만드는 중'}</p>;
+    // 상태마다 움직임은 하나만 — 만드는 중: 오가는 막대 / 기다리는 중: 통통 튀는 공 세 개
+    body = status === 'PENDING' ? (
+      <div className="shot-tile__msg">
+        <span className="wait-dots" aria-hidden="true"><i /><i /><i /></span>
+        <p>순서를 기다리는 중</p>
+      </div>
+    ) : (
+      <div className="shot-tile__msg">
+        <span className="slide-bar" aria-hidden="true"><i /></span>
+        <p className="shot-tile__busy">만드는 중</p>
+      </div>
+    );
   } else if (failed) {
     body = (
       <div className="shot-tile__msg">
