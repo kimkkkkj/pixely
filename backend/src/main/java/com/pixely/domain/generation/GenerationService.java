@@ -31,19 +31,27 @@ public class GenerationService {
     private final UserRepository userRepository;
     private final GenerationWorker worker;
     private final GenerationRateLimiter rateLimiter;
+    private final DailyIpLimiter dailyLimiter;
 
     /** 트랜잭션 밖에서 저장(즉시 커밋) 후 비동기 워커 시작 → 워커가 항상 커밋된 행을 읽음 */
     public CreatedResponse create(CreateRequest req, UserPrincipal user) {
         LibraryImage product = requireVisible(req.productImageId(), ImageType.PRODUCT, user);
         LibraryImage model = requireVisible(req.modelImageId(), ImageType.MODEL, user);
-        rateLimiter.acquire(user.id());
-        Generation generation = generationRepository.save(Generation.builder()
-                .userId(user.id())
-                .productImageId(product.getId())
-                .modelImageId(model.getId())
-                .prompt(req.prompt() == null ? null : req.prompt().trim())
-                .status(GenerationStatus.PENDING)
-                .build());
+        dailyLimiter.reserve(user, 1);
+        Generation generation;
+        try {
+            rateLimiter.acquire(user.id());
+            generation = generationRepository.save(Generation.builder()
+                    .userId(user.id())
+                    .productImageId(product.getId())
+                    .modelImageId(model.getId())
+                    .prompt(req.prompt() == null ? null : req.prompt().trim())
+                    .status(GenerationStatus.PENDING)
+                    .build());
+        } catch (RuntimeException e) {
+            dailyLimiter.release(user, 1);
+            throw e;
+        }
         worker.process(generation.getId());
         return new CreatedResponse(generation.getId(), generation.getStatus().name());
     }

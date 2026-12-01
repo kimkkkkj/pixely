@@ -21,12 +21,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** IP별 하루 횟수: 같은 IP 는 계정이 달라도 같이 세고, 새로 만들지 않은 요청은 세지 않고, 관리자는 제외 */
+/** IP별 하루 이미지 장수: 같은 IP 는 계정이 달라도 같이 세고, 새로 만들지 않은 요청은 세지 않고, 관리자는 제외 */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
         "spring.datasource.url=jdbc:h2:mem:daily-ip;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1",
-        "pixely.ai.daily-limit-per-ip=2",
+        "pixely.ai.daily-image-limit-per-ip=2",
         "pixely.ai.rate-limit-per-minute=100"})
 class DailyIpLimitIntegrationTest {
 
@@ -73,7 +73,7 @@ class DailyIpLimitIntegrationTest {
         mvc.perform(createSet(b, ip, UUID.randomUUID().toString(), List.of("THUMBNAIL"))).andExpect(status().isAccepted());
         mvc.perform(createSet(a, ip, UUID.randomUUID().toString(), List.of("THUMBNAIL")))
                 .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.message").value("오늘 만들 수 있는 횟수(2번)를 다 썼어요. 내일 다시 만들어 주세요."));
+                .andExpect(jsonPath("$.message").value("오늘 만들 수 있는 이미지 2장을 다 썼어요. 내일 다시 만들어 주세요."));
 
         // 다른 IP 는 따로
         mvc.perform(createSet(a, "10.0.0.2", UUID.randomUUID().toString(), List.of("THUMBNAIL"))).andExpect(status().isAccepted());
@@ -88,6 +88,18 @@ class DailyIpLimitIntegrationTest {
         mvc.perform(createSet(a, ip, key, List.of("THUMBNAIL"))).andExpect(status().isOk());   // 같은 세트를 돌려줄 뿐
         mvc.perform(createSet(a, ip, UUID.randomUUID().toString(), List.of("THUMBNAIL"))).andExpect(status().isAccepted());
         mvc.perform(createSet(a, ip, UUID.randomUUID().toString(), List.of("THUMBNAIL"))).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void setCountsEachShotAndIsRejectedWholeWhenNotEnoughLeft() throws Exception {
+        String a = signup();
+        String ip = "10.0.0.5";
+        mvc.perform(createSet(a, ip, UUID.randomUUID().toString(), List.of("THUMBNAIL"))).andExpect(status().isAccepted());
+        // 1장 남았는데 2컷 세트 → 통째로 거절, 남은 장수를 알려 준다
+        mvc.perform(createSet(a, ip, UUID.randomUUID().toString(), List.of("THUMBNAIL", "TEXTURE")))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.message").value("오늘은 1장 더 만들 수 있어요. 컷을 1개 이하로 골라 주세요."));
+        mvc.perform(createSet(a, ip, UUID.randomUUID().toString(), List.of("TEXTURE"))).andExpect(status().isAccepted());
     }
 
     @Test

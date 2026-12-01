@@ -2,6 +2,7 @@ package com.pixely.domain.set;
 
 import com.pixely.ai.ShotType;
 import com.pixely.domain.generation.Generation;
+import com.pixely.domain.generation.DailyIpLimiter;
 import com.pixely.domain.generation.GenerationRateLimiter;
 import com.pixely.domain.generation.GenerationRepository;
 import com.pixely.domain.generation.GenerationService;
@@ -64,13 +65,14 @@ public class GenerationSetService {
     private final LibraryImageRepository libraryRepository;
     private final GenerationService generationService;
     private final GenerationRateLimiter rateLimiter;
+    private final DailyIpLimiter dailyLimiter;
     private final StorageService storage;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate tx;
 
     public GenerationSetService(GenerationSetRepository setRepository, GenerationRepository generationRepository,
                                 LibraryImageRepository libraryRepository, GenerationService generationService,
-                                GenerationRateLimiter rateLimiter, StorageService storage,
+                                GenerationRateLimiter rateLimiter, DailyIpLimiter dailyLimiter, StorageService storage,
                                 ApplicationEventPublisher events, PlatformTransactionManager transactionManager) {
         this.storage = storage;
         this.setRepository = setRepository;
@@ -78,6 +80,7 @@ public class GenerationSetService {
         this.libraryRepository = libraryRepository;
         this.generationService = generationService;
         this.rateLimiter = rateLimiter;
+        this.dailyLimiter = dailyLimiter;
         this.events = events;
         this.tx = new TransactionTemplate(transactionManager);
     }
@@ -112,12 +115,12 @@ public class GenerationSetService {
                 : generationService.requireVisible(req.modelImageId(), ImageType.MODEL, user);
         String prompt = req.prompt() == null || req.prompt().isBlank() ? null : req.prompt().trim();
 
-        rateLimiter.acquire(user.id(), shots.size());
+        charge(user, shots.size());
         try {
             SetResponse set = tx.execute(status -> save(user.id(), product, model, prompt, key, shots));
             return new CreateResult(set, true);
         } catch (DataIntegrityViolationException e) {
-            rateLimiter.refund(user.id(), shots.size());
+            refund(user, shots.size());
             // 다른 서버에서 같은 키로 먼저 저장된 경우: 그 세트를 돌려준다
             if (key != null) {
                 var winner = setRepository.findByUserIdAndRequestKey(user.id(), key);
@@ -125,7 +128,7 @@ public class GenerationSetService {
             }
             throw e;
         } catch (RuntimeException e) {
-            rateLimiter.refund(user.id(), shots.size());
+            refund(user, shots.size());
             throw e;
         }
     }
@@ -204,7 +207,7 @@ public class GenerationSetService {
                     : "같은 컷은 %d번까지만 만들 수 있어요.".formatted(Generation.MAX_ATTEMPTS));
         }
 
-        rateLimiter.acquire(user.id(), candidates.size());
+        charge(user, candidates.size());
         List<Long> reset;
         try {
             reset = tx.execute(status -> {
@@ -215,11 +218,27 @@ public class GenerationSetService {
                 return won;
             });
         } catch (RuntimeException e) {
-            rateLimiter.refund(user.id(), candidates.size());
+            refund(user, candidates.size());
             throw e;
         }
-        rateLimiter.refund(user.id(), candidates.size() - reset.size());
+        refund(user, candidates.size() - reset.size());
         return detail(set);
+    }
+
+    /** 1분 제한과 IP당 하루 제한을 함께 차감한다. 하나라도 모자라면 아무것도 차감하지 않는다 */
+    private void charge(UserPrincipal user, int images) {
+        dailyLimiter.reserve(user, images);
+        try {
+            rateLimiter.acquire(user.id(), images);
+        } catch (RuntimeException e) {
+            dailyLimiter.release(user, images);
+            throw e;
+        }
+    }
+
+    private void refund(UserPrincipal user, int images) {
+        rateLimiter.refund(user.id(), images);
+        dailyLimiter.release(user, images);
     }
 
     // ───────── 내려받기 ─────────

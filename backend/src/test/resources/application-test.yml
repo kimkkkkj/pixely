@@ -25,7 +25,7 @@ pixely:
     provider: mock
     timeout-seconds: 10
     rate-limit-per-minute: 5
-    daily-limit-per-ip: 0
+    daily-image-limit-per-ip: 0
     mock:
       delay-min-ms: 0
       delay-max-ms: 50

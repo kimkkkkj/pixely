@@ -47,7 +47,7 @@ public record PixelyProperties(
         }
     }
 
-    public record Ai(String provider, int timeoutSeconds, int rateLimitPerMinute, int dailyLimitPerIp,
+    public record Ai(String provider, int timeoutSeconds, int rateLimitPerMinute, int dailyImageLimitPerIp,
                      Mock mock, OpenAi openai, Gemini gemini, FastApi fastapi) {
         public record Mock(long delayMinMs, long delayMaxMs) {}
         public record OpenAi(String apiKey, String model, String baseUrl) {}
