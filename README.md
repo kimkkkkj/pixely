@@ -6,6 +6,8 @@
 합성 한 장은 ChatGPT로도 된다. 판매자한테 귀찮은 건 상품마다 여러 장을 같은 규격으로 뽑고,
 문구에 쓰면 안 되는 표현이 없는지 확인하는 반복 작업이라 거기에 집중했다.
 
+**https://kgjdev.com/pixely** — 로그인 없이 스튜디오 · 문구 검수를 둘러볼 수 있고, 만들기는 가입 후 IP당 하루 4번.
+
 React + Vite / Spring Boot 3.5 (Java 17) / H2, MySQL
 
 <!-- 스크린샷: docs/screenshots/ (스튜디오 · 세트 완성 · 문구 검수) -->
