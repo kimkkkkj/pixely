@@ -10,7 +10,7 @@ export const useStudioStore = create((set) => ({
   tab: IMAGE_TYPES.PRODUCT,
   product: null,
   model: null,
-  shots: DEFAULT_SHOT_KEYS, // 만들 컷 (처음엔 썸네일만)
+  shots: DEFAULT_SHOT_KEYS, // 만들 컷 (처음엔 연출컷만)
   prompt: '',
   set: null, // 서버의 세트 응답 (GET /api/sets/{id})
 

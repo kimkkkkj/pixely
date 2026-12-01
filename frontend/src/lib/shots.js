@@ -8,8 +8,8 @@ export const SHOTS = [
 
 export const SHOT_BY_KEY = Object.fromEntries(SHOTS.map((s) => [s.key, s]));
 
-/** 처음 고른 컷: 썸네일만 (결과가 가장 안정적이고 모델 없이도 바로 만들 수 있다) */
-export const DEFAULT_SHOT_KEYS = ['THUMBNAIL'];
+/** 처음 고른 컷: 연출컷만 (결과가 가장 좋은 메인 컷. 모델이 필요하다) */
+export const DEFAULT_SHOT_KEYS = ['MODEL_CUT'];
 
 /** 컷 하나를 시도할 수 있는 최대 횟수 (백엔드 Generation.MAX_ATTEMPTS) */
 export const MAX_ATTEMPTS = 3;
