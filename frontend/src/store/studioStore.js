@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ALL_SHOT_KEYS, orderShots } from '../lib/shots';
+import { DEFAULT_SHOT_KEYS, orderShots } from '../lib/shots';
 
 export const IMAGE_TYPES = { PRODUCT: 'PRODUCT', MODEL: 'MODEL' };
 
@@ -10,7 +10,7 @@ export const useStudioStore = create((set) => ({
   tab: IMAGE_TYPES.PRODUCT,
   product: null,
   model: null,
-  shots: ALL_SHOT_KEYS, // 만들 컷 (처음엔 4개 모두)
+  shots: DEFAULT_SHOT_KEYS, // 만들 컷 (처음엔 썸네일만)
   prompt: '',
   set: null, // 서버의 세트 응답 (GET /api/sets/{id})
 

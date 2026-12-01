@@ -186,7 +186,7 @@ export default function SetHistory() {
         <EmptyState
           icon="layers"
           title="아직 만든 세트가 없어요"
-          description="스튜디오에서 상품 하나로 썸네일 · 연출컷 · 텍스처 · 사용법 컷을 한 번에 만들어 보세요."
+          description="스튜디오에서 상품 하나로 연출컷 · 텍스처 · 썸네일 · 사용법 컷을 한 번에 만들어 보세요."
           action={<Button variant="primary" icon="grid" onClick={() => navigate('/studio')}>스튜디오로 가기</Button>}
         />
       </div>
