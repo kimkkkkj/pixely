@@ -76,8 +76,8 @@ cd deploy && docker compose up -d --build web
 ```bash
 cd ~/pixely/deploy
 
-# 코드 업데이트 후 다시 배포
-git pull && docker compose build backend && docker compose build web && docker compose up -d
+# 코드 업데이트 후 다시 배포 (끝나면 빌드 캐시 정리)
+git pull && docker compose build backend && docker compose build web && docker compose up -d && docker builder prune -f
 
 # 로그
 docker compose logs -f --tail=200 backend
@@ -96,6 +96,31 @@ docker compose start backend
 docker compose down
 docker volume rm pixely_data pixely_uploads
 docker compose up -d
+```
+
+## 키 · 비밀번호 바꾸기
+`.env` 를 고치고 백엔드만 다시 띄우면 된다 (`up -d` 가 바뀐 값을 보고 컨테이너를 새로 만든다).
+```bash
+cd ~/pixely/deploy
+nano .env                      # GEMINI_API_KEY 또는 ADMIN_PASSWORD 수정
+docker compose up -d backend
+docker compose logs --tail=30 backend   # 관리자 비밀번호를 바꿨으면 "Admin password updated" 가 보인다
+```
+- Gemini 키: AI Studio → API keys 에서 새 키를 만들어 넣고, 확인되면 예전 키를 삭제한다.
+- 관리자 비밀번호: 화면에서 바꾸는 기능은 없고 `ADMIN_PASSWORD` 가 기준이다. 켜질 때 저장된 값과 다르면 그 값으로 바뀐다.
+- `JWT_SECRET` 을 바꾸면 로그인해 있던 사람은 모두 다시 로그인해야 한다.
+
+## 서버 보안 업데이트
+```bash
+sudo apt-get update && sudo apt-get -y upgrade
+[ -f /var/run/reboot-required ] && sudo reboot   # 커널 업데이트가 있으면 재부팅 (컨테이너는 자동으로 다시 켜진다)
+```
+배포판 버전을 올리는 `do-release-upgrade` 는 하지 않는다.
+
+## 빌드 후 정리
+서버에서 빌드하면 빌드 캐시가 쌓여 디스크 · dockerd 메모리를 차지한다. 배포가 끝나면 한 번 비운다.
+```bash
+docker builder prune -f
 ```
 
 ## 문제 해결

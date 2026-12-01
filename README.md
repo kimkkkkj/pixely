@@ -125,7 +125,7 @@ npm run dev              # http://localhost:5174
 
 ```
 cd backend
-./gradlew test           # 152개 (문구 규칙 예시 64개 포함)
+./gradlew test           # 155개 (문구 규칙 예시 64개 포함)
 ```
 
 ```

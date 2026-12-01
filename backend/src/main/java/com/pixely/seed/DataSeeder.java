@@ -28,7 +28,7 @@ import java.util.Locale;
 
 /**
  * 시작 시 1회 실행:
- * 1) 관리자 계정 생성 (ADMIN_EMAIL / ADMIN_PASSWORD)
+ * 1) 관리자 계정 생성 (ADMIN_EMAIL / ADMIN_PASSWORD). 이미 있으면 비밀번호를 ADMIN_PASSWORD 에 맞춘다
  *    + 개발용 테스트 셀러 계정 (DEV_SELLER_EMAIL / DEV_SELLER_PASSWORD 가 설정된 경우만)
  * 2) 공용 상품 샘플: classpath:seed/products (AI로 만든 가상 브랜드 상품 사진)
  *    → 없으면 코드로 그린 상품 일러스트
@@ -107,12 +107,22 @@ public class DataSeeder implements ApplicationRunner {
         if (stale > 0) log.info("Marked {} interrupted generations as FAILED", stale);
     }
 
+    /** 관리자 비밀번호는 .env 의 ADMIN_PASSWORD 가 기준: 바꾸고 다시 켜면 그 값으로 바뀐다 (화면에서 바꾸는 기능은 없다) */
     private void seedAdmin() {
         String email = properties.admin().email().trim().toLowerCase(Locale.ROOT);
         String password = properties.admin().password();
-        if (userRepository.existsByEmail(email)) return;
         if (password == null || password.isBlank()) {
-            log.warn("ADMIN_PASSWORD 가 비어 있어 관리자 계정을 만들지 않았습니다.");
+            if (!userRepository.existsByEmail(email)) log.warn("ADMIN_PASSWORD 가 비어 있어 관리자 계정을 만들지 않았습니다.");
+            return;
+        }
+        var existing = userRepository.findByEmail(email);
+        if (existing.isPresent()) {
+            User admin = existing.get();
+            if (admin.getRole() == Role.ADMIN && !passwordEncoder.matches(password, admin.getPassword())) {
+                admin.changePassword(passwordEncoder.encode(password));
+                userRepository.save(admin);
+                log.info("Admin password updated from ADMIN_PASSWORD: {}", email);
+            }
             return;
         }
         userRepository.save(User.builder().email(email).password(passwordEncoder.encode(password))

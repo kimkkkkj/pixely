@@ -45,4 +45,9 @@ public class User {
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    /** 인코딩된 비밀번호로 바꾼다 */
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
 }
