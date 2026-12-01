@@ -34,6 +34,9 @@ spring:
 
 server:
   port: ${SERVER_PORT:8081}
+  # 리버스 프록시(nginx 등) 뒤에 둘 때 framework 로 바꿔야 X-Forwarded-For 로 실제 IP 를 본다.
+  # 그대로 두면 모든 사용자가 프록시 IP 하나로 보여서 IP 제한을 다 같이 쓰게 된다.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
   error:
     include-message: never
 
@@ -68,6 +71,8 @@ pixely:
     provider: ${AI_PROVIDER:mock}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:60}
     rate-limit-per-minute: ${GENERATION_RATE_LIMIT_PER_MINUTE:5}
+    # IP 하나가 하루에 만들기 · 다시 만들기를 누를 수 있는 횟수 (0 = 끔, 관리자는 제외)
+    daily-limit-per-ip: ${DAILY_GENERATION_LIMIT_PER_IP:4}
     mock:
       delay-min-ms: ${MOCK_DELAY_MIN_MS:2000}
       delay-max-ms: ${MOCK_DELAY_MAX_MS:4000}
@@ -75,6 +80,10 @@ pixely:
       api-key: ${OPENAI_API_KEY:}
       model: ${OPENAI_IMAGE_MODEL:gpt-image-1}
       base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_IMAGE_MODEL:gemini-2.5-flash-image}
+      base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
     fastapi:
       url: ${FASTAPI_URL:http://localhost:8000}
 

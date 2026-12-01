@@ -1,8 +1,10 @@
 package com.pixely.global.config;
 
+import com.pixely.domain.generation.DailyIpLimitInterceptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.CacheControl;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -14,6 +16,14 @@ import java.util.concurrent.TimeUnit;
 public class WebConfig implements WebMvcConfigurer {
 
     private final PixelyProperties properties;
+    private final DailyIpLimitInterceptor dailyIpLimitInterceptor;
+
+    /** 만들기 · 다시 만들기만 IP별 하루 횟수를 센다 (POST 만, 인터셉터 안에서 확인) */
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(dailyIpLimitInterceptor)
+                .addPathPatterns("/api/sets", "/api/sets/*/retry", "/api/generations");
+    }
 
     /** 로컬 업로드 폴더를 /files/** 로 서빙 (LocalStorageService 와 짝) */
     @Override

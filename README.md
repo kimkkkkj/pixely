@@ -31,6 +31,7 @@ flowchart LR
   W --> AI{AI 엔진}
   AI --> M[mock]
   AI --> O[OpenAI]
+  AI --> G[Gemini]
   AI --> F[FastAPI / ComfyUI]
   W -->|규격 크기 PNG| S[(파일 저장소)]
   FE -->|1.5초마다 GET /api/sets/id| API
@@ -54,6 +55,11 @@ flowchart LR
 **횟수 제한은 장 단위, 모자라면 전부 거절**
 1분에 5장. 4컷 세트는 4장으로 세고, 남은 장수가 모자라면 일부만 만들지 않고 통째로 거절한다.
 저장이 실패하면 차감한 횟수는 돌려준다.
+
+**하루에 IP당 4번**
+실제 AI 엔진은 유료라 공개 데모에서 한 사람이 크레딧을 다 쓰지 못하게 했다. 만들기 · 다시 만들기를 IP당 하루 4번(한국 자정 기준).
+들어올 때 한 번 차감하고, 새로 만들지 않은 요청(입력 오류 · 같은 키 재요청 · 1분 제한)은 되돌린다. 관리자는 세지 않는다.
+계정을 여러 개 만들어도 IP가 같으면 같이 센다. 프록시 뒤에 배포하면 `FORWARD_HEADERS_STRATEGY=framework`로 실제 IP를 보게 해야 한다.
 
 **같은 요청이 두 번 와도 세트는 하나**
 `Idempotency-Key`가 같으면 기존 세트를 돌려준다. 같은 키로 동시에 들어오면 다들 '아직 없음'을 보고
@@ -93,7 +99,9 @@ npm run dev              # http://localhost:5174
 
 ## 설정
 
-- `AI_PROVIDER` — `mock`(기본, 키 없이 동작) / `openai` / `fastapi`(`ai-server/` 따로 실행)
+- `AI_PROVIDER` — `mock`(기본, 키 없이 동작) / `gemini` / `openai` / `fastapi`(`ai-server/` 따로 실행)
+  mock은 상품 사진을 코드로 오려 붙이기만 한다. 실제 합성은 `gemini`(`GEMINI_API_KEY`)나 `openai`.
+  둘 다 유료라 콘솔에서 월 사용 한도를 걸고 로컬에서만 켠다.
 - 소셜 로그인 — `.env`에 키를 넣은 곳만 버튼이 뜬다. 처음 로그인하면 그대로 가입된다.
   각 콘솔에 Redirect URI `{PUBLIC_BASE_URL}/api/auth/oauth/{google|kakao|naver}/callback`을 등록한다.
 
@@ -112,7 +120,7 @@ npm run dev              # http://localhost:5174
 
 ```
 cd backend
-./gradlew test           # 137개 (문구 규칙 예시 64개 포함)
+./gradlew test           # 150개 (문구 규칙 예시 64개 포함)
 ```
 
 ```

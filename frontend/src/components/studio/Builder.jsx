@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { IMAGE_TYPES, useStudioStore } from '../../store/studioStore';
-import { IMAGES_PER_MINUTE, SHOTS, SHOT_BY_KEY, sizeText } from '../../lib/shots';
+import { DAILY_CREATES, IMAGES_PER_MINUTE, SHOTS, SHOT_BY_KEY, sizeText } from '../../lib/shots';
 import Button from '../common/Button';
 import Icon from '../common/Icon';
 import { Tooltip } from '../common/Display';
@@ -243,7 +243,7 @@ export default function Builder({ set, submitting, onPick, onGenerate, onRetry, 
           <p className={`form__hint ${reason && product ? 'is-warn' : ''}`} id={`${id}-hint`}>
             {busy
               ? '잠시만 기다려 주세요'
-              : reason ?? `1분에 ${IMAGES_PER_MINUTE}장까지 만들 수 있어요 · Ctrl + Enter`}
+              : reason ?? `하루 ${DAILY_CREATES}번 · 1분에 ${IMAGES_PER_MINUTE}장까지 만들 수 있어요 · Ctrl + Enter`}
           </p>
         </div>
       </section>
