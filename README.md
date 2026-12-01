@@ -8,19 +8,20 @@
 
 **https://kgjdev.com/pixely** — 로그인 없이 스튜디오 · 문구 검수를 둘러볼 수 있고, 만들기는 가입 후 IP당 하루 8장(4컷 세트 2번).
 
-React + Vite / Spring Boot 3.5 (Java 17) / H2, MySQL
+React + Vite / Spring Boot 3.5 (Java 17) / H2, MySQL / Gemini 이미지 모델 / Docker · Caddy
 
 <!-- 스크린샷: docs/screenshots/ (스튜디오 · 세트 완성 · 문구 검수) -->
 
 ## 기능
 
-- **세트 만들기** — 상품(+ 모델)을 고르고 만들 컷을 체크하면 한 번에 만든다.
+- **세트 만들기** — 상품(+ 모델)을 고르고 만들 컷을 체크하면 한 번에 만든다. 배포 사이트는 Gemini로 실제 합성한다.
   컷마다 규격이 정해져 있고(1000×1000, 900×1200) 어떤 AI 엔진을 쓰든 그 크기로 저장된다.
   실패한 컷만 다시 만들 수 있고(컷당 3번까지), 완성된 컷은 zip 하나로 받는다.
 - **문구 검수** — 의약품 오인, 기능성 오인, 의사 · 병원 추천, 부작용 없음 같은 표현을 찾아서
   이유 · 근거 · 바꿔 쓸 말을 보여 준다. 걸린 표현을 누르면 원문에서 위치가 잡히고,
   바꿔 쓸 말을 누르면 원문이 바로 고쳐진다. 규칙 18개, 로그인 없이 쓸 수 있다. 법률 판단이 아닌 참고용.
 - 상품 · 모델 라이브러리(내 사진 업로드), 내 기록, 공유 링크, 카카오 · 네이버 · 구글 로그인
+- 기본 샘플(상품 21 · 모델 9)은 AI로 만든 가상 브랜드 `PIXELY LAB`과 가상 인물이다. 실제 브랜드 사진 · 실존 인물은 쓰지 않는다.
 
 ## 구조
 
@@ -73,6 +74,11 @@ flowchart LR
 '아직 실패 상태이고 횟수가 남았으면' 확인과 되돌리기를 한 문장으로 해서,
 재시도 버튼을 동시에 여러 번 눌러도 컷은 한 번만 다시 만든다.
 
+**샘플 이미지는 직접 만든다**
+처음엔 쇼핑몰 상품 사진을 썼는데 사진 저작권 · 상표 문제가 있고, 광고 문구가 박혀 있어서 합성 입력으로도 맞지 않았다.
+상품은 가상 브랜드로, 모델은 가상 인물로 Gemini에서 만들고, 배경을 순백으로 보정해 타일과 경계가 생기지 않게 했다.
+시더는 제목 기준으로 없는 샘플만 넣고 예전 샘플은 지워서, DB를 지우지 않아도 샘플이 바뀐다.
+
 **문구 규칙은 코드가 아니라 데이터, 예시가 곧 테스트**
 규칙은 `copy-rules.yml`에 있고 규칙마다 '걸려야 하는 예시 · 걸리면 안 되는 예시'를 적는다.
 서버가 켜질 때 정규식 · id 중복 · 예시를 검사해서 하나라도 틀리면 뜨지 않고,
@@ -104,7 +110,7 @@ npm run dev              # http://localhost:5174
 
 - `AI_PROVIDER` — `mock`(기본, 키 없이 동작) / `gemini` / `openai` / `fastapi`(`ai-server/` 따로 실행)
   mock은 상품 사진을 코드로 오려 붙이기만 한다. 실제 합성은 `gemini`(`GEMINI_API_KEY`)나 `openai`.
-  둘 다 유료라 콘솔에서 월 사용 한도를 걸고 로컬에서만 켠다.
+  둘 다 유료다. 배포 사이트는 `gemini`에 IP당 하루 8장(`DAILY_IMAGE_LIMIT_PER_IP`)을 걸고, 선불 크레딧만 쓰게 자동 충전을 꺼 뒀다.
 - 소셜 로그인 — `.env`에 키를 넣은 곳만 버튼이 뜬다. 처음 로그인하면 그대로 가입된다.
   각 콘솔에 Redirect URI `{PUBLIC_BASE_URL}/api/auth/oauth/{google|kakao|naver}/callback`을 등록한다.
 
@@ -119,8 +125,9 @@ npm run dev              # http://localhost:5174
 
 ## 배포
 
-`kgjdev.com/pixely` — pupoo와 같은 Lightsail 서버에 Docker로 올린다. HTTPS는 pupoo의 Caddy가 맡고 `/pixely`만 이쪽으로 넘겨준다.
-순서는 [deploy/README.md](deploy/README.md).
+`kgjdev.com/pixely` — pupoo와 같은 Lightsail 서버(2GB)에 Docker로 올린다. HTTPS는 pupoo의 Caddy가 맡고 `/pixely`만 이쪽으로 넘겨준다.
+하위 경로라 프론트는 `VITE_BASE_PATH`, 백엔드는 `PUBLIC_PATH`로 주소 앞에 `/pixely`를 붙인다. 메모리가 빠듯해서 DB는 H2 파일.
+코드를 고친 뒤에는 서버에서 `git pull`부터 해야 반영된다. 순서는 [deploy/README.md](deploy/README.md).
 
 환경 쪽 메모는 [DECISIONS.md](DECISIONS.md)에 적어 둠.
 
