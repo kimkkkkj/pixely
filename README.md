@@ -75,5 +75,3 @@ cd frontend
 npm run lint
 npm run build
 ```
-
-세트 쪽은 동시 요청(같은 키 4개 · 재시도 3개 동시)과 일부 실패 → 재시도 → zip까지 통합 테스트로 확인한다.
