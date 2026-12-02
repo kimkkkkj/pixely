@@ -98,6 +98,41 @@ function FindingItem({ f, active, onSelect, onReplace }) {
   );
 }
 
+/** 검수 규칙 종류 (백엔드 CopyRule.Category · copy-rules.yml 과 같게). level: 그 종류에서 주로 쓰는 등급 */
+const RULE_KINDS = [
+  { label: '의약품 오인', example: '여드름 치료 · 염증 완화', level: 'BANNED' },
+  { label: '전문가 · 병원 추천', example: '피부과 전문의 추천', level: 'BANNED' },
+  { label: '기능성 오인', example: '미백 · 주름 개선', level: 'NEEDS_EVIDENCE' },
+  { label: '안전성 단정', example: '부작용 없음 · 무자극', level: 'NEEDS_EVIDENCE' },
+  { label: '절대 표현', example: '최고 · 100% · 완벽', level: 'NEEDS_EVIDENCE' },
+  { label: '인증 필요', example: '임상 완료 · 특허', level: 'NEEDS_EVIDENCE' },
+  { label: '소비자 오인', example: '천연 · 무첨가', level: 'NEEDS_EVIDENCE' },
+];
+
+/** 문구를 넣기 전 결과 칸: 어떤 표현을 찾는지 미리 보여 준다 */
+function RuleGuide() {
+  return (
+    <div className="copy-guide">
+      <p className="copy-guide__title">이런 표현을 찾아요</p>
+      <ul className="copy-guide__grid">
+        {RULE_KINDS.map((k) => (
+          <li key={k.label} className={`copy-guide__item ${tone(k.level)}`}>
+            <span className="copy-guide__dot" aria-hidden="true" />
+            <span className="copy-guide__text">
+              <b>{k.label}</b>
+              <span>{k.example}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="copy-guide__legend">
+        <span className="is-banned"><i aria-hidden="true" />고쳐야 해요</span>
+        <span className="is-evidence"><i aria-hidden="true" />근거가 있으면 쓸 수 있어요</span>
+      </p>
+    </div>
+  );
+}
+
 /** 결과 맨 위 한 문장 요약 — 숫자 상자 대신 말로 */
 function Summary({ text, error, fresh, banned, evidence }) {
   if (!text.trim()) {
@@ -204,6 +239,11 @@ export default function CopyCheckPage() {
       <div className="copy-top">
         <h1 className="copy-top__title">광고 문구 검수</h1>
         <p className="copy-top__sub">상세페이지 문구를 붙여 넣으면 화장품 광고에서 문제가 될 수 있는 표현을 찾아 드려요.</p>
+        <ul className="copy-top__meta" aria-label="검수 정보">
+          <li>로그인 없이 바로</li>
+          <li>규칙 18개</li>
+          <li>화장품법 · 식약처 지침 기준</li>
+        </ul>
       </div>
 
       <div className="copy-split">
@@ -224,6 +264,7 @@ export default function CopyCheckPage() {
         <section className="copy-col" aria-label="검수 결과" aria-live="polite">
           <div className="copy-col__head"><p className="copy-col__title">검수 결과</p></div>
           <Summary text={text} error={error} fresh={fresh} banned={banned} evidence={evidence} />
+          {!text.trim() && <RuleGuide />}
 
           {findings?.length > 0 &&
             GROUPS.map((g) => {
