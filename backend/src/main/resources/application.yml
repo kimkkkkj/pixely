@@ -74,7 +74,7 @@ pixely:
     timeout-seconds: ${AI_TIMEOUT_SECONDS:60}
     rate-limit-per-minute: ${GENERATION_RATE_LIMIT_PER_MINUTE:5}
     # IP 하나가 하루에 만들 수 있는 이미지 장수 (4컷 세트 = 4장, 0 = 끔, 관리자는 제외)
-    daily-image-limit-per-ip: ${DAILY_IMAGE_LIMIT_PER_IP:8}
+    daily-image-limit-per-ip: ${DAILY_IMAGE_LIMIT_PER_IP:4}
     mock:
       delay-min-ms: ${MOCK_DELAY_MIN_MS:2000}
       delay-max-ms: ${MOCK_DELAY_MAX_MS:4000}

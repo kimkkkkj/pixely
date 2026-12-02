@@ -39,7 +39,7 @@ openssl rand -base64 18   # → ADMIN_PASSWORD (관리자 로그인 비밀번호
 nano .env                 # 위 두 값 + GEMINI_API_KEY
 ```
 - `AI_PROVIDER=gemini` 면 실제 합성(유료)이다. 크레딧이 다 떨어지면 만들기가 실패로 표시된다. 비용 없이 두려면 `mock`.
-- 이미지는 IP당 하루 8장(`DAILY_IMAGE_LIMIT_PER_IP`, 4컷 세트 = 4장). 관리자는 세지 않는다.
+- 이미지는 IP당 하루 4장(`DAILY_IMAGE_LIMIT_PER_IP`, 4컷 세트 = 4장). 관리자는 세지 않는다.
 - 소셜 로그인을 켜려면 각 콘솔에 Redirect URI 를 등록하고 키를 넣는다.
   - `https://kgjdev.com/pixely/api/auth/oauth/kakao/callback`
   - `https://kgjdev.com/pixely/api/auth/oauth/naver/callback`

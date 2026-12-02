@@ -6,7 +6,7 @@
 합성 한 장은 ChatGPT로도 된다. 판매자한테 귀찮은 건 상품마다 여러 장을 같은 규격으로 뽑고,
 문구에 쓰면 안 되는 표현이 없는지 확인하는 반복 작업이라 거기에 집중했다.
 
-**https://kgjdev.com/pixely** — 로그인 없이 스튜디오 · 문구 검수를 둘러볼 수 있고, 만들기는 가입 후 IP당 하루 8장(4컷 세트 2번).
+**https://kgjdev.com/pixely** — 로그인 없이 스튜디오 · 문구 검수를 둘러볼 수 있고, 만들기는 가입 후 IP당 하루 4장(4컷 세트 1번).
 
 React + Vite / Spring Boot 3.5 (Java 17) / H2, MySQL / Gemini 이미지 모델 / Docker · Caddy
 
@@ -60,8 +60,8 @@ flowchart LR
 1분에 5장. 4컷 세트는 4장으로 세고, 남은 장수가 모자라면 일부만 만들지 않고 통째로 거절한다.
 저장이 실패하면 차감한 횟수는 돌려준다.
 
-**하루에 IP당 8장**
-실제 AI 엔진은 유료라 공개 데모에서 한 사람이 크레딧을 다 쓰지 못하게 했다. 이미지를 IP당 하루 8장(한국 자정 기준), 4컷 세트면 2번.
+**하루에 IP당 4장**
+실제 AI 엔진은 유료라 공개 데모에서 한 사람이 크레딧을 다 쓰지 못하게 했다. 이미지를 IP당 하루 4장(한국 자정 기준), 4컷 세트면 1번.
 1분 제한과 같은 자리에서 장 단위로 차감하고, 모자라면 일부만 만들지 않고 통째로 거절하면서 남은 장수를 알려 준다.
 만들지 못한 장수(저장 실패 · 같은 키 재요청 · 이미 다시 만든 컷)는 되돌린다. 관리자는 세지 않는다.
 계정을 여러 개 만들어도 IP가 같으면 같이 센다. 프록시 뒤에 배포하면 `FORWARD_HEADERS_STRATEGY=framework`로 실제 IP를 보게 해야 한다.
@@ -111,7 +111,7 @@ npm run dev              # http://localhost:5174
 
 - `AI_PROVIDER` — `mock`(기본, 키 없이 동작) / `gemini` / `openai` / `fastapi`(`ai-server/` 따로 실행)
   mock은 상품 사진을 코드로 오려 붙이기만 한다. 실제 합성은 `gemini`(`GEMINI_API_KEY`)나 `openai`.
-  둘 다 유료다. 배포 사이트는 `gemini`에 IP당 하루 8장(`DAILY_IMAGE_LIMIT_PER_IP`)을 걸고, 선불 크레딧만 쓰게 자동 충전을 꺼 뒀다.
+  둘 다 유료다. 배포 사이트는 `gemini`에 IP당 하루 4장(`DAILY_IMAGE_LIMIT_PER_IP`)을 걸고, 선불 크레딧만 쓰게 자동 충전을 꺼 뒀다.
 - 소셜 로그인 — `.env`에 키를 넣은 곳만 버튼이 뜬다. 처음 로그인하면 그대로 가입된다.
   각 콘솔에 Redirect URI `{PUBLIC_BASE_URL}/api/auth/oauth/{google|kakao|naver}/callback`을 등록한다.
 
