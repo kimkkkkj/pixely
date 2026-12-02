@@ -326,6 +326,8 @@
 .copy-editor__input { resize: none; outline: none; background: transparent; color: var(--color-text); caret-color: var(--color-text); }
 .copy-editor__input:focus, .copy-editor__input:focus-visible { outline: none; box-shadow: none; }
 .copy-editor__input::placeholder { color: var(--color-text-label); }
+/* 예시 문구는 연한 회색으로 미리 보이고, 입력칸을 누르면 사라진다 */
+.copy-editor__input:focus::placeholder { color: transparent; }
 .copy-editor__backdrop mark { color: transparent; background: none; }
 .copy-editor__backdrop mark.is-banned { box-shadow: inset 0 -2px 0 var(--color-danger); }
 .copy-editor__backdrop mark.is-evidence { box-shadow: inset 0 -2px 0 var(--color-warning); }

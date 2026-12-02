@@ -59,7 +59,7 @@ function HighlightEditor({ value, onChange, findings, openKey, onCaret, inputRef
           if (backdropRef.current) backdropRef.current.scrollTop = e.target.scrollTop;
         }}
         onSelect={(e) => onCaret(e.target.selectionStart)}
-        placeholder="상세페이지 문구를 붙여 넣어 주세요"
+        placeholder={`예) ${EXAMPLE}`}
         aria-label="검수할 문구"
       />
     </div>
@@ -210,7 +210,6 @@ export default function CopyCheckPage() {
         <section className="copy-col" aria-label="문구">
           <div className="copy-col__head">
             <p className="copy-col__title">문구</p>
-            <button type="button" className="copy-tool" onClick={() => setText(EXAMPLE)}>예시 넣기</button>
             <button type="button" className="copy-tool" onClick={() => setText('')} disabled={!text}>지우기</button>
           </div>
           <div className="copy-editor-wrap">
