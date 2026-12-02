@@ -29,3 +29,14 @@ pixely:
     mock:
       delay-min-ms: 0
       delay-max-ms: 50
+  # 개발자 PC 의 루트 .env 에 들어 있는 소셜 로그인 키가 테스트에 섞이지 않게 비운다 (필요한 테스트만 따로 켠다)
+  oauth:
+    google:
+      client-id: ""
+      client-secret: ""
+    kakao:
+      client-id: ""
+      client-secret: ""
+    naver:
+      client-id: ""
+      client-secret: ""

@@ -67,6 +67,15 @@ public enum OAuthProvider {
         return name().toLowerCase();
     }
 
+    /** 화면에 보여 줄 이름 (안내 문구용) */
+    public String label() {
+        return switch (this) {
+            case GOOGLE -> "구글";
+            case KAKAO -> "카카오";
+            case NAVER -> "네이버";
+        };
+    }
+
     public PixelyProperties.OAuth.Client client(PixelyProperties properties) {
         PixelyProperties.OAuth o = properties.oauth();
         if (o == null) return null;

@@ -112,6 +112,18 @@ class OAuthIntegrationTest {
                 .andExpect(status().isCreated());
         assertThatThrownBy(() -> oauthService.login(OAuthProvider.NAVER, new OAuthProfile("n-1", email, true, "남")))
                 .isInstanceOf(BusinessException.class)
+                .hasMessage("이미 이메일로 가입된 계정이에요. 이메일과 비밀번호로 로그인해 주세요.")
+                .extracting(e -> ((BusinessException) e).getErrorCode())
+                .isEqualTo(ErrorCode.OAUTH_EMAIL_IN_USE);
+    }
+
+    @Test
+    void sameEmailFromAnotherProviderSaysWhichOneToUse() {
+        String email = "both" + UUID.randomUUID().toString().substring(0, 8) + "@test.com";
+        oauthService.login(OAuthProvider.NAVER, new OAuthProfile("n-" + UUID.randomUUID(), email, true, "네이버사람"));
+        assertThatThrownBy(() -> oauthService.login(OAuthProvider.GOOGLE, new OAuthProfile("g-" + UUID.randomUUID(), email, true, "구글사람")))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("이미 네이버로 가입된 이메일이에요. 네이버로 로그인해 주세요.")
                 .extracting(e -> ((BusinessException) e).getErrorCode())
                 .isEqualTo(ErrorCode.OAUTH_EMAIL_IN_USE);
     }
