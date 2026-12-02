@@ -300,7 +300,7 @@
 /* 문구를 넣기 전 결과 칸: 찾는 표현 종류 카드 7개 (2열) + 색 설명 */
 .copy-guide { margin-top: var(--space-6); }
 .copy-guide__title { padding: 0 4px; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--color-text); }
-.copy-guide__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.copy-guide__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
 .copy-guide__item { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 14px; background: var(--color-subtle); }
 .copy-guide__dot { flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; }
 .copy-guide__item.is-banned .copy-guide__dot { background: var(--color-danger); }
@@ -308,7 +308,7 @@
 .copy-guide__text { display: grid; gap: 2px; min-width: 0; }
 .copy-guide__text b { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--color-text); }
 .copy-guide__text span { font-size: var(--fs-xs); color: var(--color-text-secondary); word-break: keep-all; }
-.copy-guide__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; padding: 0 4px; font-size: var(--fs-xs); color: var(--color-text-secondary); }
+.copy-guide__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 18px; padding: 0 4px; font-size: var(--fs-xs); color: var(--color-text-secondary); }
 .copy-guide__legend span { display: inline-flex; align-items: center; gap: 6px; }
 .copy-guide__legend i { width: 8px; height: 8px; border-radius: 50%; }
 .copy-guide__legend .is-banned i { background: var(--color-danger); }
