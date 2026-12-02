@@ -10,7 +10,11 @@
 
 React + Vite / Spring Boot 3.5 (Java 17) / H2, MySQL / Gemini 이미지 모델 / Docker · Caddy
 
-<!-- 스크린샷: docs/screenshots/ (스튜디오 · 세트 완성 · 문구 검수) -->
+| 스튜디오 | 문구 검수 |
+| --- | --- |
+| ![스튜디오](docs/screenshots/studio.jpg) | ![문구 검수](docs/screenshots/copy-check.jpg) |
+
+![로그인](docs/screenshots/login.jpg)
 
 ## 기능
 
@@ -23,27 +27,6 @@ React + Vite / Spring Boot 3.5 (Java 17) / H2, MySQL / Gemini 이미지 모델 /
   빈 화면에서는 입력칸에 예시 문구가 연하게 보이고(누르면 사라짐), 결과 칸에 찾는 표현 7가지가 예시와 함께 나온다.
 - 상품 · 모델 라이브러리(내 사진 업로드), 내 기록, 공유 링크, 카카오 · 네이버 · 구글 로그인(배포 사이트에서 세 곳 모두 동작)
 - 기본 샘플(상품 21 · 모델 9)은 AI로 만든 가상 브랜드 `PIXELY LAB`과 가상 인물이다. 실제 브랜드 사진 · 실존 인물은 쓰지 않는다.
-
-## 구조
-
-```mermaid
-flowchart LR
-  FE[React] -->|POST /api/sets<br/>Idempotency-Key| API[GenerationSetService]
-  API -->|한 트랜잭션| DB[(generation_sets<br/>generations)]
-  API -. 커밋 후 이벤트 .-> D[SetShotDispatcher]
-  D -->|컷마다 @Async| W[GenerationWorker]
-  W --> AI{AI 엔진}
-  AI --> M[mock]
-  AI --> O[OpenAI]
-  AI --> G[Gemini]
-  AI --> F[FastAPI / ComfyUI]
-  W -->|규격 크기 PNG| S[(파일 저장소)]
-  FE -->|1.5초마다 GET /api/sets/id| API
-  FE -->|POST /api/copy-check| C[CopyChecker<br/>copy-rules.yml]
-```
-
-세트의 컷 하나하나는 기존 생성 기록(`generations`)과 같은 테이블이라
-워커 · AI 엔진 · 공유 · 서버 재시작 정리를 그대로 다시 썼다.
 
 ## 만들면서 고민한 것
 
